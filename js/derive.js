@@ -189,7 +189,7 @@ export function renderDerive(b) {
     }
   }
 
-  // onMove(termId) → promise: the lecture narrates each term while it slides (the slide waits for the line)
+  // onMove(termId) → { start, done }: the lecture narrates each term; it slides at `start`, the next waits for `done`
   async function playStep(S, fromPlayAll = false, onMove = null) {
     if (busy || (playingAll && !fromPlayAll) || S.st.from === S.st.to) return; // nothing moves in a statement-only step
     busy = true;
@@ -236,6 +236,9 @@ export function renderDerive(b) {
       newL.style.transition = 'opacity .3s'; newL.style.opacity = 1;
       await wait(450);
       for (const g of groups) {
+        // wait for the voice to name the term before measuring: the view can scroll meanwhile
+        const talk = onMove?.(g.id);
+        await talk?.start;
         S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
         S.svg.querySelectorAll(`[data-mv="${CSS.escape(g.id)}"]`).forEach((x) => x.classList.add('active'));
         for (const [w, t] of g.clones) {
@@ -250,10 +253,9 @@ export function renderDerive(b) {
           w.dataset.tr = `translate(${z.left - a.left + ox - k * ox}px, ${z.top - a.top + oy - k * oy}px) scale(${k})`;
         }
         g.e.classList.add('ghosted');
-        const talk = onMove?.(g.id);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         g.clones.forEach(([w]) => { w.style.transform = w.dataset.tr; });
-        await Promise.all([wait(SLIDE_MS + 50), talk]);
+        await Promise.all([wait(SLIDE_MS + 50), talk?.done]);
         g.clones.forEach(([w], j) => {
           const t = g.targets[j];
           landed.set(t, [...(landed.get(t) || []), w]);

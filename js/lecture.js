@@ -152,17 +152,42 @@ export function mountLecture(container, lesson, ctx) {
     return el?.querySelector('.derive-step:last-child') || el;
   }
   const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕφ', psi: 'ψ', omega: 'ω', Omega: 'Ω' };
-  // glyphs in the formula that a spoken word names: a single letter, a Greek letter or a number
-  function glyphsFor(word) {
+  // the glyphs a spoken word names: a single letter, a Greek letter or a number (else null)
+  function wantOf(word) {
     const w = word.replace(/[,;:!?)]+$/, '').replace(/\.$/, '');
-    if (w === 'a') return []; // the article, far more often than the variable
-    const want = GREEK[w] ? [...GREEK[w]] : /^[A-Za-z]$|^\d+(\.\d+)?$/.test(w) ? [w] : null;
-    const scope = want && mathScope();
+    if (w === 'a') return null; // the article, far more often than the variable
+    return GREEK[w] ? [...GREEK[w]] : /^[A-Za-z]$|^\d+(\.\d+)?$/.test(w) ? [w] : null;
+  }
+  const leaves = (root) => [...root.querySelectorAll('.katex-html .mord')].filter((e) => !e.firstElementChild);
+  // glyphs in the formula that a spoken word names
+  function glyphsFor(word) {
+    const want = wantOf(word), scope = want && mathScope();
     if (!scope) return [];
-    return [...scope.querySelectorAll('.katex-html .mord')].filter((e) => !e.firstElementChild && want.includes(e.textContent) && !e.closest('.derive-clone, .derive-why, .derive-head'));
+    return leaves(scope).filter((e) => want.includes(e.textContent) && !e.closest('.derive-clone, .derive-why, .derive-head'));
+  }
+  // index of the first word of a move's line that names its term (the slide starts there), else 0
+  function namingWord(text, id) {
+    const term = mathScope()?.querySelector(`.derive-line.old [data-t="${CSS.escape(id)}"]`);
+    const has = new Set(term ? leaves(term).map((e) => e.textContent) : []);
+    const k = text.split(/\s+/).filter(Boolean).findIndex((w) => wantOf(w)?.some((g) => has.has(g)));
+    return Math.max(0, k);
+  }
+  // word index after which a step without narrated moves plays: the end of the line's first phrase, else the end
+  function phraseEnd(text) {
+    const ws = text.split(/\s+/).filter(Boolean);
+    return ws.findIndex((w, k) => k >= 2 && k < ws.length - 1 && /[.,;:]$/.test(w));
+  }
+  // speak a line and also resolve `reached` once word `at` is spoken (or the line ends, whichever is first)
+  function speakUntil(text, my, at, prefetch = []) {
+    let go;
+    const reached = new Promise((r) => { go = r; });
+    if (at === 0) go();
+    const done = speakText(text, my, prefetch, (j) => { if (at >= 0 && j >= at) go(); });
+    done.then(go);
+    return { reached, done };
   }
   // light up what the voice names while it says it; times(): start of each word, now(): seconds into the line
-  function followWords(text, now, times) {
+  function followWords(text, now, times, onWord = null) {
     const ws = text.split(/\s+/).filter(Boolean);
     let k = -1, lit = [], litAt = 0, raf = 0;
     const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; };
@@ -171,6 +196,7 @@ export function mountLecture(container, lesson, ctx) {
       let j = -1; while (j + 1 < ts.length && ts[j + 1] <= t) j++;
       if (j !== k && j >= 0) {
         k = j;
+        onWord?.(j);
         const g = glyphsFor(ws[j]);
         if (g.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); }
       }
@@ -182,7 +208,7 @@ export function mountLecture(container, lesson, ctx) {
   }
 
   // speak one line (TTS, or a timed caption without audio); prefetch = lines likely needed next
-  async function speakText(text, my, prefetch = []) {
+  async function speakText(text, my, prefetch = [], onWord = null) {
     const { tts } = await health();
     if (sound && tts) {
       try {
@@ -203,7 +229,7 @@ export function mountLecture(container, lesson, ctx) {
           let measured = null;
           fetch(`/api/tts/${id}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
           const est = () => estimateTimes(text, audio.duration || readingMs(text) / 1000);
-          const unfollow = followWords(text, () => audio.currentTime, () => measured || est());
+          const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord);
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
           unfollow();
           if (ok) return;
@@ -212,7 +238,7 @@ export function mountLecture(container, lesson, ctx) {
       if (my !== token) return;
     }
     const t0 = Date.now(), times = estimateTimes(text, readingMs(text) / 1000);
-    const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times);
+    const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times, onWord);
     await sleep(readingMs(text) / speed, my);
     unfollow();
   }
@@ -261,12 +287,24 @@ export function mountLecture(container, lesson, ctx) {
     const fresh = applied <= i;
     if (fresh) applied = i + 1;
     if (fresh && beat.step !== undefined) {
-      // say what the step does, then play it: each moving term slides while its own line is spoken
+      // say what the step does, then play it. Narrated moves wait for the line (one voice at a time) and each
+      // term slides when its own line names it; a step without narrated moves plays after the line's first phrase.
+      let line = null;
       const narrate = {
-        beforeStep: async () => { await speakText(beat.say, my, upcoming(i)); },
-        onMove: (id) => (beat.moves?.[id] && my === token ? (caption.textContent = beat.moves[id], speakText(beat.moves[id], my)) : null),
+        beforeStep: async () => {
+          const s = speakUntil(beat.say, my, beat.moves ? -1 : phraseEnd(beat.say), upcoming(i));
+          line = s.done;
+          await s.reached;
+        },
+        onMove: (id) => {
+          if (!beat.moves?.[id] || my !== token) return null;
+          caption.textContent = beat.moves[id];
+          const s = speakUntil(beat.moves[id], my, namingWord(beat.moves[id], id));
+          return { start: s.reached, done: s.done };
+        },
       };
       await apply(i, false, narrate);
+      await line;
       if (my === token) caption.textContent = beat.say;
     } else {
       const effects = fresh ? apply(i, false) : null;
