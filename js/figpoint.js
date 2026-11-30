@@ -90,16 +90,22 @@ function partsNear(svg, label, kind = null) {
 }
 
 // words that name a drawn quantity or part by what it is ("its reactance" → X, "transformer 1" → T1)
-const ALIAS = { generator: 'g', transformer: 't', motor: 'm', resistance: 'r', reactance: 'x', impedance: 'z', admittance: 'y', active: 'p', reactive: 'q', apparent: 's' };
+// (a name also covers its subscripted forms: impedance → Z, Zm, Z_Th; current → I, Ia, I_L)
+const ALIAS = { generator: 'g', transformer: 't', motor: 'm', resistance: 'r', reactance: 'x', impedance: 'z', admittance: 'y', active: 'p', reactive: 'q', apparent: 's',
+  current: 'i', voltage: 'v', factor: 'pf', output: 'y', reference: 'yref', error: 'e' };
+const ALIAS_TOKS = new Set(Object.values(ALIAS).filter((a) => a.length > 1)); // "pf" is not a subscripted "p"
 const value = (t) => { const m = /^-?j?(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[1] } : null; };
 
 // does the label term t get named by words[j] (with its neighbours: "Z 1" is spoken as two words)?
 export function spokenMatches(t, words, j) {
-  const w = spokenTok(words[j] || ''), prev = spokenTok(words[j - 1] || ''), next = spokenTok(words[j + 1] || '');
+  const at = (k) => spokenTok(words[j + k] || '');
+  const w = at(0), prev = at(-1), next = at(1);
   if (!w || SKIP.has(w)) return false;
-  if (t === prev + w || t === w + next || (t === w && (w.length > 1 || !/\d/.test(next)))) return true;
+  // a label spoken as two or three words: "Z 1", "3 Z f"
+  if (t === prev + w || t === w + next || t === at(-2) + prev + w || t === prev + w + next || t === w + next + at(2)) return true;
+  if (t === w && (w.length > 1 || !/\d/.test(next))) return true;
   const a = ALIAS[w.replace(/s$/, '')];
-  if (a && (t === a || t === a + next)) return true;
+  if (a && (t === a || t === a + next || (t.startsWith(a) && t.length <= a.length + 2 && /^[a-z]+[a-z0-9]{0,2}$/.test(t) && ![...ALIAS_TOKS].some((x) => x !== a && x.startsWith(a) && t.startsWith(x))))) return true;
   // a value said aloud: "0.6 per unit" is the j0.60 on the diagram, "20 ohms" the 20 Ω
   const lv = value(t);
   if (lv && /^\d+(\.\d+)?$/.test(w) && (w.includes('.') || +w >= 10) && Math.abs(lv.v - +w) < 1e-9) return true;

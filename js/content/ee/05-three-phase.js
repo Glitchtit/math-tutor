@@ -443,7 +443,7 @@ export default {
           explain: String.raw`$P = 4\cdot1.05^1 = 4.2$ MW. With $N = 2$ it would be $4\cdot1.05^2 = 4.41$ MW.` },
       ],
       lecture: [
-        { say: 'Exercise 2.2 asks for three things: every impedance in per unit, the impedance diagram, and the Thevenin impedance at the point of common coupling. This lesson works through a system of the same kind.',
+        { say: 'Exercise 2.2 asks for three things: every impedance in per unit, the impedance diagram, and the Thevenin impedance at the point of common coupling, P C C. This lesson works through a system of the same kind.',
           show: { type: 'figure', svg: IMPEDANCE_SVG, caption: String.raw`Where this lesson ends: the impedance diagram, every element in per unit.` } },
         { say: 'Here is the one-line diagram: two generators on bus 1, a step-up transformer, a 66 kilovolt line, a step-down transformer, and an induction motor at the P C C.', clear: true, show: 0 },
         { say: 'Each element has a simple per-unit model. Generators and transformers are reactances, j x, the line is its ohms over the zone base, and the motor is modelled as a constant impedance, R plus j X.',

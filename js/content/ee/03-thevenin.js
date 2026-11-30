@@ -157,7 +157,7 @@ export default {
           explain: S`$Z_1 = \dfrac{Z_\Delta Z_\Delta}{3Z_\Delta} = \dfrac{Z_\Delta}{3} = 10 + j20\ \Omega$.` },
       ],
       lecture: [
-        { say: 'A real network has many branches, but often you only care about one pair of terminals. Network reduction shrinks the circuit step by step. This lesson gives you the three tools.',
+        { say: 'A real network has many branches, but often you only care about one pair of terminals, a and b. Network reduction shrinks the circuit step by step. This lesson gives you the three tools.',
           show: { type: 'figure', svg: WORKED_SVG, caption: 'Many branches, but only the terminals a–b matter.' } },
         { say: 'The good news: in the frequency domain, all the D C rules still hold. You just use complex impedances instead of resistances.', clear: true,
           show: { type: 'board', title: 'DC rules, complex numbers', tex: S`R \;\longrightarrow\; Z = R + jX` } },

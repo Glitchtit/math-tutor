@@ -169,3 +169,14 @@ test('figpoint: a figure term is named by its label, its value, or what it is', 
   assert.ok(!said('a', 'a resistor', 0)); // the article is not terminal a
   assert.ok(!said('j0.60', 'one 6 here', 1)); // a small integer is not a diagram value
 });
+
+test('figpoint: multi-word labels and names that cover their subscripted forms', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j) => spokenMatches(t, line.split(' '), j);
+  assert.ok(said('3zf', 'in series with 3 Z f, one', 5));
+  assert.ok(said('xm', 'resistance and reactance are', 2));
+  assert.ok(said('ia', 'the current now flows', 1));
+  assert.ok(said('pf1', 'and its power factor.', 3));
+  assert.ok(said('p1', 'its active power and', 1));
+  assert.ok(!said('pf1', 'its active power and', 1)); // pf belongs to "power factor", not to P
+});
