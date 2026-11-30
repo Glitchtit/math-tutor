@@ -89,23 +89,42 @@ function partsNear(svg, label, kind = null) {
   return near.slice(0, cap ? 2 : 1).map((x) => x.part);
 }
 
-// what words[j] (with its neighbours: "Z 1" is spoken as two words) points at in the figures on the board
+// words that name a drawn quantity or part by what it is ("its reactance" → X, "transformer 1" → T1)
+const ALIAS = { generator: 'g', transformer: 't', motor: 'm', resistance: 'r', reactance: 'x', impedance: 'z', admittance: 'y', active: 'p', reactive: 'q', apparent: 's' };
+const value = (t) => { const m = /^-?j?(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[1] } : null; };
+
+// does the label term t get named by words[j] (with its neighbours: "Z 1" is spoken as two words)?
+export function spokenMatches(t, words, j) {
+  const w = spokenTok(words[j] || ''), prev = spokenTok(words[j - 1] || ''), next = spokenTok(words[j + 1] || '');
+  if (!w || SKIP.has(w)) return false;
+  if (t === prev + w || t === w + next || (t === w && (w.length > 1 || !/\d/.test(next)))) return true;
+  const a = ALIAS[w.replace(/s$/, '')];
+  if (a && (t === a || t === a + next)) return true;
+  // a value said aloud: "0.6 per unit" is the j0.60 on the diagram, "20 ohms" the 20 Ω
+  const lv = value(t);
+  if (lv && /^\d+(\.\d+)?$/.test(w) && (w.includes('.') || +w >= 10) && Math.abs(lv.v - +w) < 1e-9) return true;
+  return false;
+}
+
+// what words[j] points at in the figures on the board
 export function figureTargets(svgs, words, j) {
   const w = spokenTok(words[j] || ''), prev = spokenTok(words[j - 1] || ''), next = spokenTok(words[j + 1] || '');
   const out = [];
   if (!w || SKIP.has(w)) return out;
-  const kindWord = /^capacitors?$/.test(w) ? 'capacitor' : /^inductors?$/.test(w) ? 'inductor' : /^resistors?$/.test(w) ? 'resistor' : /^sources?$/.test(w) ? 'source' : null;
+  const kindWord = /^capacit(ors?|ances?)$/.test(w) ? 'capacitor' : /^induct(ors?|ances?)$/.test(w) ? 'inductor' : /^resist(ors?|ances?)$/.test(w) ? 'resistor' : /^sources?$/.test(w) ? 'source' : null;
   for (const svg of svgs) {
     const { labels, parts } = indexOf(svg);
     if (kindWord === 'source') { out.push({ svg, parts: parts.filter((p) => p.kind === 'source') }); continue; }
     for (const l of labels) {
-      const said = (t) => (kindWord ? kindOf(t) === kindWord : t === prev + w || t === w + next || (t === w && (w.length > 1 || !/\d/.test(next))));
+      const said = (t) => (kindWord ? kindOf(t) === kindWord : spokenMatches(t, words, j));
       const runs = l.runs.filter((r) => said(r.tok));
       if (!runs.length) continue;
       // a one-name label (Z1, −j20 Ω) belongs to a drawn part; a formula label only lights the term
       const named = l.runs.filter((r) => !UNIT.test(r.tok)).length === 1; // "−j20 Ω" is one name and its unit
       out.push({ svg, label: l, runs: named ? null : runs, parts: named ? partsNear(svg, l, kindWord) : [] });
     }
+    // a spoken number names one thing: if a stand-alone label carries it, the same value inside another label is a coincidence
+    if (/^\d/.test(w) && out.some((t) => t.svg === svg && !t.runs)) for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].runs) out.splice(k, 1);
   }
   return out;
 }

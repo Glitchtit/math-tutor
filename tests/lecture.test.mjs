@@ -157,3 +157,15 @@ test('figpoint: a label names its component kind (so "the capacitor" finds −jX
   for (const t of ['r', 'r1', '20ω', '5.5ω']) assert.equal(kindOf(t), 'resistor', t);
   for (const t of ['z1', 'vg', 'a', '100∠0v']) assert.equal(kindOf(t), null, t);
 });
+
+test('figpoint: a figure term is named by its label, its value, or what it is', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j) => spokenMatches(t, line.split(' '), j);
+  assert.ok(said('z1', 'Then Z 1 and the capacitor', 2)); // "Z 1" spoken as two words
+  assert.ok(said('j0.60', 'Generator 2: 0.6 per unit.', 2)); // a value on the diagram
+  assert.ok(said('20ω', 'the 20 ohm resistor', 1));
+  assert.ok(said('x', 'Its reactance is 0.8 ohms', 1)); // what it is
+  assert.ok(said('t1', 'Transformer 1 is already', 0));
+  assert.ok(!said('a', 'a resistor', 0)); // the article is not terminal a
+  assert.ok(!said('j0.60', 'one 6 here', 1)); // a small integer is not a diagram value
+});
