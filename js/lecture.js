@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes } from './lecture-core.js';
 
 let healthP = null;
 const health = () => (healthP ||= fetch('/api/health').then((r) => r.json()).catch(() => { healthP = null; return {}; }));
@@ -146,6 +146,41 @@ export function mountLecture(container, lesson, ctx) {
   // (re-setting the same src would rewind it, so a paused line is left where it stopped)
   function unlockAudio(i) { const id = ids.get(beats[i]?.say); if (sound && id) { const url = `/api/tts/${id}`; if (!audio.src.endsWith(url)) audio.src = url; audio.play().catch(() => {}); } }
 
+  // the formula being talked about: the newest step of a derivation, else the current board item
+  function mathScope() {
+    const el = board.querySelector('.lec-current');
+    return el?.querySelector('.derive-step:last-child') || el;
+  }
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕφ', psi: 'ψ', omega: 'ω', Omega: 'Ω' };
+  // glyphs in the formula that a spoken word names: a single letter, a Greek letter or a number
+  function glyphsFor(word) {
+    const w = word.replace(/[,;:!?)]+$/, '').replace(/\.$/, '');
+    if (w === 'a') return []; // the article, far more often than the variable
+    const want = GREEK[w] ? [...GREEK[w]] : /^[A-Za-z]$|^\d+(\.\d+)?$/.test(w) ? [w] : null;
+    const scope = want && mathScope();
+    if (!scope) return [];
+    return [...scope.querySelectorAll('.katex-html .mord')].filter((e) => !e.firstElementChild && want.includes(e.textContent) && !e.closest('.derive-clone, .derive-why, .derive-head'));
+  }
+  // light up what the voice names while it says it; times(): start of each word, now(): seconds into the line
+  function followWords(text, now, times) {
+    const ws = text.split(/\s+/).filter(Boolean);
+    let k = -1, lit = [], litAt = 0, raf = 0;
+    const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; };
+    const tick = () => {
+      const t = now(), ts = times();
+      let j = -1; while (j + 1 < ts.length && ts[j + 1] <= t) j++;
+      if (j !== k && j >= 0) {
+        k = j;
+        const g = glyphsFor(ws[j]);
+        if (g.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); }
+      }
+      if (lit.length && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); clear(); };
+  }
+
   // speak one line (TTS, or a timed caption without audio); prefetch = lines likely needed next
   async function speakText(text, my, prefetch = []) {
     const { tts } = await health();
@@ -164,13 +199,22 @@ export function mountLecture(container, lesson, ctx) {
         const started = await Promise.race([audio.play().then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
         if (started) {
           prefetch.forEach(async (t) => fetch(`/api/tts/${await idOf(t)}`).catch(() => {}));
+          // measured word times arrive a moment later (or never): estimate until then
+          let measured = null;
+          fetch(`/api/tts/${id}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
+          const est = () => estimateTimes(text, audio.duration || readingMs(text) / 1000);
+          const unfollow = followWords(text, () => audio.currentTime, () => measured || est());
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
+          unfollow();
           if (ok) return;
         }
       } catch (e) { console.warn('lecture audio failed, using captions', e); }
       if (my !== token) return;
     }
+    const t0 = Date.now(), times = estimateTimes(text, readingMs(text) / 1000);
+    const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times);
     await sleep(readingMs(text) / speed, my);
+    unfollow();
   }
 
   const upcoming = (i) => [...Object.values(beats[i].moves || {}), ...(beats[i + 1] ? [beats[i + 1].say] : [])];

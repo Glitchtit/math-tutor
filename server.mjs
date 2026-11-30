@@ -12,7 +12,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from './js/content/index.js';
-import { ttsId, lectureLines, spoken } from './js/lecture-core.js';
+import { ttsId, lectureLines, spoken, alignWords } from './js/lecture-core.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const PORT = Number(process.env.PORT || 8080);
@@ -26,6 +26,9 @@ const TTS_KEY = process.env.GOOGLE_TTS_API_KEY || '';
 const TTS_CREDS = process.env.GOOGLE_TTS_CREDENTIALS || '';
 const TTS_VOICE = process.env.TTS_VOICE || 'en-GB-Chirp3-HD-Algenib';
 const TTS_UPSTREAM = process.env.TTS_UPSTREAM || 'https://texttospeech.googleapis.com';
+// word timings for highlighting what the voice says: Google Speech-to-Text listens to each MP3 once
+const STT_UPSTREAM = process.env.STT_UPSTREAM || 'https://speech.googleapis.com';
+const TTS_RATE = 24000; // asked of TTS and told to STT (MP3 timings come out stretched without it)
 const TTS_DIR = resolve(process.env.TTS_CACHE_DIR || join(ROOT, 'tts-cache'));
 const TTS_ON = !!(TTS_KEY || TTS_CREDS);
 const TTS_TIMEOUT = Number(process.env.TTS_TIMEOUT_MS || 15000);
@@ -34,6 +37,7 @@ const TTS_CREDS_PATH = TTS_CREDS ? resolve(TTS_CREDS) : '';
 // only lines that exist in lecture content can be spoken, so the open port cannot run up the bill
 const TTS_LINES = new Map(await Promise.all(lectureLines(Object.values(MODULES)).map(async (t) => [await ttsId(TTS_VOICE, t), t])));
 const ttsInflight = new Map();
+const wordsInflight = new Map();
 let gToken = null; // { token, exp }
 
 async function googleAuth() {
@@ -58,7 +62,7 @@ async function synthesize(id, text) {
   const auth = await googleAuth();
   const r = await fetch(`${TTS_UPSTREAM}/v1/text:synthesize${auth.query}`, {
     method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers },
-    body: JSON.stringify({ input: { text: spoken(text) }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3' } }),
+    body: JSON.stringify({ input: { text: spoken(text) }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: TTS_RATE } }),
     signal: AbortSignal.timeout(TTS_TIMEOUT),
   });
   if (!r.ok) throw new Error(`Google TTS ${r.status}: ${(await r.text()).slice(0, 300)}`);
@@ -71,13 +75,52 @@ async function synthesize(id, text) {
   return mp3;
 }
 
+function audioOf(id, text) {
+  if (!ttsInflight.has(id)) ttsInflight.set(id, synthesize(id, text).finally(() => ttsInflight.delete(id)));
+  return ttsInflight.get(id);
+}
+
+// { times: [start s of each word of the spoken line] }, cached as <id>.json beside the MP3
+async function wordTimes(id, text) {
+  const file = join(TTS_DIR, `${id}.json`);
+  try { return JSON.parse(await readFile(file, 'utf8')); } catch {}
+  const mp3 = await audioOf(id, text);
+  const auth = await googleAuth();
+  const r = await fetch(`${STT_UPSTREAM}/v1p1beta1/speech:recognize${auth.query}`, {
+    method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers },
+    body: JSON.stringify({ config: { encoding: 'MP3', sampleRateHertz: TTS_RATE, languageCode: TTS_VOICE.slice(0, 5), enableWordTimeOffsets: true }, audio: { content: mp3.toString('base64') } }),
+    signal: AbortSignal.timeout(TTS_TIMEOUT),
+  });
+  if (!r.ok) throw new Error(`Google STT ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const heard = ((await r.json()).results || []).flatMap((x) => x.alternatives?.[0]?.words || []);
+  const words = heard.map((w) => ({ word: w.word, start: parseFloat(w.startTime) || 0 }));
+  const end = heard.length ? parseFloat(heard.at(-1).endTime) || 0 : 0;
+  const out = { times: alignWords(spoken(text), words, end) };
+  try { await writeFile(`${file}.tmp`, JSON.stringify(out)); await rename(`${file}.tmp`, file); } catch {}
+  return out;
+}
+
+async function ttsWords(res, id) {
+  const text = TTS_LINES.get(id);
+  if (!text) { res.writeHead(404); res.end('Unknown line'); return; }
+  if (!TTS_ON) { res.writeHead(503); res.end('Text-to-speech is not configured'); return; }
+  if (!wordsInflight.has(id)) wordsInflight.set(id, wordTimes(id, text).finally(() => wordsInflight.delete(id)));
+  try {
+    const body = JSON.stringify(await wordsInflight.get(id));
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'public, max-age=31536000, immutable' });
+    res.end(body);
+  } catch (e) {
+    console.error(e.message);
+    res.writeHead(502); res.end('Word timing failed');
+  }
+}
+
 async function tts(req, res, id) {
   const text = TTS_LINES.get(id);
   if (!text) { res.writeHead(404); res.end('Unknown line'); return; }
   if (!TTS_ON) { res.writeHead(503); res.end('Text-to-speech is not configured'); return; }
-  if (!ttsInflight.has(id)) ttsInflight.set(id, synthesize(id, text).finally(() => ttsInflight.delete(id)));
   try {
-    const mp3 = await ttsInflight.get(id);
+    const mp3 = await audioOf(id, text);
     const head = { 'content-type': 'audio/mpeg', 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=31536000, immutable' };
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''); // Safari insists on ranges for media
     if (range && (range[1] || range[2])) {
@@ -173,6 +216,8 @@ const server = http.createServer(async (req, res) => {
     }
     const ttsMatch = /^\/api\/tts\/([0-9a-f]{64})$/.exec(url.pathname);
     if (ttsMatch) { await tts(req, res, ttsMatch[1]); return; }
+    const wordsMatch = /^\/api\/tts\/([0-9a-f]{64})\.json$/.exec(url.pathname);
+    if (wordsMatch) { await ttsWords(res, wordsMatch[1]); return; }
     if (url.pathname.startsWith('/api/anthropic/')) {
       await proxy(req, res, url.pathname.slice('/api/anthropic'.length));
       return;

@@ -10,6 +10,7 @@ import { ttsId, lectureLines } from '../js/lecture-core.js';
 
 const VOICE = 'en-GB-Chirp3-HD-Algenib';
 const MP3 = Buffer.from('fake-mp3-bytes');
+let HEARD = [];
 
 function listen(server) { return new Promise((r) => server.listen(0, '127.0.0.1', () => r(server.address().port))); }
 
@@ -21,6 +22,7 @@ async function startUpstream({ hang = false } = {}) {
     if (hang) return; // never answers
     await new Promise((r) => setTimeout(r, 150)); // slow enough for requests to overlap
     res.writeHead(200, { 'content-type': 'application/json' });
+    if (req.url.includes('speech:recognize')) { res.end(JSON.stringify({ results: [{ alternatives: [{ words: HEARD }] }] })); return; }
     res.end(JSON.stringify({ audioContent: MP3.toString('base64') }));
   });
   state.port = await listen(srv);
@@ -42,7 +44,7 @@ const line = lectureLines(Object.values(MODULES))[0];
 test('TTS route: allow-list, upstream call, disk cache, dedupe', { skip: !line && 'no lecture lines yet' }, async (t) => {
   const up = await startUpstream();
   const dir = mkdtempSync(join(tmpdir(), 'tts-'));
-  const app = await startApp({ GOOGLE_TTS_API_KEY: 'k', TTS_UPSTREAM: `http://127.0.0.1:${up.port}`, TTS_CACHE_DIR: dir, GOOGLE_TTS_CREDENTIALS: '' });
+  const app = await startApp({ GOOGLE_TTS_API_KEY: 'k', TTS_UPSTREAM: `http://127.0.0.1:${up.port}`, STT_UPSTREAM: `http://127.0.0.1:${up.port}`, TTS_CACHE_DIR: dir, GOOGLE_TTS_CREDENTIALS: '' });
   t.after(() => { app.stop(); up.close(); rmSync(dir, { recursive: true, force: true }); });
   const id = await ttsId(VOICE, line);
 
@@ -64,6 +66,22 @@ test('TTS route: allow-list, upstream call, disk cache, dedupe', { skip: !line &
     const r = await fetch(`${app.base}/api/tts/${id}`);
     assert.equal(r.status, 200); await r.arrayBuffer();
     assert.equal(up.calls, 1);
+  });
+  await t.test('word timings: speech-to-text on the cached audio, aligned to the line, then served from disk', async () => {
+    const ws = line.split(/\s+/).filter(Boolean);
+    HEARD = ws.map((w, i) => ({ word: w, startTime: `${i * 0.5}s`, endTime: `${i * 0.5 + 0.4}s` }));
+    const before = up.calls;
+    const j = await (await fetch(`${app.base}/api/tts/${id}.json`)).json();
+    assert.equal(j.times.length, ws.length);
+    assert.equal(j.times[1], 0.5);
+    assert.equal(up.calls, before + 1, 'audio came from the disk cache, only STT was called');
+    const stt = up.bodies.at(-1);
+    assert.match(stt.url, /speech:recognize\?key=k/);
+    assert.equal(stt.body.config.sampleRateHertz, 24000);
+    assert.equal(stt.body.audio.content, MP3.toString('base64'));
+    await (await fetch(`${app.base}/api/tts/${id}.json`)).json();
+    assert.equal(up.calls, before + 1, 'second request read the cached timings');
+    assert.equal((await fetch(`${app.base}/api/tts/${'0'.repeat(64)}.json`)).status, 404);
   });
   await t.test('health reports tts', async () => {
     const h = await (await fetch(`${app.base}/api/health`)).json();

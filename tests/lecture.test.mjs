@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { ttsId, spoken, lectureLines, readingMs, boardBlock } from '../js/lecture-core.js';
+import { ttsId, spoken, lectureLines, readingMs, boardBlock, alignWords, estimateTimes } from '../js/lecture-core.js';
 
 test('ttsId matches node sha256 of voice + newline + text', async () => {
   assert.equal(await ttsId('v', 'a'), createHash('sha256').update('v\na').digest('hex'));
@@ -11,6 +11,23 @@ test('a lone v before a full stop is spelled out (TTS reads "v." as versus), and
   assert.equal(spoken('arrives as plus v. Then V. And d v.'), 'arrives as plus vee. Then vee. And d vee.');
   assert.equal(spoken('v_C stays, 5 V/m, dv. and over. stay'), 'v_C stays, 5 V/m, dv. and over. stay');
   assert.equal(await ttsId('x', 'plus v.'), await ttsId('x', 'plus vee.'));
+});
+
+test('alignWords: heard words give their times, misheard and missing ones are spread between neighbours', () => {
+  const heard = [['the', 1.6], ['integral', 1.9], ['of', 2.4], ['1', 2.6], ['over', 2.7], ['e', 3.0], ['minus', 3.4], ['vs', 3.7], ['plus', 4.4], ['RC', 4.8]].map(([word, start]) => ({ word, start }));
+  const t = alignWords('The integral of 1 over E minus vee. plus R C', heard, 5.5);
+  assert.equal(t.length, 11);
+  assert.deepEqual([t[0], t[3], t[5], t[6], t[8], t[9], t[10]], [1.6, 2.6, 3.0, 3.4, 4.4, 4.8, 4.8]);
+  assert.ok(t[7] > 3.4 && t[7] < 4.4, 'misheard "vee" lands between its neighbours');
+  for (let i = 1; i < t.length; i++) assert.ok(t[i] >= t[i - 1], 'times never go backwards');
+  const lead = alignWords('Well then the end', [{ word: 'the', start: 1 }, { word: 'end', start: 1.5 }], 2);
+  assert.ok(lead[0] === 0 && lead[1] > 0 && lead[1] < 1);
+  assert.deepEqual(alignWords('nothing heard', [], 2), [0, 1.13]); // by length: 9 of 16 weight units
+});
+
+test('estimateTimes spreads a line over its duration by word length', () => {
+  const t = estimateTimes('a bb. ccc', 3);
+  assert.equal(t[0], 0); assert.ok(t[1] > 0 && t[2] > t[1] && t[2] < 3);
 });
 
 test('lectureLines collects every say once', () => {
