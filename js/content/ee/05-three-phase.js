@@ -66,6 +66,16 @@ const IMPEDANCE_SVG = String.raw`<svg viewBox="0 0 470 175" role="img" aria-labe
   <text class="sch-m" x="160" y="168">reference (neutral)</text>
 </svg>`;
 
+const IMP_TRIANGLE_SVG = String.raw`<svg viewBox="0 0 300 170" role="img" aria-label="Impedance triangle: R along the bottom, X straight up at its right end, the magnitude of Z as the hypotenuse; so Z squared equals R squared plus X squared.">
+  <path class="sa" style="stroke-width:2.5;fill:none" d="M40 140 H200"/>
+  <path class="sb" style="stroke-width:2.5;fill:none" d="M200 140 V20"/>
+  <path class="sc" style="stroke-width:2.5;fill:none" d="M40 140 L200 20"/>
+  <path class="sch" style="stroke-width:1" d="M188 140 V128 H200"/>
+  <text class="ca" x="112" y="160" style="font-size:13px">R</text>
+  <text class="cb" x="208" y="85" style="font-size:13px">X</text>
+  <text class="cc" x="92" y="72" style="font-size:13px">|Z|</text>
+</svg>`;
+
 export default {
   id: 'ee-three-phase',
   number: 5,
@@ -420,7 +430,8 @@ export default {
         { say: 'Exercise 2.2 asks for three things: every impedance in per unit, the impedance diagram, and the Thevenin impedance at the point of common coupling. This lesson works through a system of the same kind.' },
         { say: 'Here is the one-line diagram: two generators on bus 1, a step-up transformer, a 66 kilovolt line, a step-down transformer, and an induction motor at the P C C.', show: 0 },
         { say: 'Each element has a simple per-unit model. Generators and transformers are reactances, the line is its ohms over the zone base, and the motor is modelled as a constant impedance, R plus j X.', show: 1 },
-        { say: 'For the motor, we get the magnitude of Z from its rating and X from its percent reactance, and R from the triangle. Square both sides of the triangle formula first.', clear: true, show: 2, step: 0 },
+        { say: 'For the motor, we get the magnitude of Z from its rating and X from its percent reactance, and R from the impedance triangle: R along the bottom, X up the side, and the magnitude of Z as the long side.', clear: true, show: { type: 'figure', svg: IMP_TRIANGLE_SVG, caption: String.raw`The motor's impedance triangle: by Pythagoras, $|Z| = \sqrt{R^2 + X^2}$.` } },
+        { say: 'Pythagoras gives the triangle formula. Square both sides of it first.', show: 2, step: 0 },
         { say: 'Subtract X squared from both sides.', step: 1, moves: { 'X-1': 'X squared leaves the right side and appears on the left with a minus.' } },
         { say: 'Take the square root of both sides; a resistance is positive.', step: 2 },
         { say: 'Read it from right to left: R is the square root of Z squared minus X squared.', step: 3, moves: { 'R-1': 'R crosses to the left side.' } },
@@ -433,14 +444,14 @@ export default {
         { say: 'Check: 3.919 and 0.8 give back 4 ohms.', step: 6 },
         { say: 'Your turn: a 15 megavolt-ampere, 6 kilovolt motor on a 6.6 kilovolt bus.', clear: true, show: 4 },
         { say: 'Good: 5.42 plus j 0.99 per unit. Notice again that the bus base differs from the motor rating.' },
-        { say: 'Now the rest of the system. Generator 1: same voltage, so only the power ratio: 0.15 times 2, 0.3 per unit.', clear: true, show: 5, step: 0 },
+        { say: 'Now the rest of the system. Here is its impedance diagram, with the values we are about to work out: plain per-unit impedances, and the transformers are just series reactances.', clear: true, show: 6 },
+        { say: 'Generator 1: same voltage, so only the power ratio: 0.15 times 2, 0.3 per unit.', show: 5, step: 0 },
         { say: 'Generator 2: 0.15 times 4, 0.6 per unit.', step: 1 },
         { say: 'With their voltage sources shorted, both generators lie between bus 1 and the reference: in parallel. Product over sum gives 0.2 per unit.', step: 2 },
         { say: 'Transformer 1 is already on 100 megavolt-amperes: 0.1 per unit.', step: 3 },
         { say: 'The line sits in the 66 kilovolt zone, base 43.56 ohms. 13.068 over 43.56 is 0.3 per unit.', step: 4 },
         { say: 'Transformer 2: 0.06 times 100 over 50, 0.12 per unit.', step: 5 },
         { say: 'Seen from the P C C, with the motor as a load, everything is in series: j 0.72 per unit. That is the Thevenin impedance of exercise 2.2 part 3.', step: 6 },
-        { say: 'Here is the impedance diagram: plain per-unit impedances, and the transformers are just series reactances.', clear: true, show: 6 },
         { say: 'If the motor is included in parallel, as the exercise note suggests, use admittances. 1 over j 0.72 is minus j 1.389.', show: 7, step: 0 },
         { say: 'The motor admittance: 1 over 3.306 at 11.54 degrees, which is 0.2964 minus j 0.0605.', step: 1 },
         { say: 'Parallel branches: the admittances add.', step: 2 },

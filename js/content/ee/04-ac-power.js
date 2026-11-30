@@ -35,6 +35,18 @@ const TRIANGLE_SVG = String.raw`<svg viewBox="0 0 470 185" role="img" aria-label
   <text class="cc" x="290" y="112" style="font-size:13px">|S| (VA)</text>
 </svg>`;
 
+const IMP_TRIANGLE_SVG = String.raw`<svg viewBox="0 0 300 170" role="img" aria-label="Impedance triangle: R along the bottom, X straight up at its right end, the magnitude of Z as the hypotenuse; the angle phi lies between R and Z.">
+  <path class="sa" style="stroke-width:2.5;fill:none" d="M40 140 H200"/>
+  <path class="sb" style="stroke-width:2.5;fill:none" d="M200 140 V20"/>
+  <path class="sc" style="stroke-width:2.5;fill:none" d="M40 140 L200 20"/>
+  <path class="sch" style="stroke-width:1" d="M188 140 V128 H200"/>
+  <path class="sch" style="stroke-width:1.2" d="M85 140 A45 45 0 0 0 76 113"/>
+  <text class="sch-t" x="92" y="134">φ</text>
+  <text class="ca" x="112" y="160" style="font-size:13px">R</text>
+  <text class="cb" x="208" y="85" style="font-size:13px">X</text>
+  <text class="cc" x="92" y="72" style="font-size:13px">|Z|</text>
+</svg>`;
+
 const PARALLEL_SVG = String.raw`<svg viewBox="0 0 470 185" role="img" aria-label="A source voltage V on the left feeds three loads connected in parallel between the top and bottom wires. The total current I enters from the left.">
   <path class="sch" d="M40 40 H380 M40 150 H380 M120 40 V65 M120 125 V150 M240 40 V65 M240 125 V150 M360 40 V65 M360 125 V150"/>
   <circle class="sch" cx="40" cy="40" r="4"/><circle class="sch" cx="40" cy="150" r="4"/>
@@ -190,7 +202,8 @@ $$p(t) = VI\cos\varphi + VI\cos(2\omega t - \varphi)$$
         { say: 'The smallest when the cosine is minus 1: minus 308 watts. For a moment in every cycle, the load pushes energy back to the source.', step: 4 },
         { say: 'Check: the average of the largest and the smallest value is 1991.9 watts, exactly P. Good.', step: 5 },
         { say: 'So we have names for the pieces. P, the active power in watts. Q, the reactive power in var, V I sin phi. And the power factor, cos phi. Positive Q means inductive and lagging, negative Q means capacitive and leading.', clear: true, show: 2 },
-        { say: 'There is a second way to get P, straight from the impedance. In the impedance triangle, cos phi is R over the magnitude of Z.', show: 6 },
+        { say: 'There is a second way to get P, straight from the impedance.', show: 6 },
+        { say: 'Here is the impedance as a triangle: R along the bottom, X up the side, and the magnitude of Z as the long side. The angle phi sits between R and Z, so cos phi is R over the magnitude of Z.', show: { type: 'figure', svg: IMP_TRIANGLE_SVG, caption: String.raw`The impedance triangle of $Z = R + jX$: $\cos\varphi = R/|Z|$, $\sin\varphi = X/|Z|$.` } },
         { say: 'Start from P equals V I cos phi, and use Ohm: V is the magnitude of Z times I.', clear: true, show: 7, step: 0,
           moves: { 'V-2': 'The magnitude of Z times I slides in where V was.' } },
         { say: 'I times I is I squared.', step: 1, moves: { 'I-2': 'The second I joins the first to make I squared.' } },
@@ -431,7 +444,8 @@ $$p(t) = VI\cos\varphi + VI\cos(2\omega t - \varphi)$$
         { say: 'A factory has heaters, motors and maybe a capacitor bank, all on the same supply. The utility wants to know the total power, the total current and the power factor. This is exercise 2.1.' },
         { say: 'Each load in parallel is given by its active power and its power factor. They all share the same voltage.', show: 0 },
         { say: 'The key idea: active powers add, and reactive powers add with their signs. Power factors do not add.', show: 1 },
-        { say: 'So we need each load\'s Q from its P and power factor. Start from the triangle: P equals S cos phi. Divide both sides by cos phi.', clear: true, show: 2, step: 0,
+        { say: 'So we need each load\'s Q from its P and power factor. Here is the power triangle again: P along the bottom, Q up the side for a lagging load, and S the long side, at the angle phi.', clear: true, show: { type: 'figure', svg: TRIANGLE_SVG, caption: String.raw`The power triangle: $P = |S|\cos\varphi$, $Q = |S|\sin\varphi$.` } },
+        { say: 'Start from the triangle: P equals S cos phi. Divide both sides by cos phi.', show: 2, step: 0,
           moves: { 'c-1': 'cos phi leaves the right side and drops under P on the left.' } },
         { say: 'The other side of the triangle is Q equals S sin phi. Substitute S.', step: 1, moves: { 'S-3': 'P over cos phi slides in where S was.' } },
         { say: 'Regroup: put sin phi on top of the fraction.', step: 2, moves: { 's-1': 'sin phi moves up, over cos phi.' } },

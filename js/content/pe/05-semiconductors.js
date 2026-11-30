@@ -1,5 +1,136 @@
 // Power Electronics — Lecture 3: Power semiconductors. Ported from docs/superpowers/pe1-artifact.html.
 
+// Lecture-only device figures (drawn flat and schematic, not to scale).
+const arrow = (x1, x2, y, c) => (x2 > x1
+  ? `<path class="s${c}" style="stroke-width:2;fill:none" d="M${x1} ${y} H${x2 - 8}"/><polygon class="f${c}" points="${x2 - 9},${y - 5} ${x2},${y} ${x2 - 9},${y + 5}"/>`
+  : `<path class="s${c}" style="stroke-width:2;fill:none" d="M${x1} ${y} H${x2 + 8}"/><polygon class="f${c}" points="${x2 + 9},${y - 5} ${x2},${y} ${x2 + 9},${y + 5}"/>`);
+const hole = (x, y) => `<circle class="sa" style="fill:none;stroke-width:1.6" cx="${x}" cy="${y}" r="4"/>`;
+const elec = (x, y) => `<circle class="fb" cx="${x}" cy="${y}" r="3.5"/>`;
+const t = (x, y, s, cls = 'sch-t', a = 'middle') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${a}"${cls[0] === 'c' ? ' style="font-size:12px"' : ''}>${s}</text>`;
+
+// Layers side by side between the terminals left and right; layers: [{ name, w, fill }], fill a/b/c/g.
+// opt: dep [[x, w]] depletion zones, junctions [[x, label]], top [[x, label]] terminal taken off the top of a layer, extra svg.
+function stackSvg(layers, opt) {
+  const X0 = 70, Y0 = 50, H = 70;
+  let x = X0, body = '';
+  for (const L of layers) {
+    body += `<rect class="f${L.fill}" fill-opacity="0.2" x="${x}" y="${Y0}" width="${L.w}" height="${H}"/><rect class="sch" style="stroke-width:1.5" x="${x}" y="${Y0}" width="${L.w}" height="${H}"/>`;
+    body += t(x + L.w / 2, Y0 + H - 10, L.name, 'svgtxt-i');
+    x += L.w;
+  }
+  const X1 = x;
+  for (const [dx, dw] of opt.dep || []) body += `<rect style="fill:var(--muted);fill-opacity:0.28" x="${dx}" y="${Y0}" width="${dw}" height="${H}"/>`;
+  for (const [jx, jl] of opt.junctions || []) body += t(jx, Y0 + H + 18, jl, 'svgtxt');
+  for (const [tx, tl] of opt.top || []) body += `<path class="sch" d="M${tx} ${Y0} V${Y0 - 26}"/>` + t(tx, Y0 - 32, tl);
+  const W = X1 + 70;
+  return String.raw`<svg viewBox="0 0 ${W} ${opt.h || 170}" role="img" aria-label="${opt.aria}">
+  <path class="sch" d="M20 ${Y0 + H / 2} H${X0} M${X1} ${Y0 + H / 2} H${W - 20}"/>${t(20, Y0 + H / 2 - 8, opt.left, 'sch-t', 'start')}${t(W - 20, Y0 + H / 2 - 8, opt.right, 'sch-t', 'end')}
+  ${body}${opt.extra || ''}
+</svg>`;
+}
+
+// PN junction: P (holes) left, N (electrons) right, depletion layer of width w around the junction at x = 220.
+function pnSvg(mode) {
+  const w = { zero: 44, fwd: 10, rev: 110 }[mode], J = 220, Y0 = 50;
+  let c = '';
+  for (let x = 82; x < 356; x += 22) for (const [k, y] of [[0, Y0 + 14], [1, Y0 + 34]]) {
+    const xx = x + k * 11;
+    if (xx < J - w / 2 - 4) c += hole(xx, y);
+    else if (xx > J + w / 2 + 4) c += elec(xx, y);
+    else c += t(xx, y + 4, xx < J ? '−' : '+', 'svgtxt-i');
+  }
+  const bias = { zero: 'no voltage', fwd: 'forward bias: + to P', rev: 'reverse bias: + to N' }[mode];
+  let extra = c + t(220, 160, bias, 'svgtxt');
+  if (mode === 'zero') extra += arrow(150, 200, 26, 'a') + t(150, 20, 'holes', 'ca', 'end') + arrow(290, 240, 26, 'b') + t(290, 20, 'electrons', 'cb', 'start');
+  if (mode !== 'fwd') extra += arrow(J + 14, J - 14, Y0 + 50, 'g') + t(J + 18, Y0 + 54, 'E', 'cg', 'start');
+  if (mode === 'fwd') extra += arrow(110, 330, 26, 'g') + t(220, 20, 'current flows, A to K', 'cg');
+  return stackSvg([{ name: 'P', w: 150, fill: 'a' }, { name: 'N', w: 150, fill: 'b' }], {
+    left: mode === 'fwd' ? 'A (+)' : mode === 'rev' ? 'A (−)' : 'A', right: mode === 'fwd' ? 'K (−)' : mode === 'rev' ? '(+) K' : 'K',
+    dep: [[J - w / 2, w]], extra, h: 172,
+    aria: `PN junction, ${bias}: holes in the P side, electrons in the N side, and a ${mode === 'rev' ? 'wide' : mode === 'fwd' ? 'very thin' : 'thin'} depletion layer of fixed charges at the junction.`,
+  });
+}
+
+// Silicon crystal drawn flat: 3 by 3 atoms, two shared electrons per bond; the middle atom may be a dopant.
+function latticeSvg(dop) {
+  const P = (i) => 80 + 90 * i, Q = (j) => 40 + 70 * j;
+  let s = '';
+  const bond = (x1, y1, x2, y2, gap = false) => {
+    s += `<path class="dim" d="M${x1} ${y1} L${x2} ${y2}"/>`;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, h = y1 === y2;
+    const a = h ? [mx - 6, my] : [mx, my - 6], b = h ? [mx + 6, my] : [mx, my + 6];
+    s += elec(...a) + (gap ? hole(...b) : elec(...b));
+  };
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const x = P(i), y = Q(j);
+    if (i < 2) bond(x + 16, y, x + 74, y, dop === 'B' && i === 1 && j === 1);
+    if (j < 2) bond(x, y + 16, x, y + 54);
+    if (i === 0) s += `<path class="dim" d="M${x - 16} ${y} H${x - 44}"/>`;
+    if (i === 2) s += `<path class="dim" d="M${x + 16} ${y} H${x + 44}"/>`;
+    if (j === 0) s += `<path class="dim" d="M${x} ${y - 16} V${y - 34}"/>`;
+    if (j === 2) s += `<path class="dim" d="M${x} ${y + 16} V${y + 34}"/>`;
+  }
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const mid = i === 1 && j === 1 && dop !== 'Si';
+    s += `<circle class="${mid ? 'fc' : 'fa'}" fill-opacity="0.2" cx="${P(i)}" cy="${Q(j)}" r="16"/><circle class="sch" style="stroke-width:1.5" cx="${P(i)}" cy="${Q(j)}" r="16"/>` + t(P(i), Q(j) + 4, mid ? dop : 'Si', 'svgtxt-i');
+  }
+  if (dop === 'B') s += t(20, 236, 'blue ring next to B: a hole, one electron missing', 'ca', 'start');
+  if (dop === 'P') s += elec(194, 92) + t(20, 236, 'extra dot next to P: the free electron', 'cb', 'start');
+  const what = { Si: 'pure silicon', B: 'silicon with one boron atom', P: 'silicon with one phosphorus atom' }[dop];
+  return String.raw`<svg viewBox="0 0 360 244" role="img" aria-label="Silicon crystal drawn flat, ${what}: each atom shares two electrons with each of its four neighbours${dop === 'B' ? '; one bond next to the boron atom is missing an electron, a hole' : dop === 'P' ? '; the phosphorus atom has one electron left over' : ''}.">
+  ${s}
+</svg>`;
+}
+
+// N-channel MOSFET cross-section: n+ source and drain in a p substrate, oxide and gate between them.
+const MOSFET_XS_SVG = String.raw`<svg viewBox="0 0 400 220" role="img" aria-label="N-channel MOSFET cross-section: n plus source and drain wells in a p substrate, a thin oxide and the gate between them on top, and the channel that forms under the oxide when the gate-source voltage is positive.">
+  <rect class="fa" fill-opacity="0.18" x="50" y="80" width="300" height="100"/><rect class="sch" style="stroke-width:1.5" x="50" y="80" width="300" height="100"/>
+  <rect class="fb" fill-opacity="0.28" x="80" y="80" width="70" height="34"/><rect class="sch" style="stroke-width:1.5" x="80" y="80" width="70" height="34"/>
+  <rect class="fb" fill-opacity="0.28" x="250" y="80" width="70" height="34"/><rect class="sch" style="stroke-width:1.5" x="250" y="80" width="70" height="34"/>
+  <rect style="fill:var(--muted);fill-opacity:0.35" x="140" y="70" width="120" height="10"/>
+  <rect class="fc" fill-opacity="0.5" x="140" y="54" width="120" height="16"/><rect class="sch" style="stroke-width:1.5" x="140" y="54" width="120" height="16"/>
+  <path class="sch" d="M115 80 V24 M285 80 V24 M200 54 V24 M200 180 V196 H30 V40 H115"/>
+  <path class="sb" style="stroke-width:2.5;stroke-dasharray:6 4;fill:none" d="M150 86 H250"/>
+  <text class="sch-t" x="115" y="18" text-anchor="middle">S</text><text class="sch-t" x="200" y="18" text-anchor="middle">G</text><text class="sch-t" x="285" y="18" text-anchor="middle">D</text>
+  <text class="svgtxt-i" x="115" y="102" text-anchor="middle">n+</text><text class="svgtxt-i" x="285" y="102" text-anchor="middle">n+</text>
+  <text class="svgtxt-i" x="200" y="160" text-anchor="middle">p substrate (body)</text>
+  <text class="svgtxt" x="268" y="66">oxide</text>
+  <text class="cb" x="200" y="134" text-anchor="middle" style="font-size:12px">↑ channel when VGS &gt; Vth</text>
+  <text class="svgtxt" x="36" y="214">body tied to source</text>
+</svg>`;
+
+// GaN HEMT: AlGaN on GaN, the 2DEG at the interface, on a Si or SiC substrate.
+const GAN_SVG = String.raw`<svg viewBox="0 0 520 200" role="img" aria-label="Gallium nitride transistor: a thin aluminium gallium nitride layer on gallium nitride, with the two-dimensional electron gas at the interface, on a silicon or silicon carbide substrate; source, gate and drain on top.">
+  <rect class="fc" fill-opacity="0.25" x="50" y="60" width="300" height="24"/><rect class="sch" style="stroke-width:1.5" x="50" y="60" width="300" height="24"/>
+  <rect class="fa" fill-opacity="0.18" x="50" y="84" width="300" height="60"/><rect class="sch" style="stroke-width:1.5" x="50" y="84" width="300" height="60"/>
+  <rect style="fill:var(--muted);fill-opacity:0.3" x="50" y="144" width="300" height="30"/><rect class="sch" style="stroke-width:1.5" x="50" y="144" width="300" height="30"/>
+  <rect class="sch" x="70" y="44" width="40" height="16"/><rect class="sch" x="180" y="44" width="40" height="16"/><rect class="sch" x="290" y="44" width="40" height="16"/>
+  <text class="sch-t" x="90" y="36" text-anchor="middle">S</text><text class="sch-t" x="200" y="36" text-anchor="middle">G</text><text class="sch-t" x="310" y="36" text-anchor="middle">D</text>
+  <text class="svgtxt-i" x="360" y="77">AlGaN</text><text class="svgtxt-i" x="360" y="122">GaN</text><text class="svgtxt-i" x="360" y="164">Si or SiC substrate</text>
+  <path class="sb" style="stroke-width:3;fill:none" d="M50 88 H350"/><text class="cb" x="200" y="108" text-anchor="middle" style="font-size:12px">2DEG: electrons at the interface</text>
+</svg>`;
+
+
+const Y = 120 + 36; // under the stack
+const SCHOTTKY_SVG = stackSvg([{ name: 'metal', w: 120, fill: 'c' }, { name: 'N', w: 150, fill: 'b' }], {
+  left: 'A', right: 'K', junctions: [[190, 'metal–N junction: small barrier']],
+  aria: 'Schottky diode: a metal layer on the anode side directly against N-type silicon on the cathode side.' });
+const PIN_SVG = (rev) => stackSvg([{ name: 'p+', w: 60, fill: 'a' }, { name: 'i (n−)', w: 180, fill: 'b' }, { name: 'n+', w: 60, fill: 'b' }], {
+  left: rev ? 'A (−)' : 'A', right: rev ? '(+) K' : 'K', dep: rev ? [[118, 204]] : [[118, 24], [298, 24]],
+  junctions: rev ? [[220, 'reverse bias: one wide merged depletion layer']] : [[130, 'depletion'], [310, 'depletion']],
+  aria: rev ? 'PIN diode, reverse biased: the depletion layer spreads over the whole intrinsic layer.' : 'PIN diode: heavily doped p plus, a wide lightly doped intrinsic n minus layer, heavily doped n plus; a thin depletion layer at each side of the intrinsic layer.' });
+const BJT_SVG = stackSvg([{ name: 'N', w: 110, fill: 'b' }, { name: 'P', w: 40, fill: 'a' }, { name: 'N', w: 140, fill: 'b' }], {
+  left: 'E', right: 'C', top: [[200, 'B']], junctions: [[160, 'BE forward'], [262, 'CB reverse']], h: 190,
+  extra: arrow(90, 340, Y, 'b') + t(215, Y + 18, 'electrons: emitter → thin base → collector', 'cb'),
+  aria: 'NPN BJT: emitter N, a thin base P, collector N; electrons injected from the emitter cross the thin base into the collector.' });
+const SCR_SVG = stackSvg(['P', 'N', 'P', 'N'].map((name, i) => ({ name, w: 70, fill: i % 2 ? 'b' : 'a' })), {
+  left: 'A', right: 'K', top: [[245, 'G']], junctions: [[140, 'J1'], [210, 'J2'], [280, 'J3']],
+  aria: 'SCR: four layers P N P N between anode and cathode, junctions J1, J2 and J3, and the gate on the P layer next to the cathode.' });
+const IGBT_SVG = stackSvg([{ name: 'n+', w: 60, fill: 'b' }, { name: 'p', w: 60, fill: 'a' }, { name: 'n− drift', w: 130, fill: 'b' }, { name: 'p+', w: 60, fill: 'a' }], {
+  left: 'E', right: 'C', top: [[160, 'G (MOS gate)']], h: 215,
+  extra: arrow(100, 250, Y, 'b') + t(256, Y + 4, 'electrons via the channel', 'cb', 'start') + arrow(350, 260, Y + 30, 'a') + t(254, Y + 34, 'holes from p+', 'ca', 'end'),
+  aria: 'IGBT: n plus emitter, p body under a MOS gate, a wide n minus drift layer and a p plus collector; electrons come in through the channel and holes are injected from the p plus layer into the drift layer.' });
+
 export default {
   id: 'pe-l3',
   number: 6,
@@ -32,10 +163,13 @@ export default {
         { say: 'So what is a semiconductor? Its conductivity sits between a conductor and an insulator.', clear: true, show: { type: 'board', title: 'Semiconductor', html: 'between conductor and insulator · Si, Ge, GaAs' } },
         { say: 'And the useful part: you can change that conductivity with doping, with an applied voltage, or with temperature. Silicon, germanium and gallium arsenide are the classic examples.' },
         { say: 'Silicon is by far the most used. It is the second most abundant element on Earth, after oxygen.', show: { type: 'board', title: 'Silicon', html: '4 valence electrons · covalent bonds · diamond-like crystal' } },
-        { say: 'Each silicon atom has 4 valence electrons, and it shares them with 4 neighbours in covalent bonds. That gives a neat, diamond-like crystal with no spare carriers. Pure silicon conducts poorly.' },
+        { say: 'Each silicon atom has 4 valence electrons, and it shares them with 4 neighbours in covalent bonds: the two dots on every bond in this flat drawing. That gives a neat, diamond-like crystal with no spare carriers. Pure silicon conducts poorly.',
+          show: { type: 'figure', svg: latticeSvg('Si'), caption: 'Silicon drawn flat: each bond holds two shared electrons. The real crystal is three-dimensional, diamond-like.' } },
         { say: 'Doping means adding a few atoms of another element to that crystal. There are two directions to go.', clear: true },
-        { say: 'Add a group 3 element, such as boron, gallium, indium or aluminium. It has only 3 valence electrons, so one bond is missing an electron. That gap is a hole, and the silicon becomes P-type.', show: { type: 'board', title: 'Group 3 dopant', html: 'B, Ga, In, Al → one electron short → <b>holes</b> → <b>P-type</b>' } },
-        { say: 'Add a group 5 element instead, such as phosphorus, arsenic or antimony. It has 5 valence electrons, one more than needed, so a free electron is left over. That silicon is N-type.', show: { type: 'board', title: 'Group 5 dopant', html: 'P, As, Sb → one electron extra → <b>free electrons</b> → <b>N-type</b>' } },
+        { say: 'Add a group 3 element, such as boron, gallium, indium or aluminium. It has only 3 valence electrons, so one bond is missing an electron: the blue ring next to the boron atom. That gap is a hole, and the silicon becomes P-type.',
+          show: { type: 'figure', svg: latticeSvg('B'), caption: 'Group 3 dopant: B, Ga, In, Al → one electron short → <b>holes</b> → <b>P-type</b>' } },
+        { say: 'Add a group 5 element instead, such as phosphorus, arsenic or antimony. It has 5 valence electrons, one more than needed, so a free electron is left over: the extra dot next to the phosphorus atom. That silicon is N-type.',
+          show: { type: 'figure', svg: latticeSvg('P'), caption: 'Group 5 dopant: P, As, Sb → one electron extra → <b>free electrons</b> → <b>N-type</b>' } },
         { say: 'Holes in P-type and free electrons in N-type are called the mobile charge carriers. They are what actually carries current.' },
         { say: 'Here is an easy way to remember it. Silicon has 4. Group 3 brings one too few, a hole, a positive gap: P. Group 5 brings one too many, an extra electron: N.', show: 2 },
         { say: 'One more thing before we go on: which way does current flow?', clear: true, show: 3 },
@@ -64,13 +198,16 @@ export default {
         { say: 'Put a piece of P-type silicon against a piece of N-type, and you get the simplest power semiconductor there is: the PN junction diode.' },
         { say: 'Russell Ohl found it at Bell Labs in 1939, and it was on sale around 1947. Its job is simple: let current through one way, block it the other way.', show: { type: 'board', title: 'PN junction diode', html: 'Russell Ohl, Bell Labs, 1939 · anode A on P, cathode K on N' } },
         { say: 'There are three situations to understand: no voltage, forward voltage and reverse voltage. Here they are in one table; we take them one row at a time.', show: 1 },
-        { say: 'Zero bias first. Right at the junction, holes diffuse from P into N, and electrons diffuse from N into P, just as a gas spreads out.', clear: true, show: { type: 'board', title: 'Zero bias', html: 'holes P → N, electrons N → P · fixed charges left behind' } },
-        { say: 'They leave behind fixed charges: negative on the P side, positive on the N side. That thin region, emptied of mobile carriers, is the depletion layer.' },
-        { say: 'Those fixed charges set up an electric field, and the field pushes back on further diffusion. It forms a potential barrier. How wide the layer is depends on the doping levels.', show: { type: 'board', title: 'Depletion layer', html: 'fixed charges → electric field → <b>potential barrier</b>' } },
+        { say: 'Zero bias first. Holes are the rings on the P side, electrons the dots on the N side. Right at the junction, holes diffuse from P into N, and electrons from N into P, the way the two arrows point, just as a gas spreads out.', clear: true,
+          show: { type: 'figure', svg: pnSvg('zero'), caption: 'Zero bias: holes diffuse P → N, electrons N → P, and leave fixed charges behind at the junction.' } },
+        { say: 'They leave behind fixed charges: the minus signs on the P side, the plus signs on the N side. That thin grey region, emptied of mobile carriers, is the depletion layer.' },
+        { say: 'Those fixed charges set up an electric field, the green arrow E, and the field pushes back on further diffusion. It forms a potential barrier. How wide the layer is depends on the doping levels.', show: { type: 'board', title: 'Depletion layer', html: 'fixed charges → electric field → <b>potential barrier</b>' } },
         { say: 'Forward bias: plus to the P side. At first nothing happens, because the applied voltage has to overcome the barrier.', clear: true, show: { type: 'board', title: 'Forward bias (+ to P)', html: 'knee voltage: Si 0.7 V, Ge 0.3 V' } },
-        { say: 'Above the knee voltage, about 0.7 volts for silicon and 0.3 volts for germanium, the depletion layer shrinks to almost nothing, and current flows from anode to cathode.' },
-        { say: 'Reverse bias: plus to the N side. Now the applied voltage adds to the barrier, the depletion layer grows, and the diode insulates.', show: { type: 'board', title: 'Reverse bias (+ to N)', html: 'barrier grows · leakage: Si under 20 µA, Ge under 50 µA' } },
-        { say: 'Not perfectly, though. A small reverse leakage current flows, carried by minority carriers: under 20 microamps for silicon, under 50 for germanium.' },
+        { say: 'Above the knee voltage, about 0.7 volts for silicon and 0.3 volts for germanium, the depletion layer shrinks to almost nothing, the thin grey strip here, and current flows from anode to cathode.',
+          show: { type: 'figure', svg: pnSvg('fwd'), caption: 'Forward bias, above the knee: the depletion layer is almost gone and current flows from A to K.' } },
+        { say: 'Reverse bias: plus to the N side. Now the applied voltage adds to the barrier, the depletion layer grows wide, as here, and the diode insulates.',
+          show: { type: 'figure', svg: pnSvg('rev'), caption: 'Reverse bias: the depletion layer is wide and the diode blocks.' } },
+        { say: 'Not perfectly, though. A small reverse leakage current flows, carried by minority carriers: under 20 microamps for silicon, under 50 for germanium.', show: { type: 'board', title: 'Reverse bias (+ to N)', html: 'barrier grows · leakage: Si under 20 µA, Ge under 50 µA' } },
         { say: 'Push the reverse voltage far enough, around 20 to 30 volts for a common diode, and you reach the breakdown voltage. Avalanche breakdown then lets a large reverse current flow.', show: { type: 'board', title: 'Breakdown', html: 'about 20–30 V for common diodes → <b>avalanche</b> → large reverse current' } },
         { say: 'Quick check: the knee voltage of a silicon diode.', clear: true, show: 2 },
         { say: 'It is 0.7 volts. Germanium is the 0.3 volt one.' },
@@ -101,13 +238,16 @@ export default {
       lecture: [
         { say: 'An ordinary PN diode is a compromise. Change its structure, and you can trade one property for another. Two famous variants do exactly that: the Schottky diode and the PIN diode.' },
         { say: 'Schottky first. Walter Schottky worked out the theory in 1938, and the devices became commercial in the 1960s.', clear: true, show: { type: 'board', title: 'Schottky diode', html: 'metal (Al, W, Mo, Pt, Cr) on N-type · metal–semiconductor junction' } },
-        { say: 'The trick: the P-type side is replaced by a metal, such as aluminium, tungsten, molybdenum, platinum or chromium. The junction is between a metal and N-type silicon.' },
+        { say: 'The trick: the P-type side is replaced by a metal, such as aluminium, tungsten, molybdenum, platinum or chromium. The junction is between a metal and N-type silicon, as drawn here.',
+          show: { type: 'figure', svg: SCHOTTKY_SVG, caption: 'Schottky diode: metal on the anode side, directly against N-type silicon.' } },
         { say: 'With no P-type there are no holes involved. Only electrons are majority carriers, and the Schottky barrier is much smaller than a PN barrier.' },
         { say: 'Now PIN. Jun-ichi Nishizawa invented it in 1950, and it was commercial around 1952.', clear: true, show: { type: 'board', title: 'PIN diode', html: 'p+ (heavy) · n− (light, wide, "intrinsic") · n+ (heavy)' } },
-        { say: 'It has three layers: a heavily doped p plus, a wide, lightly doped n minus layer in the middle, which we call intrinsic, and a heavily doped n plus.' },
-        { say: 'At zero bias there are two depletion layers, one at each side of the intrinsic layer.' },
+        { say: 'It has three layers, left to right: a heavily doped p plus, a wide, lightly doped n minus layer in the middle, which we call intrinsic, and a heavily doped n plus.',
+          show: { type: 'figure', svg: PIN_SVG(false), caption: 'PIN diode at zero bias: p+, the wide intrinsic n− layer, n+, and a thin depletion layer at each side of it.' } },
+        { say: 'At zero bias there are two depletion layers, the grey strips at each side of the intrinsic layer.' },
         { say: 'Forward biased, carriers are injected into the intrinsic layer, and it becomes a low-resistance switch.', show: { type: 'board', title: 'PIN behaviour', html: 'forward: carriers injected → low R · reverse: depletion layers merge → high R' } },
-        { say: 'Reverse biased, the two depletion regions widen and merge into one large layer: a high-resistance switch. So the intrinsic layer works like a voltage-controlled resistor.' },
+        { say: 'Reverse biased, the two depletion regions widen and merge into one large layer, grey across the whole middle here: a high-resistance switch. So the intrinsic layer works like a voltage-controlled resistor.',
+          show: { type: 'figure', svg: PIN_SVG(true), caption: 'PIN diode, reverse biased: one wide merged depletion layer.' } },
         { say: 'Here is how both compare with an ordinary PN diode.', clear: true, show: 1 },
         { say: 'The Schottky is faster, has a lower forward drop and lower on-resistance. The price: a lower breakdown voltage and more reverse leakage.' },
         { say: 'The PIN goes the other way: higher forward drop and on-resistance, but a higher breakdown voltage and less leakage.' },
@@ -151,9 +291,11 @@ export default {
         { say: 'A warning about dates. The first lecture and this one give different years for the SCR, the MOSFET and the IGBT.', show: 1 },
         { say: 'The first lecture says 1957, 1960 and 1982; this one says 1956, 1959 and 1977. If an exam offers both years, the question probably comes from the device lecture, so pick this one.' },
         { say: 'Let us see how each one works, starting with the BJT, the bipolar junction transistor. Shockley, Bell Labs, 1948.', clear: true, show: { type: 'board', title: 'BJT', html: 'emitter, base, collector · NPN or PNP · small base current controls large C–E current' } },
-        { say: 'To turn it on, forward bias the base-emitter junction and reverse bias the collector-base junction. Carriers are injected from the emitter into the base.' },
-        { say: 'The base is thin, so most of them shoot straight through into the collector. A small base current controls a large collector current. Reverse bias the base-emitter junction, and it turns off.' },
-        { say: 'Next, the SCR, or thyristor. General Electric, 1956. It has four layers, P N P N, and so three junctions: J1, J2 and J3.', clear: true, show: { type: 'board', title: 'SCR (thyristor)', html: 'P N P N · junctions J1, J2, J3 · anode, cathode, gate' } },
+        { say: 'To turn it on, forward bias the base-emitter junction and reverse bias the collector-base junction. Carriers are injected from the emitter into the base.',
+          show: { type: 'figure', svg: BJT_SVG, caption: 'NPN BJT: emitter N, a thin base P, collector N.' } },
+        { say: 'The base is thin, so most of them shoot straight through into the collector, along the arrow. A small base current controls a large collector current. Reverse bias the base-emitter junction, and it turns off.' },
+        { say: 'Next, the SCR, or thyristor. General Electric, 1956. It has four layers, P N P N, and so three junctions: J1, J2 and J3. The gate connects to the P layer next to the cathode.', clear: true,
+          show: { type: 'figure', svg: SCR_SVG, caption: 'SCR (thyristor): P N P N · junctions J1, J2, J3 · anode, cathode, gate.' } },
         { say: 'Forward blocking: anode positive, no gate current. The outer junctions J1 and J3 are forward biased, but the middle one, J2, is reverse biased, so the device blocks.', show: { type: 'board', title: 'Forward blocking', html: 'anode + · J1, J3 forward · <b>J2 reverse</b> → blocks' } },
         { say: 'Reverse blocking: anode negative. Now J1 and J3 are reverse biased and J2 is forward biased. It blocks again, and a gate signal does not help.', show: { type: 'board', title: 'Reverse blocking', html: 'anode − · <b>J1, J3 reverse</b> · J2 forward → blocks' } },
         { say: 'Forward conduction: with the anode positive, send a big enough gate current pulse. It injects holes, the middle depletion layer breaks down, and the device conducts.', show: { type: 'board', title: 'Forward conduction', html: 'gate pulse → J2 breaks down → conducts → <b>latched</b>' } },
@@ -163,13 +305,15 @@ export default {
         { say: 'And how does a latched SCR turn off?', show: 4 },
         { say: 'Only by reversing the anode to cathode voltage. Removing the gate current does nothing once it has latched.' },
         { say: 'Now the MOSFET. Atalla and Kahng, Bell Labs, 1959. Terminals: gate, drain, source, and a body, which is tied to the source, so you see 3.', clear: true, show: { type: 'board', title: 'MOSFET', html: 'gate, drain, source (body tied to source) · gate insulated by SiO₂' } },
-        { say: 'The gate is insulated from the silicon by a thin layer of oxide, so gate, oxide and body form a capacitor. In an N-channel device, n plus drain and source sit in a p substrate.' },
+        { say: 'The gate is insulated from the silicon by a thin layer of oxide, so gate, oxide and body form a capacitor. In an N-channel device, n plus drain and source sit in a p substrate, as in this cross-section.',
+          show: { type: 'figure', svg: MOSFET_XS_SVG, caption: 'N-channel MOSFET cross-section: n+ source and drain in a p substrate, oxide and gate between them.' } },
         { say: 'With zero or negative gate-source voltage, depletion layers block both junctions: off.', show: { type: 'board', title: 'MOSFET on', html: 'V<sub>GS</sub> &gt; 0 → holes pushed away, electrons drawn in → <b>inversion n layer</b> (channel)' } },
-        { say: 'With a positive gate-source voltage, holes are pushed away from under the oxide and electrons are drawn in from the n plus regions. They form an inversion layer of n type: the channel.' },
+        { say: 'With a positive gate-source voltage, holes are pushed away from under the oxide and electrons are drawn in from the n plus regions. They form an inversion layer of n type under the oxide, the dashed line: the channel.' },
         { say: 'Now the drain-source voltage drives electrons along a path that is all n. Only majority carriers, no diffusion current, which is why it switches so fast.' },
         { say: 'Two modes exist. Enhancement mode is normally open, off at zero gate voltage. Depletion mode is normally closed.', show: { type: 'board', title: 'Modes', html: 'enhancement: normally open · depletion: normally closed' } },
         { say: 'Finally, the IGBT. Baliga, General Electric, 1977. Four layers, N P N P, with a MOS gate. Terminals: gate, emitter, collector.', clear: true, show: { type: 'board', title: 'IGBT', html: 'gate, emitter, collector · MOS gate on four layers · MOSFET + BJT + SCR' } },
-        { say: 'A positive gate-emitter voltage creates an N channel, just like a MOSFET. That electron current then drives holes from the outer p plus layer into the n minus drift layer.' },
+        { say: 'A positive gate-emitter voltage creates an N channel, just like a MOSFET. That electron current then drives holes from the outer p plus layer into the n minus drift layer: the two arrows here.',
+          show: { type: 'figure', svg: IGBT_SVG, caption: 'IGBT: n+ emitter, p body under the MOS gate, a wide n− drift layer, p+ collector.' } },
         { say: 'Those holes remove the inner depletion layer, the BJT mechanism, and add a second current path. So you get the easy gate drive of a MOSFET with the low conduction loss of a bipolar device at high current.' },
         { say: 'To sum up: BJT, current-controlled. SCR, a gate pulse turns it on, it latches, reverse bias turns it off. MOSFET and IGBT, gate voltage controlled.', clear: true, show: { type: 'board', title: 'Control in one line', html: 'BJT: base current · SCR: gate pulse, latches · MOSFET: V<sub>GS</sub> · IGBT: V<sub>GE</sub>' } },
       ],
@@ -218,7 +362,8 @@ export default {
         { say: 'A silicon carbide MOSFET has the same structure as a silicon MOSFET, just on a silicon carbide substrate.', show: { type: 'board', title: 'SiC MOSFET', html: 'same MOS structure · thinner, more heavily doped drift layer → lower on-resistance' } },
         { say: 'Its drift layer can be much thinner and more heavily doped, and that gives a lower on-resistance.' },
         { say: 'Gallium nitride is different: it has no doped regions at all. It uses a heterojunction, a layer of aluminium gallium nitride on gallium nitride.', show: { type: 'board', title: 'GaN', html: 'AlGaN / GaN heterojunction → <b>2DEG</b>: nanometre-thin, very high electron mobility' } },
-        { say: 'Because the two bandgaps differ, electrons pile up at the interface. They form a two-dimensional electron gas, a channel only nanometres thin with very high electron mobility.' },
+        { say: 'Because the two bandgaps differ, electrons pile up at the interface, the line between the two layers here. They form a two-dimensional electron gas, a channel only nanometres thin with very high electron mobility.',
+          show: { type: 'figure', svg: GAN_SVG, caption: 'Gallium nitride transistor: AlGaN on GaN, the 2DEG at the interface, on a Si or SiC substrate.' } },
         { say: 'For cost and heat reasons, gallium nitride is usually grown on a silicon or silicon carbide substrate.' },
         { say: 'Where conduction happens in a gallium nitride device: your call.', show: 5 },
         { say: 'In the two-dimensional electron gas at the heterojunction. There is no doping and no oxide inversion layer.' },

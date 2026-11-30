@@ -2,6 +2,29 @@
 // integral, comparison and limit comparison tests.
 // Rewritten to the hand-holding standard: every problem type is worked (steps), then guided, then assigned.
 
+// Lecture only: the light paths through two panes (reflections lesson).
+const REFLECT_FIG = { type: 'figure', svg: String.raw`<svg viewBox="0 0 480 245" role="img" aria-label="Two glass panes side by side. Light comes in from the left and zig-zags in the gap between them. At each hit on pane 2 a ray leaves to the right: tau squared, tau squared rho squared, tau squared rho to the 4. At pane 1 rays leave back to the left: rho, tau squared rho, tau squared rho cubed.">
+  <rect class="dim" style="fill:var(--rule)" x="184" y="16" width="12" height="208"/><rect class="dim" style="fill:var(--rule)" x="304" y="16" width="12" height="208"/>
+  <path class="sc" style="stroke-width:2.5;fill:none" d="M70 30 L190 50 L310 80 L190 110 L310 140 L190 170 L310 200"/>
+  <path class="sa" style="stroke-width:2.2;fill:none" d="M310 80 L421 98.5 M310 140 L421 158.5 M310 200 L421 218.5"/>
+  <polygon class="fa" points="430,100 420.4,103 421.9,94.1"/><polygon class="fa" points="430,160 420.4,163 421.9,154.1"/><polygon class="fa" points="430,220 420.4,223 421.9,214.1"/>
+  <path class="sb" style="stroke-width:2.2;fill:none" d="M190 50 L79 68.5 M190 110 L79 128.5 M190 170 L79 188.5"/>
+  <polygon class="fb" points="70,70 78.1,64.1 79.6,73"/><polygon class="fb" points="70,130 78.1,124.1 79.6,133"/><polygon class="fb" points="70,190 78.1,184.1 79.6,193"/>
+  <text class="cc" x="70" y="22" style="font-size:12px">light in</text>
+  <text class="ca" x="436" y="104" style="font-size:13px">τ²</text><text class="ca" x="436" y="164" style="font-size:13px">τ²ρ²</text><text class="ca" x="436" y="224" style="font-size:13px">τ²ρ⁴</text>
+  <text class="cb" x="64" y="74" text-anchor="end" style="font-size:13px">ρ</text><text class="cb" x="64" y="134" text-anchor="end" style="font-size:13px">τ²ρ</text><text class="cb" x="64" y="194" text-anchor="end" style="font-size:13px">τ²ρ³</text>
+  <text class="sch-m" x="190" y="240" text-anchor="middle">pane 1</text><text class="sch-m" x="310" y="240" text-anchor="middle">pane 2</text>
+</svg>`, caption: String.raw`Light zig-zags in the gap. Each pass through a pane multiplies by $\tau$, each reflection by $\rho$; every extra round trip adds $\rho^2$. Blue: transmitted, pink: reflected back.` };
+
+// Lecture only: height of the bouncing ball against time (geometric-applications lesson).
+const BALL_SVG = String.raw`<svg viewBox="-14 0 450 210" role="img" aria-label="Height of a bouncing ball against time: dropped from 2 metres, then bounces to 1.2 metres, 0.72 metres and lower and lower, each bounce shorter in time.">
+  <path class="ax" d="M40 180 H420 M40 180 V25"/>
+  <path class="dim" style="stroke-dasharray:5 4" d="M40 96 H128.4 M40 129.6 H196.9"/>
+  <path class="sa" style="stroke-width:2.5;fill:none" d="M40.0 40.0 Q64.9 40.0 89.8 180.0 Q128.4 12.0 167.0 180.0 Q196.9 79.2 226.7 180.0 Q249.9 119.5 273.0 180.0 Q291.0 143.7 308.9 180.0 Q322.8 158.2 336.7 180.0 Q347.4 166.9 358.2 180.0 Q366.5 172.2 374.9 180.0 Q381.3 175.3 387.8 180.0 Q392.8 177.2 397.8 180.0"/>
+  <text class="sch-m" x="34" y="44" text-anchor="end">2 m</text><text class="sch-m" x="34" y="100" text-anchor="end">1.2 m</text><text class="sch-m" x="34" y="134" text-anchor="end">0.72 m</text>
+  <text class="sch-m" x="424" y="184">t</text><text class="sch-m" x="46" y="20">height</text>
+</svg>`;
+
 export default {
   id: 'series',
   number: 19,
@@ -284,7 +307,7 @@ export default {
       ],
       lecture: [
         { say: 'Geometric series show up in physics problems too. Today, a bouncing ball: how far does it travel, and how long until it stops?' },
-        { say: 'A ball is dropped from 2 metres, and each bounce rises to 60 percent of the height before. The first fall is 2 metres, and each rebound goes up and down.', show: { type: 'board', tex: String.raw`h_0 = 2\text{ m},\quad r = 0.6` } },
+        { say: 'A ball is dropped from 2 metres, and each bounce rises to 60 percent of the height before: 1.2 metres, then 0.72, and so on. The first fall is 2 metres, and each rebound goes up and down.', show: { type: 'figure', svg: BALL_SVG, caption: String.raw`Height against time: $h_0 = 2$ m, and each bounce reaches $r = 0.6$ of the one before.` } },
         { say: 'Each bar is one stretch of travel, and the bottom panel adds them up. Watch the total distance as more bounces are added.', show: 1 },
         { say: 'The total climbs towards 8 metres. Infinitely many bounces, but a finite distance. Let us prove it, with letters first.' },
         { say: 'Call the drop height h nought and the rebound ratio r. The distance is the first fall, plus twice each rebound height, because each rebound goes up and down. Rebound k reaches h nought times r to the k.', clear: true, show: 3, step: 0 },
@@ -375,8 +398,8 @@ export default {
       lecture: [
         { say: 'Another place geometric series appear: light bouncing between two panes of glass, as in a double-glazed window.' },
         { say: 'Each pane reflects a fraction rho of the light, absorbs alpha, and transmits tau. The three add up to 1.', show: { type: 'board', title: 'One pane', tex: String.raw`\rho + \alpha + \tau = 1` } },
-        { say: 'With two panes, light can bounce back and forth in the gap. Each meeting with a pane multiplies by rho or by tau, and adding all the paths gives a geometric series.' },
-        { say: 'Let us list the paths through both panes, with rho 0.3 and tau 0.5. Straight through: tau times tau, tau squared.', clear: true, show: 1, step: 0 },
+        { say: 'Here are two panes. Light zig-zags back and forth in the gap: the blue rays leave through pane 2, the pink ones go back out through pane 1. Each meeting with a pane multiplies by rho or by tau, and adding all the paths gives a geometric series.', clear: true, show: REFLECT_FIG },
+        { say: 'Let us list the blue paths through both panes, with rho 0.3 and tau 0.5. Straight through: tau times tau, tau squared.', show: 1, step: 0 },
         { say: 'One round trip: through pane 1, reflected back by pane 2, reflected forward by pane 1, then through pane 2. That is tau squared times rho squared.', step: 1 },
         { say: 'Each extra round trip adds another factor rho squared.', step: 2 },
         { say: 'Now add the paths. Reorder each product so it reads tau squared times a power of rho squared.', show: 2, step: 0 },
@@ -387,7 +410,8 @@ export default {
           moves: { 'tau-1': '0.5 goes on top, in the place of tau.', 'rho-1': '0.3 goes into the denominator, in the place of rho.' } },
         { say: '0.5 squared is 0.25, and 0.3 squared is 0.09. 0.25 over 0.91 is about 0.2747. A bit more than a single pass gives: some light gets a second chance.', step: 1 },
         { say: 'Check by multiplying back: 0.2747 times 0.91 is 0.25, which is 0.5 squared.', step: 2 },
-        { say: 'What about the light reflected back to the source? First, the direct reflection off pane 1: rho.', clear: true, show: 4, step: 0 },
+        { say: 'What about the light reflected back to the source? Those are the pink rays, back out through pane 1.', clear: true, show: REFLECT_FIG },
+        { say: 'First, the direct reflection off pane 1: rho.', show: 4, step: 0 },
         { say: 'Or through pane 1, reflected by pane 2, and back out through pane 1: tau squared rho.', step: 1 },
         { say: 'And again, each extra round trip in the gap adds rho squared.', step: 2 },
         { say: 'Add them. Reorder each product: tau squared rho, then tau squared rho times rho squared, and so on.', show: 5, step: 0 },

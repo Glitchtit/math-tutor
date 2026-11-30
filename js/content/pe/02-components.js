@@ -1,5 +1,48 @@
 // Power Electronics — Lecture 2.1: Laws and circuit components. Ported from docs/superpowers/pe1-artifact.html.
 
+// Lecture-only figures.
+const ZIG = 'l-8 4 l16 8 l-16 8 l16 8 l-16 8 l16 8 l-8 4'; // vertical resistor, 48 tall
+const dividerSvg = (load) => String.raw`<svg viewBox="-24 0 384 190" role="img" aria-label="Voltage divider: source ${load ? '24 V' : 'Vin'}, R1 and R2 in series; the output Vout is taken across R2${load ? ', with a load RL connected in parallel with R2' : ''}.">
+  <path class="sch" d="M50 75 V25 H150 V40 ${ZIG} V110 ${ZIG} V170 H50 V115 M150 95 H296 M150 170 H296"/>
+  <circle class="sch" cx="50" cy="95" r="20"/><text class="sch-t" x="45" y="89">+</text><text class="sch-t" x="46" y="111">−</text>
+  <text class="sch-t" x="24" y="99" text-anchor="end">${load ? '24 V' : 'Vin'}</text>
+  <text class="sch-t" x="164" y="68">${load ? 'R1 4.7Ω' : 'R1'}</text><text class="sch-t" x="164" y="138">${load ? 'R2 1.2Ω' : 'R2'}</text>
+  <circle class="dot" cx="150" cy="95" r="3.5"/><circle class="dot" cx="150" cy="170" r="3.5"/>
+  <circle class="sch" cx="300" cy="95" r="4"/><circle class="sch" cx="300" cy="170" r="4"/>
+  <text class="cb" x="310" y="100" style="font-size:13px">+</text><text class="cb" x="310" y="137" style="font-size:13px">Vout</text><text class="cb" x="310" y="174" style="font-size:13px">−</text>
+  ${load ? String.raw`<path class="sc" style="fill:none;stroke-width:2" d="M240 95 V110 ${ZIG} V170"/><circle class="dot" cx="240" cy="95" r="3.5"/><circle class="dot" cx="240" cy="170" r="3.5"/><text class="cc" x="254" y="138" style="font-size:13px">RL</text>` : ''}
+</svg>`;
+
+const CAP_SVG = String.raw`<svg viewBox="0 0 300 150" role="img" aria-label="Capacitor: two parallel plates with a dielectric between them; plus charges on the left plate, minus charges on the right, and the electric field E pointing across the gap.">
+  <rect class="fc" fill-opacity="0.18" x="128" y="30" width="44" height="80"/>
+  <path class="sch" d="M20 70 H124 M176 70 H280"/>
+  <path class="sch" style="stroke-width:5" d="M126 28 V112 M174 28 V112"/>
+  <text class="ca" x="108" y="45" style="font-size:14px">+</text><text class="ca" x="108" y="100" style="font-size:14px">+</text>
+  <text class="cb" x="182" y="45" style="font-size:14px">−</text><text class="cb" x="182" y="100" style="font-size:14px">−</text>
+  <path class="sg" style="stroke-width:1.6;fill:none" d="M134 50 H160 M134 90 H160"/><polygon class="fg" points="160,46 168,50 160,54"/><polygon class="fg" points="160,86 168,90 160,94"/>
+  <text class="cg" x="144" y="75" style="font-size:13px">E</text>
+  <text class="svgtxt" x="112" y="130">dielectric</text><text class="svgtxt-i" x="96" y="20">plate</text><text class="svgtxt-i" x="164" y="20">plate</text>
+</svg>`;
+
+const COIL_SVG = String.raw`<svg viewBox="0 0 300 130" role="img" aria-label="Inductor: a coil with current i flowing in at the left; the voltage v is marked plus at the left end and minus at the right, a drop in the direction of the current.">
+  <path class="sch" d="M20 70 H90 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 a10 10 0 0 1 20 0 H280"/>
+  <path class="sg" style="stroke-width:2;fill:none" d="M30 55 H62"/><polygon class="fg" points="62,50 72,55 62,60"/><text class="cg" x="42" y="45" style="font-size:13px">i</text>
+  <text class="ca" x="80" y="100" style="font-size:14px">+</text><text class="ca" x="138" y="104" style="font-size:13px">v</text><text class="ca" x="208" y="100" style="font-size:14px">−</text>
+  <text class="sch-t" x="138" y="40">L</text>
+</svg>`;
+
+const DIODE_SVG = String.raw`<svg viewBox="0 0 260 110" role="img" aria-label="Diode symbol: anode A on the left, cathode K on the right; current flows from A to K.">
+  <path class="sch" d="M20 45 H110 M130 45 H240 M130 30 V60"/><polygon class="sch" points="110,30 110,60 130,45"/>
+  <text class="sch-t" x="20" y="34">A</text><text class="sch-t" x="230" y="34">K</text>
+  <path class="sg" style="stroke-width:2;fill:none" d="M80 80 H160"/><polygon class="fg" points="160,75 170,80 160,85"/><text class="cg" x="72" y="100" style="font-size:13px">current: A to K only</text>
+</svg>`;
+
+const MOSFET_SWITCH_SVG = String.raw`<svg viewBox="0 0 330 150" role="img" aria-label="N-channel MOSFET symbol with gate G, drain D and source S, drawn equal to a plain switch between D and S that the gate opens and closes.">
+  <g transform="translate(20,15)"><path class="sch" d="M0 80 H34 M34 40 V80 M44 34 V48 M44 54 V66 M44 72 V86 M44 40 H80 V5 M44 60 H80 V115 M44 79 H80"/><polygon style="fill:var(--ink)" points="46,60 58,55 58,65"/><text class="sch-t" x="0" y="72">G</text><text class="sch-t" x="88" y="12">D</text><text class="sch-t" x="88" y="118">S</text></g>
+  <text class="sch-t" x="150" y="80" style="font-size:20px">≡</text>
+  <g transform="translate(210,15)"><path class="sch" d="M40 5 V45 M40 85 V115 M40 85 L64 50"/><circle class="sch" cx="40" cy="45" r="3"/><circle class="sch" cx="40" cy="85" r="3"/><text class="sch-t" x="48" y="12">D</text><text class="sch-t" x="48" y="118">S</text><path class="ax" style="stroke-dasharray:4 3" d="M0 66 H50"/><text class="sch-t" x="-6" y="60">G</text></g>
+</svg>`;
+
 export default {
   id: 'pe-l2-components',
   number: 3,
@@ -281,8 +324,8 @@ export default {
       lecture: [
         { say: 'A classic question from the slides: we have 24 volts, and we need 5 volts. Can two resistors do the job?',
           show: { type: 'board', tex: String.raw`24\text{ V}\;\longrightarrow\;5\text{ V}\,?` } },
-        { say: 'Two resistors in series across the input make a voltage divider. The output is the voltage across the lower resistor, R 2.',
-          show: { type: 'board', html: String.raw`$R_1$ and $R_2$ in series across $V_{in}$; $V_{out}$ is across $R_2$` } },
+        { say: 'Here are two resistors in series across the input: a voltage divider. The output is the voltage across the lower resistor, R 2.',
+          show: { type: 'figure', svg: dividerSvg(false), caption: String.raw`$R_1$ and $R_2$ in series across $V_{in}$; $V_{out}$ is taken across $R_2$.` } },
         { say: 'First the current. With no load connected, R 1 and R 2 are in series, so the current is V in over R 1 plus R 2.', show: 0, step: 0 },
         { say: 'The output is the voltage across R 2, which by Ohm\'s law is I times R 2. Substitute the current into it.', step: 1,
           moves: { 'F-1': 'V in over R 1 plus R 2 slides in and takes the place of I.' } },
@@ -297,7 +340,8 @@ export default {
         { say: 'The current with nothing connected: 24 over 5.9, about 4.07 amps.', step: 4 },
         { say: 'The power drawn: 24 volts times 4.07 amps, about 97.6 watts. Almost 100 watts of heat, just to sit there.', step: 5 },
         { say: 'One last check the other way: the current times R 2, 4.07 times 1.2, gives the same 4.88 volts.', step: 6 },
-        { say: 'Worse, a load connected to the output sits in parallel with R 2 and pulls the output voltage down. That is why power electronics uses switching converters instead.' },
+        { say: 'Worse, connect a load to the output, R L here, and it sits in parallel with R 2 and pulls the output voltage down. That is why power electronics uses switching converters instead.',
+          show: { type: 'figure', svg: dividerSvg(true), caption: String.raw`A load $R_L$ on the output is in parallel with $R_2$: the lower resistance takes a smaller share, so $V_{out}$ drops below 4.88 V.` } },
         { say: 'Quick check.', clear: true, show: 2 },
         { say: 'Right: it burns a lot of power as heat, and the output changes with the load.' },
         { say: 'To sum up: the divider gives R 2 over R 1 plus R 2, times V in. Simple, but lossy, and it sags under load.', clear: true,
@@ -381,8 +425,8 @@ export default {
       lecture: [
         { say: 'Resistors only burn energy. Capacitors and inductors store it and give it back, and every converter in this course depends on that.',
           show: { type: 'board', html: String.raw`Energy storage: capacitor $C$, inductor $L$` } },
-        { say: 'A capacitor is two plates separated by an insulator, the dielectric. It stores energy in the electric field between them. Its unit is the farad.',
-          show: { type: 'board', title: 'Capacitor', html: 'Electric field between two plates; farad [F]' } },
+        { say: 'A capacitor is two plates separated by an insulator, the dielectric. It stores energy in the electric field between them, the arrows E. Its unit is the farad.',
+          show: { type: 'figure', svg: CAP_SVG, caption: 'Capacitor: charge on two plates, an electric field across the dielectric between them. Unit: farad [F].' } },
         { say: 'The definition: the charge stored is proportional to the voltage, and C is the constant of proportionality.', show: 1, step: 0 },
         { say: 'We want current, and current is the rate of change of charge. So differentiate both sides with respect to time.', step: 1 },
         { say: 'd q by d t is the current, by definition, so substitute i for it.', step: 2,
@@ -397,10 +441,10 @@ export default {
         { say: 'Check: divide both sides by C to get the slope back. 0.05 over 10 microfarads is 5000 volts per second.', step: 2 },
         { say: 'You can also solve the law for v: divide by C, then integrate both sides. v equals 1 over C times the integral of i d t.',
           show: { type: 'board', tex: String.raw`v=\frac1C\int i\,dt` } },
-        { say: 'Now the inductor: a coil that stores energy in a magnetic field. Its unit is the henry.', clear: true,
-          show: { type: 'board', title: 'Inductor', html: 'Magnetic field in a coil; henry [H]' } },
+        { say: 'Now the inductor: a coil that stores energy in a magnetic field. Its unit is the henry. Note how v is marked: plus where the current i comes in.', clear: true,
+          show: { type: 'figure', svg: COIL_SVG, caption: 'Inductor: a coil, energy in its magnetic field. Unit: henry [H]. $v$ is drawn as a drop in the direction of $i$.' } },
         { say: 'The definition: the flux linkage is proportional to the current. Phi B equals L times i.', show: 4, step: 0 },
-        { say: 'Faraday says the voltage is the rate of change of flux, d phi B by d t. Substitute L i for phi B. The Lenz minus sign is absorbed by drawing v as a drop in the direction of the current.', step: 1,
+        { say: 'Faraday says the voltage is the rate of change of flux, d phi B by d t. Substitute L i for phi B. The Lenz minus sign is absorbed by drawing v as a drop in the direction of the current, as on the coil above.', step: 1,
           moves: { 'Li-1': 'L i slides into Faraday\'s law, in place of phi B.' } },
         { say: 'L is a constant, so it comes out: v equals L times d i by d t.', step: 2,
           moves: { 'L-1': 'The constant L moves out in front of the derivative.' } },
@@ -445,18 +489,18 @@ export default {
       lecture: [
         { say: 'Converters work by switching: turning current paths on and off, very fast. The two switches you will meet everywhere are the diode and the transistor.',
           show: { type: 'board', html: 'Switches: the diode and the transistor' } },
-        { say: 'The diode has two terminals, the anode A and the cathode K. Current flows only from anode to cathode.',
-          show: { type: 'board', title: 'Diode', html: 'Conducts from anode A to cathode K only' } },
+        { say: 'Here is the diode symbol. It has two terminals, the anode A and the cathode K. Current flows only from anode to cathode, the way the triangle points.',
+          show: { type: 'figure', svg: DIODE_SVG, caption: 'Diode: conducts from anode A to cathode K only.' } },
         { say: 'Forward bias: the anode is at a higher voltage than the cathode, and the diode conducts. Reverse bias: the anode is lower, and it blocks.',
           show: { type: 'board', html: String.raw`Forward bias $V_A>V_K$: conducts<br>Reverse bias $V_A<V_K$: blocks` } },
         { say: 'An ideal diode has zero voltage across it when on, and zero current when off. A real silicon diode needs about 0.7 volts before it conducts, and leaks a little in reverse.' },
         { say: 'Example: the half-wave rectifier. Look at the output: the diode passes the positive half-cycles and blocks the negative ones. The dashed curve is a real diode, 0.7 volts lower.',
           show: { type: 'widget', name: 'pefig', config: { fig: 'wfRect', alt: 'Half-wave rectifier: sine input, output keeps only the positive half-cycles; a practical diode output is 0.7 V lower.' } } },
         { say: 'The transistor, here a MOSFET, has three terminals: gate, drain and source. The switching signal is applied between gate and source.', clear: true,
-          show: { type: 'board', title: 'MOSFET', html: 'Gate G, drain D, source S' } },
+          show: { type: 'figure', svg: MOSFET_SWITCH_SVG, caption: 'MOSFET: gate G, drain D, source S. In converter diagrams it is often drawn as a plain switch that the gate opens and closes.' } },
         { say: 'When the gate-source voltage is above the threshold voltage, it is on, and current flows from drain to source. At zero gate-source voltage it is off.',
           show: { type: 'board', html: String.raw`$V_{GS}>V_{th}$: on, current D to S<br>$V_{GS}=0$: off` } },
-        { say: 'The big difference from a diode: the transistor switches when you tell it to, whatever the circuit voltages are. That makes it an active switch, and diagrams often draw it as a plain switch.' },
+        { say: 'The big difference from a diode: the transistor switches when you tell it to, whatever the circuit voltages are. That makes it an active switch, and diagrams often draw it as a plain switch, like the one on the right.' },
         { say: 'Quick check.', show: 3 },
         { say: 'Right: gate-source voltage above the threshold. An enhancement-mode MOSFET is normally off until you drive the gate.' },
         { say: 'Two switches in series across a DC supply make a half-bridge inverter. With S 1 on, the output connects to one rail; with S 2 on, to the other.', clear: true,

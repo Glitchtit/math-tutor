@@ -534,7 +534,7 @@ WIDGETS.solid = (container, cfg) => {
   const R = compile(cfg.f), r = cfg.g ? compile(cfg.g) : () => 0;
   const a = cfg.a, b = cfg.b;
   const method = cfg.method || 'disk';
-  let slice = (a + b) / 2, tilt = 0.35, nSlices = 0;
+  let slice = (a + b) / 2, tilt = 0.35, nSlices = 0, turn = 1; // turn: fraction of the revolution drawn so far
   const canvasWrap = h('div');
   stage.appendChild(canvasWrap);
   const cv = h('canvas', { class: 'plot-canvas' });
@@ -556,15 +556,25 @@ WIDGETS.solid = (container, cfg) => {
       const ry = xmax * sx * tilt;
       const cx = w / 2, base = H - 8 - ry;
       const sy = (base - 8 - ry) / (hmax || 1);
-      const ell = (rad, y, color, fill = false, alpha = 1) => { ctx.beginPath(); ctx.ellipse(cx, base - y * sy, rad * sx, rad * sx * tilt, 0, 0, Math.PI * 2); ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = color; ctx.fill(); } ctx.strokeStyle = color; ctx.stroke(); ctx.globalAlpha = 1; };
+      const ell = (rad, y, color, fill = false, alpha = 1, end = Math.PI * 2) => { ctx.beginPath(); ctx.ellipse(cx, base - y * sy, rad * sx, rad * sx * tilt, 0, 0, end); ctx.globalAlpha = alpha; if (fill) { ctx.fillStyle = color; ctx.fill(); } ctx.strokeStyle = color; ctx.stroke(); ctx.globalAlpha = 1; };
       // outline of the solid
-      for (let k = 0; k <= 12; k++) { const x = a + (b - a) * k / 12; ell(x, R(x), col.muted, false, 0.5); }
+      for (let k = 0; k <= 12; k++) { const x = a + (b - a) * k / 12; ell(x, R(x), col.muted, false, 0.5, Math.PI * 2 * turn); }
+      if (turn < 1) {
+        // the region, carried round the axis to angle phi
+        const phi = Math.PI * 2 * turn, P = (xx, y) => [cx + xx * sx * Math.cos(phi), base - y * sy + xx * sx * tilt * Math.sin(phi)];
+        ctx.beginPath();
+        for (let k = 0; k <= 100; k++) { const xx = a + (b - a) * k / 100; const [px, py] = P(xx, R(xx)); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        for (let k = 100; k >= 0; k--) { const xx = a + (b - a) * k / 100; ctx.lineTo(...P(xx, r(xx))); }
+        ctx.closePath(); ctx.fillStyle = col.a; ctx.globalAlpha = 0.25; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = col.a; ctx.stroke();
+      }
       // representative shell
       const x = slice, hgt = R(x) - r(x);
+      if (turn >= 1) {
       ctx.fillStyle = col.c; ctx.globalAlpha = 0.25;
       ctx.fillRect(cx - x * sx, base - R(x) * sy, 2 * x * sx, hgt * sy); ctx.globalAlpha = 1;
       ell(x, R(x), col.c); ell(x, r(x), col.c);
       ctx.strokeStyle = col.c; ctx.beginPath(); ctx.moveTo(cx - x * sx, base - r(x) * sy); ctx.lineTo(cx - x * sx, base - R(x) * sy); ctx.moveTo(cx + x * sx, base - r(x) * sy); ctx.lineTo(cx + x * sx, base - R(x) * sy); ctx.stroke();
+      }
       // generating region (right half)
       ctx.beginPath();
       for (let k = 0; k <= 100; k++) { const xx = a + (b - a) * k / 100; const px = cx + xx * sx, py = base - R(xx) * sy; if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
@@ -577,15 +587,26 @@ WIDGETS.solid = (container, cfg) => {
     const X = (x) => pad + (x - a) * sx, Ymid = H / 2;
     // body: many translucent cross-sections
     const N = nSlices || 60;
+    const top = -Math.PI / 2, end = top + Math.PI * 2 * turn; // each circle is drawn from the top profile round to the current angle
     for (let k = 0; k <= N; k++) {
       const x = a + (b - a) * k / N;
-      ctx.beginPath(); ctx.ellipse(X(x), Ymid, Math.abs(R(x)) * sy * tilt, Math.abs(R(x)) * sy, 0, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.ellipse(X(x), Ymid, Math.abs(R(x)) * sy * tilt, Math.abs(R(x)) * sy, 0, top, end);
       ctx.strokeStyle = col.a; ctx.globalAlpha = nSlices ? 0.7 : 0.18; ctx.stroke(); ctx.globalAlpha = 1;
-      if (method === 'washer') { ctx.beginPath(); ctx.ellipse(X(x), Ymid, Math.abs(r(x)) * sy * tilt, Math.abs(r(x)) * sy, 0, 0, Math.PI * 2); ctx.strokeStyle = col.b; ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1; }
+      if (method === 'washer') { ctx.beginPath(); ctx.ellipse(X(x), Ymid, Math.abs(r(x)) * sy * tilt, Math.abs(r(x)) * sy, 0, top, end); ctx.strokeStyle = col.b; ctx.globalAlpha = 0.25; ctx.stroke(); ctx.globalAlpha = 1; }
     }
-    // profile curves
+    // profile curves: while revolving, the region at angle 0 and its copy carried round to the current angle
     ctx.lineWidth = 2;
-    for (const sign of [1, -1]) {
+    if (turn < 1) {
+      const region = (ang, alpha) => {
+        const P = (x, rad) => [X(x) + Math.abs(rad) * sy * tilt * Math.cos(ang), Ymid + Math.abs(rad) * sy * Math.sin(ang)];
+        ctx.beginPath();
+        for (let k = 0; k <= 200; k++) { const x = a + (b - a) * k / 200; const [px, py] = P(x, R(x)); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+        for (let k = 200; k >= 0; k--) { const x = a + (b - a) * k / 200; ctx.lineTo(...P(x, r(x))); }
+        ctx.closePath(); ctx.fillStyle = col.a; ctx.globalAlpha = alpha; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = col.a; ctx.stroke();
+      };
+      region(top, 0.35); region(end, 0.2);
+    }
+    for (const sign of turn < 1 ? [] : [1, -1]) {
       ctx.beginPath();
       for (let k = 0; k <= 200; k++) { const x = a + (b - a) * k / 200; const px = X(x), py = Ymid - sign * R(x) * sy; if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
       ctx.strokeStyle = col.a; ctx.stroke();
@@ -594,6 +615,7 @@ WIDGETS.solid = (container, cfg) => {
     ctx.lineWidth = 1;
     // axis
     ctx.strokeStyle = col.muted; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(10, Ymid); ctx.lineTo(w - 10, Ymid); ctx.stroke(); ctx.setLineDash([]);
+    if (turn < 1) return;
     // highlighted slice
     const Rs = Math.abs(R(slice)), rs = Math.abs(r(slice));
     ctx.beginPath(); ctx.ellipse(X(slice), Ymid, Rs * sy * tilt, Rs * sy, 0, 0, Math.PI * 2);
@@ -610,7 +632,8 @@ WIDGETS.solid = (container, cfg) => {
   if (method !== 'shell') slider(controls, 'view tilt', { min: 0.05, max: 0.8, step: 0.01, value: tilt }, (v) => { tilt = v; update(); });
   else slider(controls, 'view tilt', { min: 0.05, max: 0.6, step: 0.01, value: tilt }, (v) => { tilt = v; update(); });
   if (method !== 'shell') slider(controls, 'number of slabs', { min: 0, max: 40, step: 1, value: 0 }, (v) => { nSlices = v; update(); }, (v) => (v ? String(v) : 'smooth'));
-  animator(controls, { from: a, to: b, duration: 5000, onFrame: (v) => s.set(v), label: 'Sweep slice' });
+  // first half: the region turns once round the axis and builds the solid; second half: the slice sweeps through it
+  animator(controls, { from: 0, to: 2, duration: 10000, onFrame: (v) => { turn = Math.min(1, v); if (v > 1) s.set(a + (b - a) * (v - 1)); else update(); }, label: 'Revolve & sweep' });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => draw()).observe(canvasWrap);
   update();
 };
@@ -961,9 +984,10 @@ WIDGETS.spring = (container, cfg) => {
     const kind = Math.abs(disc) < 1e-9 ? 'critically damped' : disc > 0 ? 'overdamped' : c === 0 ? 'undamped (simple harmonic)' : 'underdamped';
     setReadout(readout, `$m x'' + c x' + k x = ${cfg.forceTex || (cfg.force ? 'F(t)' : '0')}$: characteristic equation $m r^2 + c r + k = 0$ has discriminant $c^2-4mk = ${fmtNum(disc)}$ → <b>${kind}</b>. Max $|x| = ${fmtNum(Math.max(...ys.map(Math.abs)))}$.`);
   };
-  slider(controls, 'mass $m$', { min: 0.1, max: 10, step: 0.05, value: m }, (v) => { m = v; update(); });
-  slider(controls, 'damping $c$', { min: 0, max: 10, step: 0.05, value: c }, (v) => { c = v; update(); });
-  slider(controls, 'stiffness $k$', { min: 0.1, max: 20, step: 0.05, value: k }, (v) => { k = v; update(); });
+  const sm = slider(controls, 'mass $m$', { min: 0.1, max: 10, step: 0.05, value: m }, (v) => { m = v; update(); });
+  const sc = slider(controls, 'damping $c$', { min: 0, max: 10, step: 0.05, value: c }, (v) => { c = v; update(); });
+  const sk = slider(controls, 'stiffness $k$', { min: 0.1, max: 20, step: 0.05, value: k }, (v) => { k = v; update(); });
+  sm.el.dataset.param = 'm'; sc.el.dataset.param = 'c'; sk.el.dataset.param = 'k'; // lecture beats animate sliders by name
   const play = button(controls, '▶ Play', () => {
     if (raf) { cancelAnimationFrame(raf); raf = null; play.textContent = '▶ Play'; return; }
     const start = performance.now() - tNow / T * 8000;
@@ -976,6 +1000,7 @@ WIDGETS.spring = (container, cfg) => {
     };
     raf = requestAnimationFrame(tick);
   });
+  play.classList.add('widget-anim'); play.dataset.loop = '1'; // the lecture starts it; it runs until paused
   update();
 };
 
@@ -1168,13 +1193,19 @@ WIDGETS.phasor = (container, cfg) => {
       const x = p.amp * Math.cos(ang), y = p.amp * Math.sin(ang);
       const chain = showSum && p.inSum !== false;
       if (chain) { pl.arrow(ox, oy, ox + x, oy + y, { color: p.color, width: 2.5 }); ox += x; oy += y; } else pl.arrow(0, 0, x, y, { color: p.color, width: 2.5 });
-      if (!chain) pl.segment(x, y, x, 0, { color: p.color, width: 1, dash: [3, 3] });
+      if (!chain) { pl.segment(x, y, x, 0, { color: p.color, width: 1, dash: [3, 3] }); pl.point(x, 0, { color: p.color, r: 4 }); } // the shadow on the real axis
     });
-    if (showSum) { pl.arrow(0, 0, sumRe(), sumIm(), { color: col.c, width: 3 }); pl.segment(sumRe(), sumIm(), sumRe(), 0, { color: col.c, width: 1, dash: [3, 3] }); }
+    if (showSum) { pl.arrow(0, 0, sumRe(), sumIm(), { color: col.c, width: 3 }); pl.segment(sumRe(), sumIm(), sumRe(), 0, { color: col.c, width: 1, dash: [3, 3] }); pl.point(sumRe(), 0, { color: col.c, r: 4 }); }
   });
   pg.onDraw((pl) => {
-    ph.forEach((p) => pl.fn((tt) => p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), { color: p.color, width: 2, from: 0, to: T }));
-    if (showSum) pl.fn((tt) => S.reduce((s, p) => s + p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), 0), { color: col.c, width: 3, from: 0, to: T });
+    // each wave is traced up to the current time, faint beyond it: the curve is the shadow's history
+    const trace = (f, color, width) => {
+      pl.fn(f, { color, width: 1, alpha: 0.25, from: 0, to: T });
+      if (t > 0) pl.fn(f, { color, width, from: 0, to: t });
+      pl.point(t, f(t), { color, r: 4 });
+    };
+    ph.forEach((p) => trace((tt) => p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), p.color, 2));
+    if (showSum) trace((tt) => S.reduce((s, p) => s + p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), 0), col.c, 3);
     pl.vline(t, { color: col.muted });
   });
   const update = () => {

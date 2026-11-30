@@ -51,11 +51,15 @@ export default {
         { type: 'quiz', question: String.raw`If $P_2(x) = 3 - 2(x-1) + 5(x-1)^2$ is the Taylor polynomial of $f$ at $1$, then $f''(1) = $`, choices: [String.raw`$5$`, String.raw`$10$`, String.raw`$5/2$`, String.raw`$-2$`], answer: 1, explain: String.raw`The coefficient of $(x-1)^2$ is $f''(1)/2! = 5$, so $f''(1) = 10$.` },
       ],
       lecture: [
-        { say: 'Near a point, the tangent line is the best straight-line approximation of a function. Taylor polynomials push that idea further: match not just the slope, but the bending too, and more.' },
+        { say: 'Here is e to the x with its tangent line at zero, dashed. Near that point it is the best straight-line approximation, but further out the curve bends away from it. Taylor polynomials match not just the slope, but the bending too, and more.', show: { type: 'widget', name: 'plot', config: {
+          title: 'e^x and its tangent line at 0',
+          functions: [{ expr: 'exp(x)', label: String.raw`$e^x$` }, { expr: '1 + x', label: String.raw`tangent line $1 + x$`, dash: true }],
+          points: [{ x: 0, y: 1 }], xlim: [-2.5, 2.5], ylim: [-1.5, 6],
+        } } },
         { say: 'Here is e to the x, and its Taylor polynomials at zero. Watch the degree rise: each new polynomial hugs the curve on a longer stretch.', show: 1 },
         { say: 'Look at the purple line at x equals 1.5. The readout shows the error there getting smaller with every degree.' },
         { say: 'Here is the formula. The Taylor polynomial of degree n at x equals a adds up terms: the k-th derivative at a, divided by k factorial, times x minus a to the power k.', clear: true, show: { type: 'board', title: 'Taylor polynomial', tex: String.raw`P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}(x-a)^k` } },
-        { say: 'Written out: f of a, plus f prime of a times x minus a, plus f double prime of a over 2 factorial times x minus a squared, and so on. The first two terms are exactly the tangent line.', show: { type: 'board', tex: String.raw`f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots` } },
+        { say: 'Written out: f of a, plus f prime of a times x minus a, plus f double prime of a over 2 factorial times x minus a squared, and so on. The first two terms are exactly the equation of the tangent line.', show: { type: 'board', tex: String.raw`f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots` } },
         { say: 'The number in front of each power is the coefficient, c k. k factorial means 1 times 2 times and so on up to k, and zero factorial is 1.', show: { type: 'board', title: 'Coefficient', tex: String.raw`c_k = \frac{f^{(k)}(a)}{k!}, \qquad 0! = 1` } },
         { say: 'Why these coefficients? Because then P n has the same value and the same first n derivatives as f at a. When a is zero, it is called a Maclaurin polynomial, and letting n grow forever gives the Taylor series.' },
         { say: 'So the recipe has four steps: list the derivatives, evaluate them at a, divide by k factorial, and assemble, keeping the powers of x minus a unexpanded.', show: 3 },

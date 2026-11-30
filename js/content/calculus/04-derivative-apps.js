@@ -15,9 +15,10 @@ export default {
         { say: "Where is a function at its highest, or its lowest? Engineers ask this all the time: the strongest beam, the largest box, the cheapest can. The derivative answers it." },
         { say: "Here is a cubic. The labels along the bottom say where it rises and where it falls, and the dots mark the points where the tangent is flat.", show: 1 },
         { say: "Look at the link. Where the curve rises, the slope f prime is positive. Where it falls, f prime is negative." },
-        { say: "So a peak or a valley can only sit where f prime is zero, or where f prime does not exist. Those points are called critical points.", clear: true, show: { type: 'board', title: 'Critical point', tex: String.raw`f'(c) = 0 \quad\text{or}\quad f'(c)\ \text{does not exist}` } },
+        { say: "So a peak or a valley can only sit where f prime is zero, or where f prime does not exist. Those points are called critical points.", show: { type: 'board', title: 'Critical point', tex: String.raw`f'(c) = 0 \quad\text{or}\quad f'(c)\ \text{does not exist}` } },
         { say: "To tell a peak from a valley, look at the sign of f prime on each side. Plus then minus is a peak, a local maximum. Minus then plus is a valley, a local minimum.", show: { type: 'board', title: 'First derivative test', tex: String.raw`+ \to -:\ \text{max} \qquad - \to +:\ \text{min}` } },
-        { say: "And if the sign does not change, there is no peak and no valley at all, just a flat spot." },
+        { say: "And if the sign does not change, there is no peak and no valley at all, just a flat spot. Here is x cubed: its tangent is flat at 0, but the curve keeps rising on both sides.",
+          show: { type: 'widget', name: 'plot', config: { title: 'y = x³: flat at 0, but no peak or valley', functions: [{ expr: 'x.^3', label: '$x^3$' }, { expr: '0*x', label: 'flat tangent at 0', dash: true }], points: [{ x: 0, y: 0 }], xlim: [-2, 2], ylim: [-3, 3] } } },
         { say: "To find the signs we use a sign table. Once f prime is factored, its zeros cut the number line into pieces, and on each piece the sign stays the same. So you test just one number per piece.", show: { type: 'board', title: 'Sign table', tex: String.raw`3(x - 3)(x + 1)\big|_{x = 0} = 3\cdot(-3)\cdot 1 = -9 < 0` } },
         { say: "Let us try it on f of x equals x cubed minus 3 x squared minus 9 x plus 2. Step one: the power rule, term by term. x cubed gives 3 x squared, 3 x squared gives 6 x, 9 x gives 9, and the constant 2 disappears.", clear: true, show: 4, step: 0 },
         { say: "Every coefficient is divisible by 3, so factor out the common factor 3.", step: 1, moves: { 't-2': "The 3 from the middle term, 3 times 2 x, slides to the front and merges with the first 3. Inside the bracket, minus 2 x is left.", 't-3': "The 3 from the last term, 3 times 3, joins the same 3 at the front. What stays behind is minus 3, so the bracket reads x squared minus 2 x minus 3." } },
@@ -33,7 +34,9 @@ export default {
         { say: "4 x cubed is 4 x squared times x, and 12 x squared is 4 x squared times 3. Both terms contain 4 x squared, so factor it out.", step: 1, moves: { 'b-1': "The 4 x squared from the second term slides over and merges with the 4 x squared at the front. Left behind in the bracket are x and minus 3, so f prime is 4 x squared times x minus 3." } },
         { say: "Set each factor to zero: the critical points are 0 and 3.", step: 2 },
         { say: "Test the signs. At minus 1 and at 1, f prime is negative. At 4 it is positive.", show: 8, step: 0 },
-        { say: "At 0 the sign goes from minus to minus. No change, so no extremum. The factor 4 x squared is never negative, so it cannot flip the sign. The curve just pauses, flat, and keeps falling.", step: 1 },
+        { say: "At 0 the sign goes from minus to minus. No change, so no extremum. The factor 4 x squared is never negative, so it cannot flip the sign.", step: 1 },
+        { say: "Here is the graph of x to the fourth minus 4 x cubed. At 0 the curve just pauses, flat, and keeps falling. At 3 it reaches its lowest point.",
+          show: { type: 'widget', name: 'plot', config: { title: 'y = x⁴ − 4x³', functions: [{ expr: 'x.^4 - 4*x.^3', label: '$x^4 - 4x^3$' }], points: [{ x: 0, y: 0, label: 'flat, no extremum' }, { x: 3, y: -27, label: 'local min' }], xlim: [-1.5, 4.5], ylim: [-32, 15] } } },
         { say: "At 3 it goes from minus to plus: a local minimum. f of 3 is 81 minus 108, which is minus 27.", step: 2 },
         { say: "So f prime equal to zero does not guarantee a peak or a valley. Always check that the sign really changes." },
         { say: "Quick check, back to the cubic from the widget.", clear: true, show: 9 },
@@ -205,7 +208,26 @@ export default {
       title: 'Optimisation: the largest box',
       lecture: [
         { say: "Now we put derivatives to work. Optimisation means finding the best value: the largest volume, the least material, the lowest cost." },
-        { say: "Here is the problem. Take a 30 by 30 centimetre sheet, cut a square of side x from each corner, and fold up the sides into an open box.", show: { type: 'board', title: 'The box', html: "30 × 30 cm sheet, cut x × x from each corner, fold up" } },
+        { say: "Here is the problem. Take this 30 by 30 centimetre sheet, cut a square of side x from each corner, and fold up the flaps along the dashed lines into the open box on the right.",
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 420 230" role="img" aria-label="Left: a 30 by 30 centimetre sheet with an x by x square cut from each corner and dashed fold lines around the middle square of side 30 minus 2x. Right: the open box after folding up the four flaps, height x.">
+  <rect class="sch" x="20" y="20" width="180" height="180"/>
+  <rect class="fb" style="fill-opacity:.35" x="20" y="20" width="30" height="30"/>
+  <rect class="fb" style="fill-opacity:.35" x="170" y="20" width="30" height="30"/>
+  <rect class="fb" style="fill-opacity:.35" x="20" y="170" width="30" height="30"/>
+  <rect class="fb" style="fill-opacity:.35" x="170" y="170" width="30" height="30"/>
+  <rect class="grid" style="stroke-width:1.5" x="50" y="50" width="120" height="120"/>
+  <text class="cb" x="31" y="40" style="font-size:13px">x</text>
+  <text class="cb" x="181" y="40" style="font-size:13px">x</text>
+  <text class="cb" x="31" y="190" style="font-size:13px">x</text>
+  <text class="cb" x="181" y="190" style="font-size:13px">x</text>
+  <text class="sch-t" x="82" y="114">30 − 2x</text>
+  <text class="sch-t" x="86" y="218">30 cm</text>
+  <path class="sch" d="M250 140 H360 V175 H250 Z M360 140 L400 110 V145 L360 175 M250 140 L290 110 H400"/>
+  <path class="grid" d="M290 110 V145 H400 M290 145 L250 175"/>
+  <text class="cb" x="236" y="162" style="font-size:13px">x</text>
+  <text class="sch-t" x="278" y="194">30 − 2x</text>
+  <text class="sch-m" x="262" y="90">fold up the flaps</text>
+</svg>`, caption: 'Cut an x × x square from each corner of the 30 × 30 cm sheet, then fold up the four flaps.' } },
         { say: "The height is x. Each side of the base is 30 minus 2 x, because you cut x from both ends. So the volume is x times 30 minus 2 x, squared.", show: { type: 'board', tex: String.raw`V(x) = x\,(30 - 2x)^2, \qquad 0 \le x \le 15` } },
         { say: "x can go from 0 to 15. Cut more than 15 and there is no sheet left." },
         { say: "Here is the volume as a function of the cut. The dot shows the box for the current cut.", clear: true, show: 1 },
@@ -260,7 +282,19 @@ export default {
       title: 'Optimisation: the cheapest can',
       lecture: [
         { say: "A drinks company wants a can that holds a fixed volume but uses as little metal as possible. Should it be tall and thin, or short and wide?" },
-        { say: "A closed can with radius r and height h has volume pi r squared h. The metal is the surface area: two discs, 2 pi r squared, plus the side, 2 pi r h.", show: { type: 'board', tex: String.raw`V = \pi r^2 h \qquad A = 2\pi r^2 + 2\pi r h` } },
+        { say: "Here is a closed can, with radius r and height h. Its metal is two discs, the top and the bottom, plus the curved side.",
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 230 190" role="img" aria-label="A closed cylindrical can with radius r and height h: a top disc, a bottom disc and the curved side.">
+  <path class="fc" style="fill-opacity:.25" d="M55 35 V165 A55 13 0 0 0 165 165 V35 A55 13 0 0 1 55 35 Z"/>
+  <path class="sch" d="M55 35 V165 M165 35 V165 M55 165 A55 13 0 0 0 165 165"/>
+  <path class="grid" d="M55 165 A55 13 0 0 1 165 165"/>
+  <ellipse class="sch fa" style="fill-opacity:.35" cx="110" cy="35" rx="55" ry="13"/>
+  <path class="sb" style="stroke-width:2" d="M110 35 H165"/>
+  <text class="cb" x="134" y="29" style="font-size:13px">r</text>
+  <path class="sch" style="stroke-width:1.2" d="M190 35 V165 M185 35 H195 M185 165 H195"/>
+  <text class="sch-t" x="199" y="104">h</text>
+  <text class="cc" x="90" y="110" style="font-size:13px">side</text>
+</svg>`, caption: 'A closed can: two discs of radius $r$ and a side of height $h$.' } },
+        { say: "Its volume is pi r squared h. The metal is the surface area: the two discs give 2 pi r squared, and the side gives 2 pi r h.", show: { type: 'board', tex: String.raw`V = \pi r^2 h \qquad A = 2\pi r^2 + 2\pi r h` } },
         { say: "The area has two variables, r and h, but the recipe needs one. The fixed volume is the link that lets us remove h." },
         { say: "Two tools first. 500 over r is 500 times r to the minus 1, so its derivative is minus 500 over r squared.", show: { type: 'board', title: 'Refresher', tex: String.raw`\frac{500}{r} = 500\,r^{-1} \;\Rightarrow\; \frac{\mathrm d}{\mathrm d r}\frac{500}{r} = -\frac{500}{r^2}` } },
         { say: "And if r cubed equals c, then r is the cube root of c, which is c to the power one third.", show: { type: 'board', tex: String.raw`r^3 = c \iff r = c^{1/3}` } },
@@ -280,7 +314,17 @@ export default {
         { say: "Put h equals 2 r into the area formula.", step: 3, moves: { 'h-1': "The 2 r slides into the area formula and takes the place of h, so the side becomes 2 pi r times 2 r." } },
         { say: "2 pi r times 2 r is 4 pi r squared. Add the 2 pi r squared, and you get 6 pi r squared.", step: 4 },
         { say: "Put in the optimal r, and the minimal area is about 219.7 square centimetres.", step: 5 },
-        { say: "Here is the surprise: h equals 2 r means the height equals the diameter. The cheapest can is exactly as tall as it is wide." },
+        { say: "Here is the surprise: h equals 2 r means the height equals the diameter. Here is that can: exactly as tall as it is wide.",
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 250 175" role="img" aria-label="The cheapest can: its height h equals its diameter 2r, so it is exactly as tall as it is wide.">
+  <path class="fc" style="fill-opacity:.25" d="M60 40 V140 A50 12 0 0 0 160 140 V40 A50 12 0 0 1 60 40 Z"/>
+  <path class="sch" d="M60 40 V140 M160 40 V140 M60 140 A50 12 0 0 0 160 140"/>
+  <path class="grid" d="M60 140 A50 12 0 0 1 160 140"/>
+  <ellipse class="sch fa" style="fill-opacity:.35" cx="110" cy="40" rx="50" ry="12"/>
+  <path class="sch" style="stroke-width:1.2" d="M60 14 H160 M60 9 V19 M160 9 V19"/>
+  <text class="sch-t" x="102" y="10">2r</text>
+  <path class="sch" style="stroke-width:1.2" d="M185 40 V140 M180 40 H190 M180 140 H190"/>
+  <text class="sch-t" x="194" y="94">h = 2r</text>
+</svg>`, caption: 'The cheapest can: $h = 2r$, as tall as it is wide.' } },
         { say: "Quick check before you try one yourself.", clear: true, show: { type: 'quiz',
           question: String.raw`A closed can must hold $V = 1000\ \text{cm}^3$. It uses the least metal when …`,
           choices: [String.raw`$h = r$`, String.raw`$h = 2r$`, String.raw`$h = 4r$`, 'it depends on the volume: no general rule'], answer: 1,

@@ -1,5 +1,16 @@
 // Module 16: Modelling with first-order ODEs
 
+// Lecture only: a stirred tank with its inflow and outflow (mixing lesson).
+const tankSvg = ({ vin, cin, vout, cout, V, x0 }) => String.raw`<svg viewBox="0 0 460 222" role="img" aria-label="Stirred tank: inflow ${vin} at concentration ${cin} enters at the top left, the well-mixed tank holds ${V} with ${x0}, and the outflow ${vout} at concentration ${cout} leaves at the bottom right.">
+  <rect class="fa" style="opacity:0.22" x="132" y="70" width="156" height="118"/>
+  <path class="sch" d="M130 40 V190 H290 V40"/>
+  <path class="sa" style="stroke-width:3;fill:none" d="M20 30 H160 V52"/><polygon class="fa" points="154,52 160,64 166,52"/>
+  <path class="sa" style="stroke-width:3;fill:none" d="M290 175 H392"/><polygon class="fa" points="392,169 404,175 392,181"/>
+  <text class="ca" x="20" y="20" style="font-size:13px">in: ${vin}, ${cin}</text>
+  <text class="ca" x="296" y="200" style="font-size:13px">out: ${vout}</text><text class="ca" x="296" y="216" style="font-size:13px">at ${cout}</text>
+  <text class="sch-t" x="210" y="118" text-anchor="middle">V = ${V}</text><text class="sch-t" x="210" y="142" text-anchor="middle">${x0}</text>
+</svg>`;
+
 export default {
   id: 'ode-models',
   number: 16,
@@ -249,7 +260,7 @@ The outflow carries the tank's current concentration $x/V$. The concentration is
         { type: 'quiz', question: String.raw`A lake of volume $V$ is flushed with clean water at rate $r$ (in = out). The pollutant concentration halves in 30 days. If the flushing rate is doubled, the halving time becomes …`, choices: ['60 days', '30 days', '15 days', String.raw`$30/\sqrt2$ days`], answer: 2, explain: String.raw`$c(t) = c_0e^{-rt/V}$, halving time $V\ln 2/r$. Doubling $r$ halves it.` },
       ],
       lecture: [
-        { say: 'A tank of salty water, with fresh water flowing in and the mixture flowing out. How much salt is left after an hour? Tank problems turn up in every exam, and they all use one law.' },
+        { say: 'Here is a tank of salty water, with fresh water flowing in at the top and the mixture flowing out at the bottom. How much salt is left after an hour? Tank problems turn up in every exam, and they all use one law.', show: { type: 'figure', svg: tankSvg({ vin: '10 L/min', cin: '0 kg/L', vout: '10 L/min', cout: 'x/V kg/L', V: '1000 L', x0: '20 kg of salt' }), caption: String.raw`A stirred tank: pure water flows in, and the mixture flows out at the tank concentration $x/V$.` } },
         { say: 'Here is a 1000 litre tank holding 20 kilograms of salt. Pure water flows in at 10 litres a minute, and the mixture flows out at the same rate.', show: 1 },
         { say: 'The salt decays exponentially. With r equal to 10, the time constant is 1000 over 10, which is 100 minutes.' },
         { say: 'If you put salt into the inflow with the c in slider, the curve levels off at 1000 times c in instead of at zero. And a faster flow makes everything happen sooner.' },
@@ -269,7 +280,7 @@ The outflow carries the tank's current concentration $x/V$. The concentration is
         { say: 'Notice: that time is V over r, times log 4. Double the flow, and you halve the time.' },
         { say: 'Your turn: flushing a polluted pond. First the volume in litres, then the time constant, then the time. Take it one step at a time.', clear: true, show: 5 },
         { say: 'Well done. The key was the volume: 150 cubic metres is 150 thousand litres, so the time constant is 50 hours.' },
-        { say: 'Now a harder tank, where the volume changes. 100 litres hold 10 kilograms of salt. Brine with 0.2 kilograms per litre flows in at 3 litres a minute, and out at only 2.', clear: true },
+        { say: 'Now a harder tank, where the volume changes. 100 litres hold 10 kilograms of salt. Brine with 0.2 kilograms per litre flows in at 3 litres a minute, and out at only 2.', clear: true, show: { type: 'figure', svg: tankSvg({ vin: '3 L/min', cin: '0.2 kg/L', vout: '2 L/min', cout: 'x/(100 + t) kg/L', V: '100 + t L', x0: 'x(0) = 10 kg' }), caption: String.raw`More comes in than goes out, so the volume grows: $V(t) = 100 + t$ litres.` } },
         { say: 'One more litre comes in than goes out every minute, so V equals 100 plus t. The rate in is 3 times 0.2; the rate out is 2 times x over 100 plus t.', show: 6, step: 0 },
         { say: 'This is a linear equation. Add 2 x over 100 plus t to both sides, to get the standard form.', step: 1, moves: { 'p-1': 'The term 2 over 100 plus t, times x, crosses the equals sign and arrives on the left with a plus sign.' } },
         { say: 'The integrating factor is e to the integral of 2 over 100 plus t. That integral is 2 log of 100 plus t, and e to the 2 log u is u squared. So mu is 100 plus t, squared.', step: 2 },
@@ -360,7 +371,15 @@ The steady state is Ohm's law ($I' = 0$); the transient decays with time constan
         { type: 'quiz', question: String.raw`A current $I_0$ flows in an RL circuit when the source is removed ($E = 0$). How long until the current has dropped to $I_0/2$?`, choices: [String.raw`$L/R$`, String.raw`$(L/R)\ln 2$`, String.raw`$(R/L)\ln 2$`, String.raw`$2L/R$`], answer: 1, explain: String.raw`$I = I_0e^{-Rt/L} = I_0/2$ gives $t = (L/R)\ln 2 \approx 0.69\,\tau$.` },
       ],
       lecture: [
-        { say: 'Switch on a battery in a circuit with a coil. The current does not jump to its final value: it rises smoothly. This lesson works out how fast.' },
+        { say: 'Here a battery is switched on in a circuit with a resistor and a coil. The current does not jump to its final value: it rises smoothly. This lesson works out how fast.', show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 340 175" role="img" aria-label="Series RL circuit: battery E on the left, resistor R along the top, inductor L down the right side, current I flowing clockwise.">
+  <path class="sch" d="M50 68 V30 H100 M148 30 H290 V66 M290 114 V150 H50 V112"/>
+  <path class="sch" d="M100 30 l4 -7 l8 14 l8 -14 l8 14 l8 -14 l8 14 l4 -7"/>
+  <path class="sch" style="fill:none" d="M290 66 a6 6 0 0 1 0 12 a6 6 0 0 1 0 12 a6 6 0 0 1 0 12 a6 6 0 0 1 0 12"/>
+  <circle class="sch" cx="50" cy="90" r="22"/><text class="sch-t" x="44" y="85">+</text><text class="sch-t" x="45" y="105">−</text>
+  <path class="sa" style="stroke-width:2.2;fill:none" d="M190 16 H226"/><polygon class="fa" points="226,11 236,16 226,21"/><text class="ca" x="206" y="10" style="font-size:13px">I</text>
+  <text class="sch-t" x="20" y="95" text-anchor="end">E</text><text class="sch-t" x="118" y="12">R</text><text class="sch-t" x="306" y="94">L</text>
+  <text class="sch-m" x="124" y="54" text-anchor="middle">R I</text><text class="sch-m" x="276" y="94" text-anchor="end">L I′</text>
+</svg>`, caption: String.raw`Series RL circuit: the battery $E$ drives the current $I$ through the resistor $R$ and the coil $L$.` } },
         { say: 'Kirchhoff’s voltage law: the voltage across the inductor, L times I prime, plus the voltage across the resistor, R times I, adds up to the source voltage E.', show: { type: 'board', title: 'RL circuit', tex: String.raw`L\,I' + R\,I = E` } },
         { say: 'Here is the current with 1 henry, 5 ohms and 12 volts. It starts at zero and rises towards the dashed line.', show: 1 },
         { say: 'The dashed line is E over R: 12 over 5, which is 2.4 amps. That is Ohm’s law, once the current has stopped changing.' },
@@ -689,7 +708,16 @@ The steady state is Ohm's law ($I' = 0$); the transient decays with time constan
         { say: 'Take the logistic equation. Its right side is zero when P is 0 or P is M: a product is zero when one factor is zero.', clear: true, show: 1, step: 0 },
         { say: 'Between 0 and M, both P and M minus P are positive, so P prime is positive: the population grows.', step: 1 },
         { say: 'Above M, M minus P is negative, so P prime is negative: the population shrinks.', step: 2 },
-        { say: 'So the arrows point towards M from both sides: M is stable. They point away from 0: 0 is unstable.', step: 3 },
+        { say: 'On the phase line, the arrows show which way P moves.', show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 420 95" role="img" aria-label="Phase line of the logistic equation: P axis with equilibria 0 and M. Between 0 and M an arrow points right, towards M; above M an arrow points left, towards M. 0 is unstable, M is stable.">
+  <path class="ax" d="M40 45 H400"/>
+  <path class="sa" style="stroke-width:3;fill:none" d="M102 45 H268"/><polygon class="fa" points="268,38 282,45 268,52"/>
+  <path class="sb" style="stroke-width:3;fill:none" d="M390 45 H326"/><polygon class="fb" points="326,38 312,45 326,52"/>
+  <circle class="sch" cx="90" cy="45" r="6"/><circle class="dot" style="fill:var(--ink)" cx="300" cy="45" r="6"/>
+  <text class="ca" x="185" y="30" text-anchor="middle" style="font-size:13px">P′ &gt; 0</text><text class="cb" x="355" y="30" text-anchor="middle" style="font-size:13px">P′ &lt; 0</text>
+  <text class="sch-t" x="90" y="72" text-anchor="middle">0</text><text class="sch-t" x="300" y="72" text-anchor="middle">M</text><text class="sch-t" x="406" y="50">P</text>
+  <text class="sch-m" x="90" y="89" text-anchor="middle">unstable</text><text class="sch-m" x="300" y="89" text-anchor="middle">stable</text>
+</svg>`, caption: String.raw`Phase line of $P' = kP(M - P)$: the arrows show the direction of motion of $P$.` } },
+        { say: 'Towards M from both sides, so M is stable. Away from 0, so 0 is unstable.', step: 3 },
         { say: 'Now harvesting: remove h individuals per unit time. The equation becomes k P times M minus P, minus h.', clear: true, show: 2 },
         { say: 'Here are the solutions for k equal to 0.0001, M equal to 600, and a harvest of 5, starting from 150. The two dashed lines are the equilibria.', show: 3 },
         { say: 'Start between the dashed lines, and the population recovers towards the upper one. Start below the lower one, and it dies out.' },
@@ -710,7 +738,7 @@ The steady state is Ohm's law ($I' = 0$); the transient decays with time constan
         { say: 'Your turn: P prime equals 0.0002 P, times 500 minus P, minus 8. Find the equilibria, classify them, and find the largest harvest.', clear: true, show: 6 },
         { say: 'Well done. 100 is the threshold and 400 the stable level, and the largest harvest is k M squared over 4, which is 12.5.' },
         { say: 'A last check, with three equilibria.', show: 7 },
-        { say: 'Right: across 0, 2 and 4 the signs go plus, minus, plus, minus. So the arrows point towards 0 and 4, and away from 2.' },
+        { say: 'Right: across 0, 2 and 4 the signs go plus, minus, plus, minus. So solutions move towards 0 and 4, and away from 2.' },
         { say: 'To sum up: equilibria are the zeros of f, and a sign chart tells stable from unstable. With harvesting, equilibria exist only up to h equal to k M squared over 4.', clear: true, show: { type: 'board', title: 'Summary', html: 'equilibria: zeros of f<br>sign + then − : stable<br>harvest: h ≤ kM²/4' } },
         { say: 'Mark the lesson complete when you are ready.' },
       ],

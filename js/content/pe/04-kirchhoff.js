@@ -39,6 +39,10 @@ const BRIDGE_SVG = String.raw`<svg viewBox="0 0 460 300" role="img" aria-label="
   <path class="ax" style="stroke-width:2" d="M26 222 V188"/><polygon class="dot" points="21,190 26,180 31,190"/><text class="sch-t" x="18" y="210" text-anchor="end">I</text>
 </svg>`;
 
+// The same bridge with the middle resistor taken out (lecture: each side becomes a divider).
+const BRIDGE_NO_R5_SVG = BRIDGE_SVG.split('\n').filter((l) => !/M210 40 V106|>R5<|>I5</.test(l)).join('\n')
+  .replace('R5 from T down to B. Currents I1 to I5', 'no resistor between T and B. Currents I1 to I4');
+
 // Bridge colours follow the figure: I1 blue, I2 amber, I3 pink, I5 green; I4 (amber in the figure) is orange in the equations so it can be told apart from I2.
 const BRIDGE_COLORS = { It: 8, Ia: 1, Ib: 7, Ic: 6, Id: 2, Ie: 3, w: 5 };
 
@@ -266,7 +270,8 @@ export default {
         { say: 'Loop 2, the right window. T to R with I 3 is a drop of 30 I 3. R to B against I 4 gives plus 40 I 4, and B to T against I 5 gives plus R 5 I 5.', step: 1 },
         { say: 'Loop 3, the bottom window through the battery. From minus to plus gives plus 12. Then L to B and B to R, both with their currents, are two drops: 20 I 2 and 40 I 4.', step: 2 },
         { say: 'That completes part a: three KCL and three KVL equations.' },
-        { say: 'Your turn: KCL at node B, with two measured currents. Read the arrows first.', clear: true, show: 9 },
+        { say: 'Your turn: KCL at node B, with two measured currents. Here is the bridge again: read the arrows at node B first.', clear: true, show: 1 },
+        { say: 'Now do it one step at a time.', show: 9 },
         { say: 'Nice. In is I 2 plus I 5, out is I 4, so I 4 is 0.9 plus 0.4, which is 1.3 amps.' },
         { say: 'One more check on the count.', show: 11 },
         { say: 'Right: with four nodes only three KCL equations are independent. The fourth follows from the other three.' },
@@ -391,9 +396,12 @@ export default {
         { say: '0.5 minus 0.2 is plus 0.3 amps. Positive, so it flows along the arrow, down from T to B. Node T is at the higher potential.', step: 1 },
         { say: 'And since I 5 is not zero, the bridge is unbalanced. A negative result would have meant the same size of current, flowing upward.' },
         { say: 'Check KCL at T: 0.5 minus 0.2 minus 0.3 is zero. What enters T also leaves it.', step: 2 },
-        { say: 'Your turn: new currents. I 1 is 0.7 amps and I 3 is 1.1 amps. Pick the node, rearrange, then read the sign.', clear: true, show: 4 },
+        { say: 'Your turn: new currents. Here is the bridge again with its arrows.', clear: true, show: 1 },
+        { say: 'I 1 is 0.7 amps and I 3 is 1.1 amps. Pick the node, rearrange, then read the sign.', show: 4 },
         { say: 'Well done. I 5 is minus 0.4 amps, so 0.4 amps flows upward, from B to T.' },
-        { say: 'Can you tell the direction without solving anything? Yes. Remove R 5, and each side becomes a voltage divider.', clear: true, show: { type: 'board', title: 'Without R5: two dividers', tex: String.raw`V_T=V_s\frac{R_3}{R_1+R_3},\qquad V_B=V_s\frac{R_4}{R_2+R_4}` } },
+        { say: 'Can you tell the direction without solving anything? Yes. Take R 5 out, as here, and each side becomes a voltage divider: 10 and 30 ohms along the top, 20 and 40 along the bottom.', clear: true,
+          show: { type: 'figure', svg: BRIDGE_NO_R5_SVG, caption: String.raw`The bridge without $R_5$: L–T–R and L–B–R are two voltage dividers across the 12 V source.` } },
+        { say: 'Each divider sets the voltage of its middle node: V T from the top path, V B from the bottom path.', show: { type: 'board', title: 'Without R5: two dividers', tex: String.raw`V_T=V_s\frac{R_3}{R_1+R_3},\qquad V_B=V_s\frac{R_4}{R_2+R_4}` } },
         { say: 'Current flows from the higher potential to the lower one. And if T and B sit at the same potential, no current flows in the middle at all. Then the bridge is balanced.' },
         { say: 'Let us find that balance condition. I 5 equals zero means V T equals V B. Write each one as a divider.', show: 6, step: 0 },
         { say: 'Divide both sides by V s. So balance does not depend on the source voltage at all.', step: 1 },

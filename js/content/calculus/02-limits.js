@@ -79,7 +79,8 @@ export default {
         { say: 'Now the same factor, x minus 2, stands on top and below. Divide it out. That is allowed because a limit never uses x equals 2 itself, so x minus 2 is not zero.', step: 2 },
         { say: 'What is left is x plus 3, a polynomial. Substitute x equals 2 again: 2 plus 3 is 5.', step: 3 },
         { say: 'The original and the simplified function agree for every x except 2, and that is all a limit looks at. So the original limit is 5.', step: 4 },
-        { say: 'In pictures: the graph is the line y equals x plus 3, with a hole at x equals 2, at height 5.' },
+        { say: 'In pictures: here is the graph. It is the line y equals x plus 3, with a hole at x equals 2, at height 5.',
+          show: { type: 'widget', name: 'plot', config: { title: '(x² + x − 6)/(x − 2): a line with a hole', functions: [{ expr: '(x.^2 + x - 6)./(x - 2)', label: String.raw`$\frac{x^2 + x - 6}{x - 2}$` }], points: [{ x: 2, y: 5, hollow: true, label: 'hole (2, 5)' }], xlim: [-2, 5], ylim: [-1, 9] } } },
         { say: 'Your turn. Same four moves: substitute, factor, cancel, substitute again. One step at a time.', clear: true, show: 3 },
         { say: 'Nice. The trick was the pair minus 4 and 2: product minus 8, sum minus 2. After cancelling, x plus 2 at x equals 4 gave 6.' },
         { say: 'A quick one: the limit as x goes to minus 1 of x squared minus 1, over x plus 1.', show: 4 },
@@ -177,7 +178,27 @@ export default {
         { say: 'So let us look. Press Approach a and watch both points slide towards zero.', show: 1 },
         { say: 'From both sides the values close in on 1. At x equals 0.1, sine of x over x is about 0.998.' },
         { say: 'To prove it we use the squeeze theorem. If f is trapped between g and h, and g and h go to the same limit L, then f has no choice: it goes to L too.', clear: true, show: { type: 'board', title: 'Squeeze theorem', tex: String.raw`g \le f \le h,\quad g \to L,\; h \to L \;\Longrightarrow\; f \to L` } },
-        { say: 'A geometric argument with areas in the unit circle shows that, for small x, sine of x over x lies between cosine of x and 1.', show: { type: 'board', tex: String.raw`\cos x \le \frac{\sin x}{x} \le 1` } },
+        { say: 'Here is why, in the unit circle with a small angle x. The blue triangle sits inside the amber sector, which sits inside the big pink triangle. Their areas are one half sine x, one half x, and one half tangent x.',
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 300 230" role="img" aria-label="Unit circle with a small angle x at the origin O. Inside the big triangle O A T sits the circular sector O A P, and inside that the small triangle O A P.">
+  <path class="ax" d="M20 200 H280 M40 215 V15"/>
+  <path class="fb" style="fill-opacity:.25" d="M170.2 90.7 L210 57.4 L210 200 A170 170 0 0 0 170.2 90.7 Z"/>
+  <path class="fc" style="fill-opacity:.45" d="M210 200 A170 170 0 0 0 170.2 90.7 Z"/>
+  <path class="fa" style="fill-opacity:.35" d="M40 200 L210 200 L170.2 90.7 Z"/>
+  <path class="sb" style="stroke-width:2;fill:none" d="M40 200 L210 200 L210 57.4 Z"/>
+  <path class="sa" style="stroke-width:2;fill:none" d="M40 200 L210 200 L170.2 90.7 Z"/>
+  <path class="sch" style="stroke-width:1.5" d="M210 200 A170 170 0 0 0 40 30"/>
+  <path class="grid" d="M170.2 90.7 V200"/>
+  <path class="sch" style="stroke-width:1.2" d="M70 200 A30 30 0 0 0 63 180.7"/>
+  <text class="sch-t" x="76" y="194">x</text>
+  <text class="sch-t" x="24" y="216">O</text>
+  <text class="sch-t" x="212" y="216">A</text>
+  <text class="sch-t" x="120" y="216">1</text>
+  <text class="sch-t" x="158" y="84">P</text>
+  <text class="sch-t" x="214" y="52">T</text>
+  <text class="ca" x="128" y="170" style="font-size:12px">sin x</text>
+  <text class="cb" x="216" y="132" style="font-size:12px">tan x</text>
+</svg>`, caption: String.raw`Small triangle $\tfrac12\sin x$ $\le$ sector $\tfrac12 x$ $\le$ big triangle $\tfrac12\tan x$.` } },
+        { say: 'Each shape sits inside the next, so their areas come in that order. Divide by one half sine x and take reciprocals, and you get: for small x, sine of x over x lies between cosine of x and 1.', show: { type: 'board', tex: String.raw`\cos x \le \frac{\sin x}{x} \le 1` } },
         { say: 'Cosine of x goes to 1, and 1 stays 1. So sine of x over x is squeezed to 1.', show: { type: 'board', title: 'x in radians', tex: String.raw`\lim_{x \to 0} \frac{\sin x}{x} = 1` } },
         { say: 'One warning: this only works with x in radians, as always in calculus.' },
         { say: 'The squeeze theorem also tames wild oscillations. Here is x squared times sine of 1 over x. Near zero it wiggles infinitely often.', clear: true, show: 4 },
@@ -324,7 +345,9 @@ export default {
         { say: 'Top first: divide each term by x squared.', step: 1, moves: { 'q-1': 'The x squared goes into each term on top. 2 x squared over x squared becomes 2, and 3 x over x squared becomes 3 over x.' } },
         { say: 'Now the bottom: divide each term by x squared as well.', step: 2, moves: { 'q-2': 'The x squared below goes into each term. 5 x squared over x squared becomes 5, and the 1 becomes 1 over x squared, which stays as it is.' } },
         { say: 'Now let x grow. 3 over x and 1 over x squared both go to zero.', step: 3 },
-        { say: 'By the limit laws the limit is 2 over 5. The graph has the horizontal asymptote y equals two fifths.', step: 4 },
+        { say: 'By the limit laws the limit is 2 over 5.', step: 4 },
+        { say: 'Here is the graph. Far out on both sides it levels off at the dashed line y equals two fifths, its horizontal asymptote.',
+          show: { type: 'widget', name: 'plot', config: { title: '(2x² − 3x)/(5x² + 1) levels off at 2/5', functions: [{ expr: '(2*x.^2 - 3*x)./(5*x.^2 + 1)', label: String.raw`$\frac{2x^2 - 3x}{5x^2 + 1}$` }], hlines: [0.4], xlim: [-30, 30], ylim: [-0.8, 1.2] } } },
         { say: 'Your turn: 6 x squared plus x, over 3 x squared minus 4. Pick the power, then let x grow.', clear: true, show: 6 },
         { say: 'Right. Divide by x squared: the top goes to 6, the bottom to 3, so the limit is 2. Just the ratio of the leading coefficients.' },
         { say: 'Now a twist: 3 x plus 1, over x squared plus 2. The top has a lower power than the bottom.', show: 7 },
@@ -536,9 +559,14 @@ export default {
         { say: 'Here is the definition. f is continuous at a if the limit as x goes to a of f of x equals f of a.', clear: true, show: { type: 'board', title: 'Continuous at a', tex: String.raw`\lim_{x \to a} f(x) = f(a)` } },
         { say: 'That hides three requirements: f of a exists, the limit exists, and the two are equal.', show: { type: 'board', html: '1. f(a) is defined<br>2. the limit exists<br>3. they are equal' } },
         { say: 'When it fails, there are four types of discontinuity.', show: 3 },
-        { say: 'Removable: the limit exists, but f of a is missing or different. A hole, like x squared minus 1, over x minus 1, at 1.' },
-        { say: 'Jump: both one-sided limits exist but differ, like x over the absolute value of x at zero.' },
-        { say: 'Infinite: a vertical asymptote. And oscillating: the function wiggles so much that no one-sided limit exists, like sine of 1 over x at zero.' },
+        { say: 'Removable: the limit exists, but f of a is missing or different. Here is the hole in x squared minus 1, over x minus 1, at 1.',
+          show: { type: 'widget', name: 'plot', config: { title: 'Removable: a hole', functions: [{ expr: '(x.^2 - 1)./(x - 1)', label: String.raw`$\frac{x^2 - 1}{x - 1}$` }], points: [{ x: 1, y: 2, hollow: true }], xlim: [-2, 3], ylim: [-1, 4] } } },
+        { say: 'Jump: both one-sided limits exist but differ. Here is x over the absolute value of x: at zero it jumps from minus 1 up to 1.',
+          show: { type: 'widget', name: 'plot', config: { title: 'Jump', functions: [{ expr: 'x./abs(x)', label: String.raw`$\frac{x}{|x|}$` }], points: [{ x: 0, y: -1, hollow: true }, { x: 0, y: 1, hollow: true }], xlim: [-3, 3], ylim: [-2, 2] } } },
+        { say: 'Infinite: a vertical asymptote. Here is 1 over x squared, shooting up on both sides of zero.',
+          show: { type: 'widget', name: 'plot', config: { title: 'Infinite: a vertical asymptote', functions: [{ expr: '1./x.^2', label: String.raw`$\frac{1}{x^2}$` }], vlines: [0], xlim: [-3, 3], ylim: [-1, 10] } } },
+        { say: 'And oscillating: the function wiggles so much that no one-sided limit exists. Here is sine of 1 over x, wiggling faster and faster as x nears zero.',
+          show: { type: 'widget', name: 'plot', config: { title: 'Oscillating', functions: [{ expr: 'sin(1./x)', label: String.raw`$\sin(1/x)$` }], xlim: [-1, 1], ylim: [-1.5, 1.5] } } },
         { say: 'Quick check. In our velocity graph with k equal to 1, the left limit at 2 was 4 and the right limit was 8. What type was that?',
           show: { type: 'quiz', question: String.raw`With $k = 1$ the velocity has left limit $4$ and right limit $8$ at $t = 2$. Which type of discontinuity is that?`, choices: ['Removable', 'Jump', 'Infinite', 'Oscillating'], answer: 1, explain: 'Both one-sided limits exist and are finite, but they differ: a jump of size 4.' } },
         { say: 'A jump: two finite one-sided limits that disagree.' },
@@ -600,6 +628,8 @@ export default {
         { say: 'The factor x minus 3 stands on top and below. Cancel it. But x plus 2 does not cancel. Remember that for later.', step: 2 },
         { say: 'At x equals 3, substitution now works: 3 plus 3, over 3 plus 2, which is six fifths.', step: 3 },
         { say: 'Now classify. At x equals 3 the limit exists, six fifths, but f of 3 is undefined. A removable discontinuity: a hole.', clear: true, show: 3, step: 0 },
+        { say: 'Here is the graph. At 3 you can see the hole, at height six fifths. The dashed lines are the two asymptotes we find next.',
+          show: { type: 'widget', name: 'plot', config: { title: '(x² − 9)/(x² − x − 6)', functions: [{ expr: '(x.^2 - 9)./(x.^2 - x - 6)', label: String.raw`$\frac{x^2 - 9}{x^2 - x - 6}$` }], points: [{ x: 3, y: 1.2, hollow: true }], vlines: [-2], hlines: [1], xlim: [-6, 6], ylim: [-6, 8] } } },
         { say: 'At minus 2, come in from the right. The top goes to 1, and the bottom, x plus 2, is a tiny positive number. So f goes to plus infinity.', step: 1 },
         { say: 'An infinite one-sided limit means an infinite discontinuity: a vertical asymptote at x equals minus 2.', step: 2 },
         { say: 'And far away: divide top and bottom by x. 3 over x and 2 over x go to zero, so the limit is 1. A horizontal asymptote at y equals 1.', step: 3 },
@@ -645,7 +675,9 @@ export default {
       lecture: [
         { say: 'Many equations, like x cubed plus x minus 1 equals zero, have no handy formula. But we can still prove that a solution exists, and say roughly where it is.' },
         { say: 'The tool is the intermediate value theorem. If f is continuous on a closed interval from a to b, it takes every value between f of a and f of b.', show: { type: 'board', title: 'Intermediate value theorem', html: 'f continuous on [a, b] → f hits every value between f(a) and f(b)' } },
-        { say: 'The most useful case: if f of a and f of b have opposite signs, there is a root in between. A continuous graph cannot get from below the axis to above it without crossing it.', show: { type: 'board', tex: String.raw`f(a) < 0 < f(b) \;\Longrightarrow\; f(c) = 0 \text{ for some } c \in (a, b)` } },
+        { say: 'The most useful case: if f of a and f of b have opposite signs, there is a root in between.', show: { type: 'board', tex: String.raw`f(a) < 0 < f(b) \;\Longrightarrow\; f(c) = 0 \text{ for some } c \in (a, b)` } },
+        { say: 'Here is x cubed plus x minus 1: below the axis at 0, above it at 1. A continuous graph cannot get from below the axis to above it without crossing it, and it crosses at the marked point.',
+          show: { type: 'widget', name: 'plot', config: { title: 'A sign change forces a root', functions: [{ expr: 'x.^3 + x - 1', label: '$x^3 + x - 1$' }], points: [{ x: 0, y: -1, label: 'f(0) = −1' }, { x: 1, y: 1, label: 'f(1) = 1' }, { x: 0.6823, y: 0, label: 'root' }], xlim: [-0.5, 1.5], ylim: [-2, 4] } } },
         { say: 'This is exactly what the MATLAB function fzero relies on when you give it an interval.' },
         { say: 'Example: show that x cubed plus x minus 1 equals zero has a solution between 0 and 1. First, f is a polynomial, so it is continuous. Always say this first; the theorem needs it.', clear: true, show: 2, step: 0 },
         { say: 'At the left end, f of 0 is 0 plus 0 minus 1, which is minus 1. Negative.', step: 1 },

@@ -201,7 +201,7 @@ lecture: [
 | `show` | What lands on the board: a block **index** of this lesson (reuse its derive, steps, guided, quiz, widget, table, callout) or an **inline block** (any type, usually `board`). |
 | `step` | Reveal and animate the latest `derive`/`steps` block on the board up to this 0-based step while speaking. Non-decreasing. Step 0 is visible as soon as the block appears. |
 | `moves` | With `step` on a derive: `{ termId: 'spoken line' }`. The beat's `say` is spoken first (what the step does), then the step animates and each listed term slides **while its line is spoken**: it starts at the first word that names one of the term's symbols ("The plus **v** leaves…"), else with the line, and the next waits for the line. A step beat without `moves` plays after the first phrase of `say` (up to the first `,` `.` `;` `:` after the second word) while the rest is spoken. While any line plays, every symbol it names (single letter, Greek name, number) lights up in the current formula. **Required for every term that has an arrow** (`arrows`) in the step(s) the beat plays; may also narrate other moving terms. Say what visibly happens: "The plus 3 crosses the equals sign and arrives as minus 3." |
-| `set` | `{ param: value }`: animate sliders of the latest `plot` widget (values within the slider range). |
+| `set` | `{ param: value }`: animate sliders of the latest `plot` widget, or `m`/`c`/`k` of a `spring` (values within the slider range). |
 | `clear` | `true`: draw a divider and fade the old board (a new section). |
 
 `board` block (inline): `tex` (one display formula) and/or `html` (a few words), optional `title`.
@@ -219,6 +219,13 @@ the lesson has no exercise to stop on (they keep their own progress).
   direct, second person ("you"), short sentences. One idea per beat, one or two sentences per `say`.
 * **The board holds only what is being talked about:** the formula, two or three words, the graph,
   the derivation. Explanations go into `say`. Never put a paragraph on the board.
+* **Show it, never ask the student to picture it.** When a line talks about something visual (a graph
+  or curve, a shape, triangle or circle, a circuit, a phasor or impedance diagram, a region or solid,
+  an area), that thing is on the board while the line plays (shown in this beat or earlier in the
+  same section). When the line describes motion (spinning, sweeping, rotating, a point sliding
+  along), it moves: a widget whose own animation plays when it lands, or `set`. Never "picture…" or
+  "imagine…". Lecture-only visuals go inline: `show: { type: 'widget', name, config }` or
+  `show: { type: 'figure', svg, caption }`.
 * **Spoken maths** is written as a person would say it: "x squared minus one, over x plus two",
   "f of x", "the square root of x plus three", "e to the minus x", "the limit as x goes to zero",
   "d y by d x", "pi over four", "is greater than or equal to". Read Greek letters as words (theta).

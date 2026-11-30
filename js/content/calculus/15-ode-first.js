@@ -164,7 +164,7 @@ export default {
         { say: 'Well done. The equilibrium is 2. Above it the slope is positive and below it negative, so solutions run away from it: it is unstable.' },
         { say: 'One last reading tip for slope fields.', show: 4 },
         { say: 'Wherever F is 0, the segments are flat; that curve is called the nullcline. For y prime equals x minus y it is the line y equals x. For autonomous equations the nullclines are horizontal lines, and they are exactly the equilibria.' },
-        { say: 'To sum up: set F of y to 0 to find the equilibrium, then test the sign of F just above and just below. Arrows towards it mean stable, away means unstable.', clear: true, show: { type: 'board', title: 'Recipe', html: '1. solve F(y) = 0 → y*<br>2. sign of F just above and just below y*<br>3. towards y*: stable · away: unstable' } },
+        { say: 'To sum up: set F of y to 0 to find the equilibrium, then test the sign of F just above and just below. If solutions move towards it, it is stable; if they move away, it is unstable.', clear: true, show: { type: 'board', title: 'Recipe', html: '1. solve F(y) = 0 → y*<br>2. sign of F just above and just below y*<br>3. towards y*: stable · away: unstable' } },
         { say: 'Mark the lesson complete when you are ready.' },
       ],
     },

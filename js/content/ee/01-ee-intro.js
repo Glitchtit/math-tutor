@@ -1,5 +1,37 @@
 // Electrical engineering course (EE.EES.300) — orientation module.
 
+// Lecture-only schematics (.pefig classes).
+const DIVIDER_SVG = String.raw`<svg viewBox="0 0 400 190" role="img" aria-label="Series circuit: source E on the left drives the current i clockwise through R1 in the top wire and R2 on the right side; v2 is the voltage across R2.">
+  <path class="sch" d="M60 75 V30 H140 M220 30 H320 V65 M320 125 V160 H60 V115"/>
+  <rect class="sch" x="140" y="20" width="80" height="20"/>
+  <rect class="sch" x="310" y="65" width="20" height="60"/>
+  <circle class="sch" cx="60" cy="95" r="20"/>
+  <text class="sch-t" x="55" y="91">+</text><text class="sch-t" x="56" y="109">−</text>
+  <text class="sch-t" x="22" y="99">E</text>
+  <text class="sch-t" x="170" y="13">R₁</text>
+  <text class="sch-t" x="342" y="99">R₂</text>
+  <text class="sch-t" x="292" y="80">+</text><text class="sch-t" x="293" y="120">−</text><text class="sch-t" x="270" y="100">v₂</text>
+  <path class="sa" style="stroke-width:2.2;fill:none" d="M240 44 H276"/><polygon class="fa" points="276,39 286,44 276,49"/>
+  <text class="ca" x="254" y="62" style="font-size:14px">i</text>
+</svg>`;
+
+const RC_SVG = String.raw`<svg viewBox="0 0 420 190" role="img" aria-label="Series RC circuit: source E, a switch that closes at t = 0, resistor R in the top wire and capacitor C on the right side; the current i flows clockwise and v is the capacitor voltage.">
+  <path class="sch" d="M60 75 V30 H100 M140 30 H180 M260 30 H340 V89 M340 101 V160 H60 V115"/>
+  <circle class="sch" cx="100" cy="30" r="3"/><circle class="sch" cx="140" cy="30" r="3"/>
+  <path class="sch" d="M102 28 L136 12"/>
+  <rect class="sch" x="180" y="20" width="80" height="20"/>
+  <path class="sch" style="stroke-width:2.5" d="M318 89 H362 M318 101 H362"/>
+  <circle class="sch" cx="60" cy="95" r="20"/>
+  <text class="sch-t" x="55" y="91">+</text><text class="sch-t" x="56" y="109">−</text>
+  <text class="sch-t" x="22" y="99">E</text>
+  <text class="sch-t" x="104" y="56">t = 0</text>
+  <text class="sch-t" x="214" y="13">R</text>
+  <text class="sch-t" x="372" y="100">C</text>
+  <text class="sch-t" x="302" y="80">+</text><text class="sch-t" x="303" y="122">−</text><text class="sch-t" x="286" y="100">v</text>
+  <path class="sa" style="stroke-width:2.2;fill:none" d="M276 44 H306"/><polygon class="fa" points="306,39 316,44 306,49"/>
+  <text class="ca" x="288" y="62" style="font-size:14px">i</text>
+</svg>`;
+
 export default {
   id: 'ee-intro',
   number: 1,
@@ -51,7 +83,7 @@ v = G \\ i      % node voltages in volts` },
         { say: 'First, Ohm\'s law. The voltage across a resistor is its resistance times the current through it.', show: { type: 'board', title: 'Ohm', tex: String.raw`v = R\,i` } },
         { say: 'Second, Kirchhoff\'s voltage law, K V L. Walk around any closed loop and add up the voltages: they sum to zero.', show: { type: 'board', title: 'KVL', tex: String.raw`\sum_k v_k = 0 \quad\text{around a loop}` } },
         { say: 'Third, Kirchhoff\'s current law, K C L. The currents leaving any node sum to zero. What flows in must flow out.', show: { type: 'board', title: 'KCL', tex: String.raw`\sum_k i_k = 0 \quad\text{at a node}` } },
-        { say: 'Let us put them together. A source E drives two resistors, R 1 and R 2, in series. We want the current, and the voltage across R 2.', clear: true },
+        { say: 'Let us put them together. Here a source E drives two resistors, R 1 and R 2, in series, with one current i round the loop. We want that current, and the voltage v 2 across R 2.', clear: true, show: { type: 'figure', svg: DIVIDER_SVG, caption: String.raw`A source $E$ drives $R_1$ and $R_2$ in series: one current $i$, and $v_2$ across $R_2$.` } },
         { say: 'K V L says E equals the two voltage drops added. Ohm writes each drop as resistance times current, and it is the same current i in both, because the resistors are in series.', show: 1, step: 0 },
         { say: 'Both terms on the right contain i. Take out the common factor i.', step: 1, moves: { 'i-2': 'The second i slides over and merges with the first one, outside a bracket holding R 1 plus R 2.' } },
         { say: 'Divide both sides by R 1 plus R 2, the total resistance. That leaves i alone on the right.', step: 2, moves: { 'Ra-1': 'The bracket R 1 plus R 2 leaves the right side and drops underneath E, as the denominator.' } },
@@ -131,9 +163,9 @@ v = G \\ i      % node voltages in volts` },
         { type: 'quiz', question: String.raw`With $R = 2\,\mathrm{k\Omega}$ and $C = 500\,\mu\mathrm F$, what is the time constant?`, choices: ['0.1 s', '1 s', '10 s', '1000 s'], answer: 1, explain: String.raw`$\tau = RC = 2000 \cdot 500\cdot 10^{-6} = 1$ s.` },
       ],
       lecture: [
-        { say: 'Switch on a circuit with a capacitor in it, and the capacitor voltage does not jump. It creeps up. That creep is the solution of a differential equation, exactly the kind you met in module 15.' },
+        { say: 'Here is a circuit with a capacitor in it: a source E, a switch, a resistor R and a capacitor C in series. Close the switch, and the capacitor voltage v does not jump. It creeps up. That creep is the solution of a differential equation, exactly the kind you met in module 15.', show: { type: 'figure', svg: RC_SVG, caption: String.raw`A series $RC$ circuit. The switch closes at $t = 0$; the capacitor starts empty.` } },
         { say: 'The capacitor law: the current is C times the rate of change of the voltage. A capacitor only passes current while its voltage is changing.', show: { type: 'board', title: 'Capacitor', tex: String.raw`i = C\,\frac{\mathrm d v}{\mathrm d t}` } },
-        { say: 'Now K V L round a series R C circuit. The resistor drop is R times i, which is R C times d v by d t. Add the capacitor voltage v, and together they equal the source E. The capacitor starts empty, so v of 0 is 0.', show: { type: 'board', title: 'RC circuit', tex: String.raw`RC\,\frac{\mathrm d v}{\mathrm d t} + v = E, \qquad v(0) = 0` } },
+        { say: 'Now K V L round this loop. The resistor drop is R times i, which is R C times d v by d t. Add the capacitor voltage v, and together they equal the source E. The capacitor starts empty, so v of 0 is 0.', show: { type: 'board', title: 'RC circuit', tex: String.raw`RC\,\frac{\mathrm d v}{\mathrm d t} + v = E, \qquad v(0) = 0` } },
         { say: 'This is a separable first-order equation. Let us solve it one step at a time. First, subtract v from both sides.', clear: true, show: 1, step: 0, moves: { 'v-1': 'The plus v leaves the left side and arrives on the right as minus v.' } },
         { say: 'Next, divide both sides by R C, so the derivative stands alone.', step: 1, moves: { 'RC-1': 'R C slides down underneath the right-hand side.' } },
         { say: 'Separate the variables: multiply both sides by d t over E minus v. Now every v is on the left and every t is on the right.', step: 2 },
@@ -178,6 +210,7 @@ v = G \\ i      % node voltages in volts` },
       title: 'AC signals as rotating phasors',
       blocks: [
         { type: 'text', html: String.raw`<p>A sinusoid $v(t) = V_m\cos(\omega t + \varphi)$ is the real part of the rotating complex number $V_m e^{j(\omega t+\varphi)}$. Dropping the common factor $e^{j\omega t}$ leaves the <b>phasor</b> $\mathbf V = V_m\angle\varphi$. Sinusoids of the same frequency add like their phasors, and differentiation becomes multiplication by $j\omega$ — which is why AC analysis needs no ODEs at all.</p>` },
+        { type: 'widget', name: 'phasor', config: { title: 'One rotating arrow and its shadow', phasors: [{ amp: 1, phase: 30, label: 'V_m' }], omega: 2 * Math.PI, caption: String.raw`The arrow of length $V_m$ turns at angular speed $\omega$. The dashed line drops its tip onto the real axis; that shadow, $V_m\cos(\omega t + \varphi)$, is traced against time on the right.` } },
         { type: 'widget', name: 'phasor', config: { title: 'Two phasors and their sum', phasors: [{ amp: 1, phase: 0, label: 'V_1' }, { amp: 0.8, phase: 60, label: 'V_2' }], omega: 2 * Math.PI, showSum: true } },
         { type: 'code', caption: 'Phasor arithmetic in MATLAB uses complex numbers (j is the imaginary unit):', code: `V1 = 1*exp(1j*0);
 V2 = 0.8*exp(1j*60*pi/180);
@@ -188,16 +221,16 @@ phase_deg = angle(V)*180/pi` },
       lecture: [
         { say: 'In AC circuits every voltage and current is a sinusoid. Differential equations full of sines and cosines are painful, so engineers found a shortcut: phasors. They turn the calculus into plain complex-number algebra.' },
         { say: 'A sinusoid has three numbers: the amplitude V m, the angular frequency omega, and the phase phi.', show: { type: 'board', title: 'Sinusoid', tex: String.raw`v(t) = V_m\cos(\omega t + \varphi)` } },
-        { say: 'By Euler\'s formula, this cosine is the real part of a complex number that rotates around the origin at speed omega.', show: { type: 'board', tex: String.raw`v(t) = \mathrm{Re}\left[V_m\,e^{j(\omega t + \varphi)}\right]` } },
-        { say: 'Picture an arrow of length V m spinning round. Its shadow on the real axis goes up and down: that shadow is the cosine.' },
+        { say: 'By Euler\'s formula, this cosine is the real part of a complex number: V m times e to the j, omega t plus phi.', show: { type: 'board', tex: String.raw`v(t) = \mathrm{Re}\left[V_m\,e^{j(\omega t + \varphi)}\right]` } },
+        { say: 'Here is that complex number drawn as an arrow of length V m, starting at angle phi and spinning round at speed omega. The dashed line drops its tip straight down onto the real axis. That shadow slides back and forth, and the right-hand graph traces it against time: it is the cosine.', show: 1 },
         { say: 'All signals in a circuit spin at the same omega, so we drop that common factor e to the j omega t. What is left is the phasor: an amplitude and an angle.', show: { type: 'board', title: 'Phasor', tex: String.raw`\mathbf V = V_m\angle\varphi` } },
-        { say: 'Watch two phasors rotate together: V 1 with amplitude 1 at 0 degrees, and V 2 with amplitude 0.8 at 60 degrees, plus their sum.', clear: true, show: 1 },
+        { say: 'Watch two phasors rotate together: V 1 with amplitude 1 at 0 degrees, and V 2 with amplitude 0.8 at 60 degrees, plus their sum.', clear: true, show: 2 },
         { say: 'They spin at the same speed, so the shape of the triangle never changes. Adding two sinusoids of the same frequency is just adding their arrows.' },
         { say: 'Differentiation becomes even easier: taking d by d t of a phasor signal just multiplies it by j omega. That is why AC analysis needs no differential equations at all.', show: { type: 'board', title: 'Derivative', tex: String.raw`\frac{\mathrm d}{\mathrm d t} \;\longrightarrow\; j\omega` } },
-        { say: 'In MATLAB, phasors are ordinary complex numbers, with 1 j as the imaginary unit. abs gives the amplitude and angle gives the phase.', clear: true, show: 2 },
+        { say: 'In MATLAB, phasors are ordinary complex numbers, with 1 j as the imaginary unit. abs gives the amplitude and angle gives the phase.', clear: true, show: 3 },
         { say: 'For our two phasors, V 2 is 0.8 times cos 60 plus j sin 60, which is 0.4 plus 0.693 j. Add V 1 and the sum is 1.4 plus 0.693 j: amplitude about 1.56, phase about 26 degrees.', show: { type: 'board', tex: String.raw`\mathbf V = 1.4 + 0.693\,j \approx 1.56\angle 26.3^\circ` } },
         { say: 'Your turn. Two sinusoids of the same frequency, at right angles to each other.', show: { type: 'quiz', question: String.raw`Two sinusoids of the same frequency have phasors $3\angle 0^\circ$ and $4\angle 90^\circ$. What is the amplitude of their sum?`, choices: ['1', '5', '7', '12'], answer: 1, explain: String.raw`The arrows are at right angles: $\sqrt{3^2 + 4^2} = 5$. Amplitudes only add directly when the phases are equal.` } },
-        { say: 'Right: arrows at right angles add like the sides of a right triangle, so 3 and 4 give 5, not 7.' },
+        { say: 'Right. Here are the two arrows, 3 at 0 degrees and 4 at 90 degrees, placed tip to tail. They form a right triangle, so the sum, the green arrow, has length 5, not 7.', show: { type: 'widget', name: 'phasor', config: { title: 'Two phasors at right angles', phasors: [{ amp: 3, phase: 0, label: 'V_1' }, { amp: 4, phase: 90, label: 'V_2' }], omega: 2 * Math.PI, showSum: true, caption: String.raw`$3\angle 0^\circ + 4\angle 90^\circ = 5\angle 53.1^\circ$: the sides of a 3-4-5 right triangle.` } } },
         { say: 'To sum up: a sinusoid is a rotating arrow, the phasor is that arrow frozen, sums are arrow sums, and the derivative is multiplication by j omega.', show: { type: 'board', title: 'Phasors', tex: String.raw`V_m\cos(\omega t + \varphi) \;\leftrightarrow\; V_m\angle\varphi, \qquad \frac{\mathrm d}{\mathrm d t} \leftrightarrow j\omega` } },
       ],
     },

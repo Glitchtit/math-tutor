@@ -39,6 +39,27 @@ const ASSIGN_WAVE = waveSvg([[0, 0], [1, 4], [3, 4], [5, -4], [6, -4], [6, 0], [
 const V_EXPR = '(x>=0).*(x<2).*x + (x>=2).*(x<3)*2 + (x>=3).*(x<4).*(8-2*x)';
 const F_EXPR = '(x>=0).*(x<2).*(x.^2/2) + (x>=2).*(x<3).*(2*x-2) + (x>=3).*(x<4).*(-x.^2+8*x-11) + (x>=4)*5';
 
+// Lecture-only plots of the worked example (L = 0.25 H, so i = 4 F). Fof(t) is F_EXPR evaluated at a slider value.
+const Fof = (t) => `(${F_EXPR.replaceAll('x', t)})`;
+const areaPlot = (t0, t) => ({ type: 'widget', name: 'plot', config: {
+  title: 'Area under the voltage (worked example)',
+  functions: [{ expr: V_EXPR, label: '$v(t)$ (V)' }],
+  params: { t0: { min: 0, max: 6, value: t0, step: 0.05, label: '$t_0$ (s)' }, t: { min: 0, max: 6, value: t, step: 0.05, label: '$t$ (s)' } },
+  shade: { expr: V_EXPR, from: 't0', to: 't' },
+  xlim: [-0.5, 6], ylim: [-0.5, 2.5], xlabel: 't (s)',
+  readout: `Shaded area from $t_0$ to $t$: {{${Fof('t')} - ${Fof('t0')}}} V·s, so the current changes by {{4*(${Fof('t')} - ${Fof('t0')})}} A.`,
+} });
+// the current drawn only up to time T (x > T divides by 0 and leaves a gap), with a dot at its tip
+const currentPlot = (T) => ({ type: 'widget', name: 'plot', config: {
+  title: 'Inductor current of the worked example, interval by interval',
+  functions: [{ expr: `4*(${F_EXPR})./(x<=T)`, label: '$i(t)$ (A)' }],
+  params: { T: { min: 0, max: 6, value: T, step: 0.05, label: 'drawn up to $t$ (s)' } },
+  points: [{ x: 'T', y: `4*${Fof('T')}` }],
+  vlines: [2, 3, 4],
+  xlim: [-0.5, 6], ylim: [-1, 22], xlabel: 't (s)',
+  readout: 'At $t = {{T}}$ s the current is {{4*' + Fof('T') + '}} A.',
+} });
+
 const PH = { Vm: 1, Vr: 2, th: 3, w: 4 };
 const IND = { L: 1, v: 2, i: 3, V: 4, t: 5, ia: 6, n: 7, k: 8 };
 const RLC = { V: 1, I: 2, R: 3, X: 4, Z: 5, a: 6, p: 7 };
@@ -234,24 +255,27 @@ $$\mathbf V = V_{rms}\angle\theta = V_{rms}\,e^{j\theta} = V_{rms}\cos\theta + j
         { say: 'Exercise 1.1 gives you a voltage graph across an inductor and asks for the current. This lesson shows you how, one interval at a time. But first, the three basic elements.' },
         { say: 'Here is the voltage of our worked example, in blue, and the current it drives through a quarter-henry inductor. The current keeps rising while the voltage is positive, and stays put once the voltage is zero.', show: 1 },
         { say: 'Make the inductance bigger. The current reaches only half as far: a bigger inductor resists changes of current more.', set: { L: 0.5 } },
-        { say: 'Here are the three laws. A resistor: v equals R i, and its power turns into heat. An inductor: v equals L times d i by d t. A capacitor: i equals C times d v by d t.', clear: true, show: 2 },
+        { say: 'Here are the three laws. A resistor: v equals R i, and its power turns into heat. An inductor: v equals L times d i by d t. A capacitor: i equals C times d v by d t.', show: 2 },
         { say: 'The inductor and the capacitor store energy: one half L i squared in the magnetic field, one half C v squared in the electric field. The example uses a quarter henry.' },
-        { say: 'The recipe: on every interval, start from the current at the end of the previous one. A flat voltage gives a straight line of current, a ramp gives a parabola, and zero voltage keeps the current constant.', show: 3 },
+        { say: 'The recipe: on every interval, start from the current at the end of the previous one. As the graph above shows, a flat voltage gives a straight line of current, a ramp gives a parabola, and zero voltage keeps the current constant.', show: 3 },
         { say: 'Now let us derive the current formula. Start from v equals L d i by d t, and divide both sides by L.', clear: true, show: 5, step: 0,
           moves: { 'L-1': 'L leaves the right side and goes under v on the left.' } },
         { say: 'Integrate both sides from t nought to t. The integral of d i by d tau is i of t minus i of t nought. We call the integration variable tau, so that t can be the upper limit.', step: 1 },
         { say: 'Add i of t nought to both sides, to cancel the minus i of t nought on the right.', step: 2,
           moves: { 'ia-1': 'i of t nought crosses to the left side and becomes plus i of t nought.' } },
-        { say: 'Read it from right to left. The current at time t is the starting current plus 1 over L times the area under the voltage.', step: 3,
+        { say: 'Read it from right to left. The current at time t is the starting current plus 1 over L times the integral of the voltage.', step: 3,
           moves: { 'i-1': 'i of t crosses to the left side.' } },
-        { say: 'Most intervals are flat: the voltage is a constant V. Substitute V for v of tau.', step: 4,
+        { say: 'That integral is the area under the voltage graph. Here it is for our example: the shaded region from t nought to t. As t moves on, the area grows, and the current grows with it.', show: areaPlot(0, 0), set: { t: 4 } },
+        { say: 'Most intervals are flat, like the piece from 2 to 3 seconds: the voltage is a constant V. Substitute V for v of tau.', step: 4, set: { t0: 2, t: 3 },
           moves: { 'V-1': 'The constant V slides in where v of tau was.' } },
-        { say: 'The area under a flat line is height times width, V times t minus t nought. So the current is a straight line with slope V over L.', step: 5 },
-        { say: 'Now the example. The inductor is 0.25 henry and starts with no current. On the first interval the voltage rises from 0 to 2 volts in 2 seconds, so v equals t.', clear: true, show: 6, step: 0,
+        { say: 'The shaded area under a flat line is a rectangle: height times width, V times t minus t nought. So the current is a straight line with slope V over L.', step: 5 },
+        { say: 'Now the example. Here is its voltage: a ramp from 0 to 2 volts in the first 2 seconds, shaded, then flat at 2 volts until 3 seconds, a ramp back down to 0 at 4 seconds, and zero after that.', clear: true, show: areaPlot(0, 2) },
+        { say: 'The inductor is 0.25 henry and starts with no current. On the first interval, the shaded ramp, the voltage rises from 0 to 2 volts in 2 seconds, so v equals t.', show: 6, step: 0,
           moves: { 'L-1': 'L becomes 0.25 henry.', 'v-1': 'v of tau becomes tau, the ramp.', 'ia-1': 'And the starting current is 0.' } },
         { say: '1 over 0.25 is 4, and adding 0 changes nothing.', step: 1 },
         { say: 'The integral of tau is tau squared over 2.', step: 2 },
         { say: 'Upper limit minus lower limit. 4 times t squared over 2 is 2 t squared amps: a parabola.', step: 3 },
+        { say: 'Here is that parabola on the current graph. It starts flat and bends upward, faster and faster, for the first 2 seconds.', show: currentPlot(0), set: { T: 2 } },
         { say: 'At the end of the interval, t equals 2 seconds.', step: 4,
           moves: { 't-1': '2 seconds goes in for t. 2 times 4 is 8 amps.' } },
         { say: 'The second interval has a flat 2 volts. Use the straight-line formula, starting at t nought equals 2 seconds with 8 amps.', step: 5,
@@ -260,9 +284,10 @@ $$\mathbf V = V_{rms}\angle\theta = V_{rms}\,e^{j\theta} = V_{rms}\cos\theta + j
         { say: 'Multiply the 8 into the bracket.', step: 7,
           moves: { 'k-1': 'The 8 goes to both terms: 8 t, and minus 16.' } },
         { say: 'Minus 16 plus 8 is minus 8. So i equals 8 t minus 8 amps.', step: 8 },
-        { say: 'At 3 seconds that gives 16 amps.', step: 9 },
+        { say: 'At 3 seconds that gives 16 amps. On the graph, a straight line climbs from 8 to 16 amps.', step: 9, set: { T: 3 } },
         { say: 'Check continuity: at t equals 2 the new formula gives 8 amps, exactly where the parabola ended. The current never jumps.', step: 10 },
-        { say: 'Now the falling ramp. First we need its equation. It falls 2 volts in 1 second, so the slope is minus 2 volts per second.', clear: true, show: 7, step: 0 },
+        { say: 'Now the falling ramp, shaded on the voltage graph: from 2 volts at 3 seconds down to 0 at 4 seconds.', clear: true, show: areaPlot(3, 4) },
+        { say: 'First we need its equation. It falls 2 volts in 1 second, so the slope is minus 2 volts per second.', show: 7, step: 0 },
         { say: 'So v equals minus 2 t plus c. Put in the known point: 2 volts at 3 seconds.', step: 1,
           moves: { 't-1': '3 seconds goes in for t.', 'v-1': 'And 2 volts goes in for v.' } },
         { say: 'Minus 2 times 3 is minus 6.', step: 2 },
@@ -276,9 +301,10 @@ $$\mathbf V = V_{rms}\angle\theta = V_{rms}\,e^{j\theta} = V_{rms}\cos\theta + j
         { say: 'Minus 9 plus 24 is 15.', step: 8 },
         { say: 'Multiply the 4 into the bracket.', step: 9,
           moves: { 'k-1': 'The 4 goes to every term: minus 4 t squared, plus 32 t, and minus 60.' } },
-        { say: 'Minus 60 plus 16 is minus 44. The current is a downward parabola: still rising, but slower and slower.', step: 10 },
+        { say: 'Minus 60 plus 16 is minus 44.', step: 10 },
+        { say: 'On the current graph, this piece is a downward parabola: the current is still rising, but slower and slower.', show: currentPlot(3), set: { T: 4 } },
         { say: 'At 4 seconds: minus 64 plus 128 minus 44, which is 20 amps.', step: 11 },
-        { say: 'After 4 seconds the voltage is zero, so the current stays at 20 amps.', step: 12,
+        { say: 'After 4 seconds the voltage is zero, so the current stays at 20 amps: a flat line on the graph.', step: 12, set: { T: 6 },
           moves: { 'V-1': 'Zero volts goes in, and the slope term disappears.' } },
         { say: 'Final check with areas. Under the voltage graph: 2, plus 2, plus 1, is 5 volt seconds. Divide by 0.25 henry and you get 20 amps. It agrees.', step: 13 },
         { say: 'Your turn: a half-henry inductor with a new voltage graph. Flat at 3 volts, a ramp down to minus 3 volts, flat again, then zero.', clear: true, show: 8 },

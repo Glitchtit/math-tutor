@@ -236,7 +236,7 @@ export default {
         { say: 'Good. The limit comparison ratio tends to one third, the p-series with p one half diverges, and the alternating test passes: conditionally convergent.' },
         { say: 'A quick one: minus 1 to the n, over n to the power two thirds. Which kind is it?', show: 6 },
         { say: 'Conditionally convergent. Two thirds is at most 1, so the absolute values diverge, but the sizes decrease to zero, so the alternating test gives convergence.' },
-        { say: 'The recipe in one picture: absolute values first; if they diverge, the alternating test; and if the terms do not go to zero, the series diverges.', clear: true,
+        { say: 'The recipe in short: absolute values first; if they diverge, the alternating test; and if the terms do not go to zero, the series diverges.', clear: true,
           show: { type: 'board', title: 'Classify', html: String.raw`1. $\sum|a_n|$ converges: absolutely<br>2. otherwise the AST passes: conditionally<br>3. $a_n \not\to 0$: divergent` } },
       ],
     },
@@ -280,7 +280,17 @@ export default {
           show: { type: 'board', tex: String.raw`\sum|a_n|\ \text{converges}\Rightarrow\text{done}\qquad |a_n|\not\to0\Rightarrow\text{divergent}` } },
         { say: 'A tool we need: for t between zero and 1, sine t is positive and at most t.', clear: true,
           show: { type: 'board', title: 'Remember', tex: String.raw`0<\sin t\le t\qquad(0<t\le 1)` } },
-        { say: 'Why? On the unit circle, an arc of length t is longer than its height, sine t. Or with calculus: t minus sine t starts at zero, and its derivative, 1 minus cos t, is never negative.' },
+        { say: 'Why? On the unit circle, the blue arc has length t, and the pink height of its end point is sine t: the height is shorter than the arc. Or with calculus: t minus sine t starts at zero, and its derivative, 1 minus cos t, is never negative.', show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 260 225" role="img" aria-label="Quarter of the unit circle. The arc from angle 0 to angle t, of length t, is drawn in blue; the vertical height of its end point, sine t, is drawn in pink and is shorter than the arc.">
+  <path class="dim" d="M200 200 A160 160 0 0 0 40 40"/>
+  <path class="sch" style="stroke-width:1.5" d="M40 200 H210 M40 200 L139.5 74.7"/>
+  <path class="sch" style="stroke-width:1.2" d="M65 200 A25 25 0 0 0 55.5 180.4"/>
+  <path class="sa" style="stroke-width:3.5;fill:none" d="M200 200 A160 160 0 0 0 139.5 74.7"/>
+  <path class="sb" style="stroke-width:3.5;fill:none" d="M139.5 200 V74.7"/>
+  <circle class="dot" cx="139.5" cy="74.7" r="3.5"/>
+  <text class="ca" x="190" y="124" style="font-size:13px">arc = t</text>
+  <text class="cb" x="133" y="145" text-anchor="end" style="font-size:13px">sin t</text>
+  <text class="sch-m" x="70" y="194">t</text><text class="sch-m" x="120" y="216" text-anchor="middle">1</text>
+</svg>`, caption: String.raw`On the unit circle the arc from angle $0$ to $t$ has length $t$, and its end point has height $\sin t$. The straight height is shorter than the arc, so $\sin t \le t$.` } },
         { say: 'Example: minus 1 to the n, times the sine of 1 over n to the three halves. First, 1 over n to the three halves lies between zero and 1 for every n from 1 on.', clear: true, show: 2, step: 0 },
         { say: 'So the sine is positive, and the absolute value just removes the minus 1 to the n.', step: 1 },
         { say: 'Use sine t at most t, with t equal to 1 over n to the three halves.', step: 2 },

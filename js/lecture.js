@@ -112,9 +112,10 @@ export function mountLecture(container, lesson, ctx) {
   async function autoAnimate(el) {
     let btn = null;
     for (let n = 0; n < 60 && !(btn = el.querySelector('.widget-anim')); n++) await new Promise((r) => requestAnimationFrame(r));
-    if (!btn || btn.dataset.loop || reducedMotion()) return;
+    if (!btn || reducedMotion()) return;
     await new Promise((r) => setTimeout(r, 600)); // let the student see the start first
     btn.click();
+    if (btn.dataset.loop) return; // an endless animation keeps running under the next lines
     const t0 = Date.now();
     while (btn.isConnected && !btn.textContent.startsWith('▶') && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 150));
   }

@@ -296,6 +296,7 @@ export function validateLecture(l, where, issues) {
     const w = `${where} lecture[${i}]`;
     if (typeof beat.say !== 'string' || !beat.say.trim()) issues.push(`${w}: needs "say" (the spoken line)`);
     else if (/[$\\{}]/.test(beat.say)) issues.push(`${w}: "say" is spoken aloud — write maths in words, no $, \\, { or }: "${beat.say.slice(0, 60)}"`);
+    if (/\b(imagine|picture (a|an|this|it|the))\b/i.test(beat.say || '')) issues.push(`${w}: "say" asks the student to picture something — show it on the board (and animate motion) instead: "${beat.say.slice(0, 60)}"`);
     let b = null;
     if (typeof beat.show === 'number') {
       b = blocks[beat.show];
@@ -334,8 +335,9 @@ export function validateLecture(l, where, issues) {
       for (const id of Object.keys(beat.moves || {})) if (!moving.has(id)) issues.push(`${w}: moves names "${id}", which does not move in the step(s) this beat plays`);
     }
     if (beat.set) {
-      const params = widget?.name === 'plot' ? widget.config?.params || {} : null;
-      if (!params) issues.push(`${w}: set without a plot widget on the board`);
+      const SPRING = { m: { min: 0.1, max: 10 }, c: { min: 0, max: 10 }, k: { min: 0.1, max: 20 } }; // the spring widget's sliders
+      const params = widget?.name === 'plot' ? widget.config?.params || {} : widget?.name === 'spring' ? SPRING : null;
+      if (!params) issues.push(`${w}: set without a plot or spring widget on the board`);
       else for (const [k, v] of Object.entries(beat.set)) {
         if (!params[k]) issues.push(`${w}: set "${k}" is not a slider of the widget`);
         else if (!(v >= params[k].min && v <= params[k].max)) issues.push(`${w}: set ${k} = ${v} is outside the slider range ${params[k].min}..${params[k].max}`);

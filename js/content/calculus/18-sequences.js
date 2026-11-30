@@ -538,7 +538,8 @@ export default {
       lecture: [
         { say: "So far every sequence settled down. Some never do, and you must be able to prove that." },
         { say: "Here is 2 to the power sine of pi n over 2. The terms cycle through 2, 1, one half, 1, and then repeat, forever.", show: 1 },
-        { say: "The reason is the sine. On the unit circle, sine of pi over 2 is 1, sine of pi is 0, sine of 3 pi over 2 is minus 1, and sine of 2 pi is 0.", clear: true, show: { type: 'board', tex: String.raw`\sin\tfrac{\pi}{2} = 1,\ \ \sin\pi = 0,\ \ \sin\tfrac{3\pi}{2} = -1,\ \ \sin 2\pi = 0` } },
+        { say: "The reason is the sine. Here is the unit circle: as the angle turns once round, the sine is the height of the point, traced on the right.", clear: true, show: { type: 'widget', name: 'unitcircle', config: {} } },
+        { say: "So sine of pi over 2 is 1, sine of pi is 0, sine of 3 pi over 2 is minus 1, and sine of 2 pi is 0 again.", show: { type: 'board', tex: String.raw`\sin\tfrac{\pi}{2} = 1,\ \ \sin\pi = 0,\ \ \sin\tfrac{3\pi}{2} = -1,\ \ \sin 2\pi = 0` } },
         { say: "So sine of pi n over 2 repeats 1, 0, minus 1, 0, with period 4. In the same way, cosine of pi n is minus 1 to the n.", show: { type: 'board', tex: String.raw`\cos(\pi n) = (-1)^n` } },
         { say: "The tool is subsequences: picking out some terms in order, like only the even n. If a sequence converges to L, every subsequence goes to L too.", clear: true, show: 3 },
         { say: "So if you find two subsequences with different limits, the sequence cannot converge." },

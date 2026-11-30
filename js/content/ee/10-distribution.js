@@ -367,7 +367,16 @@ export default {
         { say: 'The trick is to put everything on one voltage level. A transformer impedance in ohms is z k times U N squared over S N, and an impedance moved to another level scales with the voltage ratio squared.', show: { type: 'board', title: 'One voltage level', tex: String.raw`Z_m = z_k\,\frac{U_N^2}{S_N},\qquad Z' = \left(\frac{U_2}{U_1}\right)^2 Z` } },
         { say: 'Here is the recipe: impedances, the current, the exact voltage, and back to 20 kilovolts with the turns ratio.', show: 3 },
         { say: 'The worked example. First the transformer, on the 110 kilovolt side because the line is there: 6.05 ohms of resistance and 54.45 ohms of impedance.', clear: true, show: 4, step: 0 },
-        { say: 'Resistance and reactance are the legs of a right triangle with the impedance as hypotenuse. So X m is 54.11 ohms.', step: 1 },
+        { say: 'Here is the impedance triangle: resistance and reactance are the legs, and the impedance is the hypotenuse.', show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 300 205" role="img" aria-label="Impedance triangle of the transformer, to scale: horizontal leg R m = 6.05 ohms, vertical leg X m = 54.11 ohms, hypotenuse Z m = 54.45 ohms.">
+  <path class="sb" style="stroke-width:3;fill:none" d="M110 180 H128"/>
+  <path class="sc" style="stroke-width:3;fill:none" d="M128 180 V20"/>
+  <path class="sa" style="stroke-width:3;fill:none" d="M110 180 L128 20"/>
+  <path class="sch" style="stroke-width:1.2" d="M120 180 V172 H128"/>
+  <text class="cb" x="119" y="198" text-anchor="middle" style="font-size:13px">Rm = 6.05 Ω</text>
+  <text class="cc" x="138" y="104" style="font-size:13px">Xm = 54.11 Ω</text>
+  <text class="ca" x="108" y="100" text-anchor="end" style="font-size:13px">Zm = 54.45 Ω</text>
+</svg>`, caption: String.raw`The transformer's impedance triangle on the 110 kV side, to scale: $X_m = \sqrt{54.45^2 - 6.05^2} = 54.11\ \Omega$.` } },
+        { say: 'So by Pythagoras, X m is 54.11 ohms.', step: 1 },
         { say: 'The line: 25 kilometres times the per-kilometre values gives 3.75 ohms and 10 ohms.', step: 2 },
         { say: 'Everything is in series, so add: 9.8 plus j 64.11 ohms, which is 64.86 ohms at 81.3 degrees.', step: 3 },
         { say: 'The load is capacitive, so its reactive power is negative: minus 18 times tan phi, minus 8.72 megavars.', step: 4 },
@@ -441,9 +450,9 @@ export default {
           explain: String.raw`$V_R = V_S(1 + \omega^2LCl^2) > V_S$: the leading charging current through the inductance raises the voltage, just like a capacitive load.` },
       ],
       lecture: [
-        { say: 'You now know the drop on one line. A real feeder is a tree with many loads, and the loads draw constant power, not constant current. So we need a method that solves the whole tree.' },
+        { say: 'You now know the drop on one line. A real feeder is a tree: here two branches leave the substation, each with its own load. The loads draw constant power, not constant current, so we need a method that solves the whole tree.', show: 1 },
         { say: 'What do we know? The substation voltage, set by the tap changer, and the load powers, from the smart meters. Everything else must be calculated.', show: { type: 'board', title: 'Known and unknown', html: 'known: substation voltage V₁, load powers P and Q<br>unknown: node voltages and branch currents' } },
-        { say: 'Our feeder: bus 1 at the substation, a lagging load at node 2, and a leading load at node 3.', show: 1 },
+        { say: 'Our feeder: bus 1 at the substation, a lagging load at node 2, and a leading load at node 3.' },
         { say: 'The method has two sweeps. Backward, from the ends towards the substation: currents and voltage drops. Forward, from the substation outwards: the new node voltages.', show: { type: 'board', title: 'Two sweeps', html: 'backward: I = S / (√3 V), then V_d<br>forward: V = V_upstream − V_d<br>repeat until the change is small' } },
         { say: 'Here are the formulas. The current uses the voltage at the receiving end, and in the first round you simply take the rated 20 kilovolts.', show: 2 },
         { say: 'The worked example. First the line impedances: 8 kilometres of Raven and 12 kilometres of Pigeon.', clear: true, show: 3, step: 0 },

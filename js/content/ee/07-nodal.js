@@ -16,6 +16,9 @@ const NET3_SVG = String.raw`<svg viewBox="0 0 460 200" role="img" aria-label="Th
   <text class="sch-m" x="160" y="78" text-anchor="middle">y₁₂ = 5 S</text><text class="sch-m" x="300" y="78" text-anchor="middle">y₂₃ = −j4 S</text><text class="sch-m" x="256" y="140">y₂₀ = j2 S</text>
 </svg>`;
 
+// The lesson network with the KCL boundary of the hand route drawn round it (lecture only).
+const NET3_BOUNDARY_SVG = NET3_SVG.replace('</svg>', '  <rect class="sb" style="fill:none;stroke-width:2;stroke-dasharray:7 5" x="66" y="10" width="330" height="86" rx="12"/>\n</svg>');
+
 const TRI_SVG = String.raw`<svg viewBox="0 0 400 250" role="img" aria-label="Lecture example: 2 V source from node 1 to ground, 1 ohm from node 1 to node 2, 1 ohm from node 1 to node 3, 1 ohm from node 2 to node 3, 1 ohm from node 3 to ground, 1 A current source into node 2.">
   <path class="sch" d="M120 50 H176 l4 -7 l8 14 l8 -14 l8 14 l8 -14 l8 14 l4 -7 H280"/>
   <g transform="translate(160,100) rotate(51.34)"><path class="sch" d="M-64 0 H-24 l4 -7 l8 14 l8 -14 l8 14 l8 -14 l8 14 l4 -7 H64"/></g>
@@ -267,7 +270,8 @@ Z = inv(Y)                  % nodal impedance matrix (ohm)` },
         { say: 'Each entry of Z has a meaning. Inject one amp at bus k only; Z i k is the voltage that appears at bus i. On the diagonal it is the driving point impedance, off the diagonal the transfer impedance.', show: 2 },
         { say: 'In MATLAB this is one line: V equals Y backslash I. Run it. Bus 1 sits at 0.4 minus j 1.5 volts, bus 2 at minus j 1.5, bus 3 at minus j 1.25.', show: 3 },
         { say: 'Notice that Y has zeros, but Z is full. A current injected anywhere changes the voltage everywhere.' },
-        { say: 'This network also has a short hand route, because it has only one branch to ground. Draw a boundary around the whole network.', clear: true, show: 5, step: 0 },
+        { say: 'This network also has a short hand route, because it has only one branch to ground. The dashed line is a boundary around the whole network: current crosses it only at the two sources and at the capacitor.', clear: true, show: { type: 'figure', svg: NET3_BOUNDARY_SVG, caption: String.raw`The boundary (dashed) around the whole network: current enters through the sources $I_1$, $I_3$ and leaves only through the shunt $y_{20}$.` } },
+        { say: 'So Kirchhoff’s current law for the whole boundary: what comes in through the sources goes out through the shunt.', show: 5, step: 0 },
         { say: 'The only way out is the capacitor, and Ohm says its current is y 2 0 times V 2.', step: 1, moves: { 'yg-1': 'y 2 0 times V 2 takes the place of the shunt current I 2 0.' } },
         { say: 'Divide both sides by y 2 0.', step: 2, moves: { 'yg-1': 'y 2 0 leaves the right side and drops underneath the sum of the currents.' } },
         { say: 'Read it from right to left: V 2 is the total injected current over the shunt admittance.', step: 3, moves: { 'q-1': 'V 2 crosses to the left side.' } },

@@ -332,7 +332,11 @@ export default {
         { say: "The quadratic formula then gives two roots, alpha plus i beta and alpha minus i beta. Alpha is the real part; beta is the size of the imaginary part, always taken positive.", show: { type: 'board', tex: String.raw`r = \alpha \pm i\beta` } },
         { say: "The second reminder is Euler's formula: e to the i theta equals cos theta plus i sin theta.", show: { type: 'board', title: "Euler's formula", tex: String.raw`e^{i\theta} = \cos\theta + i\sin\theta` } },
         { say: "It turns the complex exponentials into two real solutions: e to the alpha t cos beta t, and e to the alpha t sin beta t. So the general solution is e to the alpha t, times C 1 cos beta t plus C 2 sin beta t.", show: { type: 'board', title: 'Complex roots', tex: String.raw`y = e^{\alpha t}\big(C_1\cos\beta t + C_2\sin\beta t\big)` } },
-        { say: "e to the alpha t is the shrinking envelope, and beta is the angular frequency of the oscillation." },
+        { say: "Here is one with alpha equal to minus 0.5 and beta equal to 3. The dashed curves are plus and minus e to the alpha t: the shrinking envelope. Beta is the angular frequency of the oscillation inside it.", show: { type: 'widget', name: 'plot', config: {
+          title: 'e^{αt}cos βt with α = −0.5, β = 3',
+          functions: [{ expr: 'exp(-0.5*x).*cos(3*x)', label: String.raw`$e^{-0.5t}\cos 3t$` }, { expr: 'exp(-0.5*x)', label: String.raw`envelope $\pm e^{-0.5t}$`, dash: true, color: '#f97316' }, { expr: '-exp(-0.5*x)', dash: true, color: '#f97316' }],
+          xlim: [0, 8], ylim: [-1.1, 1.1], hlines: [0], xlabel: 't',
+        } } },
         { say: "Example: y double prime plus 4 y prime plus 13 y equals zero, with y of 0 equal to 2 and y prime of 0 equal to minus 1. The characteristic equation: r squared plus 4 r plus 13 equals zero.", clear: true, show: 3, step: 0 },
         { say: "Quadratic formula with a equals 1, b equals 4 and c equals 13.", step: 1 },
         { say: "Under the root, 16 minus 52 is minus 36. Negative: complex roots.", step: 2 },
@@ -438,10 +442,10 @@ export default {
         { type: 'quiz', question: String.raw`Increasing the damping $c$ of an <b>underdamped</b> spring (keeping $m$, $k$ fixed) makes the oscillation …`, choices: ['faster', 'slower, with faster decay', 'unchanged in frequency', 'grow'], answer: 1, explain: String.raw`$\omega_d = \sqrt{4mk - c^2}/(2m)$ decreases and the envelope $e^{-ct/(2m)}$ decays faster.` },
       ],
       lecture: [
-        { say: "Now the physics. A mass on a spring with a damper, like a car suspension, is exactly the equation we have been solving." },
+        { say: "Now the physics. Here is a mass on a spring with a damper, like a car suspension. It obeys exactly the equation we have been solving.", show: 1 },
         { say: "The spring pulls back with force minus k x, and the damper resists with minus c x prime. Newton's law, mass times acceleration equals force, gives m x double prime plus c x prime plus k x equals zero.", show: { type: 'board', title: 'Mass, spring, damper', tex: String.raw`m\,x'' + c\,x' + k\,x = 0` } },
-        { say: "Here is the spring. Press Play to watch it move, and drag the damping slider c.", show: 1 },
-        { say: "With little damping it bounces many times. Make c bigger and the bounces die out faster; make it big enough and the mass creeps back without crossing the line at all." },
+        { say: "Watch the mass move. With damping c equal to 1 it bounces many times, and the curve below traces each swing getting smaller." },
+        { say: "Now c grows to 6. The bounces die out faster and faster, until the mass creeps back without crossing the line at all.", set: { c: 6 } },
         { say: "The discriminant c squared minus 4 m k names the three regimes. Negative: underdamped, it oscillates. Zero: critically damped, the fastest return without oscillation. Positive: overdamped, a slow return.", show: 2 },
         { say: "And with no damping at all, c equals zero, you get simple harmonic motion with angular frequency the square root of k over m." },
         { say: "Where does the oscillation frequency omega d come from? Apply the quadratic formula to m r squared plus c r plus k. Here a is m, b is c, and the constant is k.", clear: true, show: 4, step: 0, moves: { 'm-1': "m is a: it goes into 4 m k under the root, and down to 2 m in the denominator.", 'c-1': "c is b: it goes to minus c in front, and to c squared under the root.", 'k-1': "k is the constant, and it lands in 4 m k." } },
@@ -535,7 +539,7 @@ where $y_h$ is the general solution of the homogeneous equation ($f = 0$, lesson
       lecture: [
         { say: "So far nothing pushed the system: the right-hand side was zero. Now we add a forcing, like a motor shaking the spring." },
         { say: "This forced oscillator is driven by cos omega t. Try the omega slider: after a messy start, the motion settles into an oscillation at the driving frequency.", show: 1 },
-        { say: "Move omega close to 2, the natural frequency, and the amplitude gets large. That is resonance. Smaller damping c makes the peak sharper." },
+        { say: "Move omega close to 2, the natural frequency, and the amplitude gets large. That is resonance. Smaller damping c makes the resonance even stronger." },
         { say: "The structure of every solution: y equals y h plus y p. y h is the general solution with zero on the right, which you already know. y p is any one particular solution.", clear: true, show: 2 },
         { say: "One warning: the initial conditions go on the sum, never on y h alone." },
         { say: "To find y p, guess a function shaped like the forcing, with unknown numbers in it. This table is the list of guesses. Today: polynomials.", show: 3 },
@@ -825,7 +829,16 @@ where $y_h$ is the general solution of the homogeneous equation ($f = 0$, lesson
         { type: 'quiz', question: String.raw`$L = 0.5\ \mathrm H$, $C = 0.02\ \mathrm F$. For which resistance is the circuit critically damped?`, choices: [String.raw`$5\ \Omega$`, String.raw`$10\ \Omega$`, String.raw`$20\ \Omega$`, String.raw`$100\ \Omega$`], answer: 1, explain: String.raw`$R^2 = 4L/C = 4\cdot0.5/0.02 = 100$, so $R = 10\ \Omega$.` },
       ],
       lecture: [
-        { say: "The last lesson: electric circuits. A resistor, an inductor and a capacitor in series obey exactly the same equation as the spring." },
+        { say: "The last lesson: electric circuits. Here a resistor, an inductor and a capacitor sit in series with a source E. They obey exactly the same equation as the spring.", show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 340 175" role="img" aria-label="Series RLC circuit: source E on the left, resistor R and inductor L along the top, capacitor C with charge Q down the right side, current I = Q prime flowing clockwise.">
+  <path class="sch" d="M50 68 V30 H80 M128 30 H160 M208 30 H290 V82 M290 94 V150 H50 V112"/>
+  <path class="sch" d="M80 30 l4 -7 l8 14 l8 -14 l8 14 l8 -14 l8 14 l4 -7"/>
+  <path class="sch" style="fill:none" d="M160 30 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0"/>
+  <path class="sch" d="M270 82 H310 M270 94 H310"/>
+  <circle class="sch" cx="50" cy="90" r="22"/><text class="sch-t" x="44" y="85">+</text><text class="sch-t" x="45" y="105">−</text>
+  <path class="sa" style="stroke-width:2.2;fill:none" d="M226 16 H256"/><polygon class="fa" points="256,11 266,16 256,21"/><text class="ca" x="222" y="10" style="font-size:13px">I = Q′</text>
+  <text class="sch-t" x="20" y="95" text-anchor="end">E</text><text class="sch-t" x="98" y="12">R</text><text class="sch-t" x="178" y="12">L</text><text class="sch-t" x="262" y="93" text-anchor="end">C</text>
+  <text class="sch-m" x="316" y="78">+Q</text><text class="sch-m" x="316" y="108">−Q</text>
+</svg>`, caption: String.raw`Series RLC circuit: the source $E$, the resistor $R$, the inductor $L$ and the capacitor $C$ with charge $Q$; the current is $I = Q'$.` } },
         { say: "Kirchhoff's voltage law: the drops L Q double prime, R Q prime and Q over C add up to the source voltage E. Q is the charge on the capacitor, and Q prime is the current.", show: { type: 'board', title: 'Series RLC', tex: String.raw`L\,Q'' + R\,Q' + \frac{1}{C}\,Q = E(t)` } },
         { say: "Here a 12 volt battery charges the capacitor, with L equal to 1 henry and C equal to 0.002 farad. Try the resistance slider.", show: 1 },
         { say: "With a small R the charge overshoots and rings. Around 44.7 ohms the overshoot disappears: that is critical damping, R equals 2 times the square root of L over C." },

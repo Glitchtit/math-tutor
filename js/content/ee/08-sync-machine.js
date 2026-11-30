@@ -13,6 +13,24 @@ const SM_SVG = String.raw`<svg viewBox="0 0 420 175" role="img" aria-label="Per-
   <path class="sb" style="stroke-width:2.2;fill:none" d="M280 54 H240"/><polygon class="fb" points="240,49 230,54 240,59"/><text class="cb" x="226" y="76" style="font-family:var(--f-mono);font-size:13px">Ia motor</text>
 </svg>`;
 
+// Lecture only: the right-angled triangle of the lesson-1 generator diagram (to scale, 1 px ≈ 15.9 V).
+const SM_TRIANGLE_SVG = String.raw`<svg viewBox="0 0 430 220" role="img" aria-label="Generator phasor diagram as a right-angled triangle: V t = 3810.5 V along the real axis, the drop of 2400 V from its tip at 53.13 degrees, E f = 5590.5 V from the origin to the tip of the drop. The legs are 5250.5 V horizontal and 1920 V vertical.">
+  <path class="ax" d="M30 170 H410"/>
+  <path class="sc" style="stroke-width:2;fill:none;stroke-dasharray:6 4" d="M279.5 170 H370 V49.3"/>
+  <path class="sch" style="stroke-width:1.5" d="M360 170 V160 H370"/>
+  <path class="sch" style="stroke-width:2.5" d="M40 170 H270"/><polygon class="fa" style="fill:var(--ink)" points="269.5,165 279.5,170 269.5,175"/>
+  <path class="sb" style="stroke-width:2.5;fill:none" d="M279.5 170 L364 57.3"/><polygon class="fb" points="370,49.3 368,60.3 360,54.3"/>
+  <path class="sg" style="stroke-width:3;fill:none" d="M40 170 L360.6 52.7"/><polygon class="fg" points="370,49.3 362.3,57.4 358.9,48"/>
+  <path class="sg" style="stroke-width:1.5;fill:none" d="M90 170 A50 50 0 0 0 87 152.8"/>
+  <text class="cg" x="96" y="164" style="font-size:12px">δ = 20.09°</text>
+  <text class="cg" x="60" y="118" style="font-size:14px">Ef = 5590.5 V</text>
+  <text class="cb" x="312" y="150" style="font-size:13px">2400 V</text>
+  <text class="cc" x="378" y="115" style="font-size:13px">1920 V</text>
+  <text class="sch-t" x="100" y="188">Vt = 3810.5 V</text>
+  <path class="dim" d="M40 198 H370 M40 193 V203 M370 193 V203"/>
+  <text class="sch-m" x="205" y="216" text-anchor="middle">3810.5 + 1440 = 5250.5 V</text>
+</svg>`;
+
 export default {
   id: 'ee-sync-machine',
   number: 8,
@@ -84,7 +102,8 @@ export default {
       ],
       lecture: [
         { say: 'Almost all the electricity in the grid comes from synchronous generators. For network calculations we need one simple model of them, and that is what this lesson builds.' },
-        { say: 'How it works: the rotor carries a D C field. The turbine spins it, so the stator sees an alternating magnetic field, and an alternating voltage E f is induced.', show: 0 },
+        { say: 'How it works: the rotor carries a D C field, and the turbine drives the rotor.', show: 0 },
+        { say: 'Here the arrow is the rotor field, turning round with the rotor. A stator coil feels only its shadow on the real axis, which rises and falls, as the wave shows. That alternating field induces an alternating voltage, E f.', show: { type: 'widget', name: 'phasor', config: { title: 'The rotor field turns; a stator coil sees it alternate', phasors: [{ amp: 1, phase: 90, label: String.raw`\Phi_f` }], caption: String.raw`The rotor field $\Phi_f$ turns with the rotor. A stator coil links only its component along the coil axis (the shadow on the real axis), which alternates, so by Faraday's law an alternating $E_f$ is induced.` } } },
         { say: 'The rotor turns at synchronous speed, 60 f over the number of pole pairs, locked to the grid frequency.', show: { type: 'board', tex: String.raw`n = \frac{60\,f}{p}` } },
         { say: 'Two rotor types: round rotors for fast steam and gas turbines, salient poles for slow hydro turbines.', show: 1 },
         { say: 'Here is the model: per phase, a voltage source E f behind a resistance and the synchronous reactance j X s. V t is the terminal voltage. Blue is the current direction for a generator.', clear: true, show: 2 },
@@ -103,7 +122,8 @@ export default {
         { say: 'We will add next, so go rectangular: 1440 plus j 1920 volts.', step: 4 },
         { say: 'Add V t, which is purely real: 5250.5 plus j 1920 volts.', step: 5 },
         { say: 'Back to polar: 5590.5 volts at 20.09 degrees. That angle is the load angle, delta.', step: 6 },
-        { say: 'Check with the right-angled triangle of the diagram. The same 5590.5 volts.', step: 7 },
+        { say: 'Check with the right-angled triangle of the diagram: its legs are 5250.5 and 1920 volts.', show: { type: 'figure', svg: SM_TRIANGLE_SVG, caption: String.raw`The phasor diagram as a right-angled triangle: $|E_f| = \sqrt{5250.5^2 + 1920^2} = 5590.5$ V at $\delta = 20.09^\circ$.` } },
+        { say: 'Pythagoras gives the hypotenuse: the same 5590.5 volts.', step: 7 },
         { say: 'In a generator E f leads V t, and the load angle grows with the power. More on that in lesson 3.', show: 8 },
         { say: 'Your turn: an 11 kilovolt generator, 250 amps at power factor 0.9 lagging. One step at a time.', clear: true, show: 9 },
         { say: 'Phase voltage, current angle, drop rotated by 90 degrees, add, convert to polar. That is the whole method.' },

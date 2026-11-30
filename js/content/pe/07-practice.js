@@ -1,12 +1,12 @@
 // Power Electronics — Mini Exam 1 practice. Ported from docs/superpowers/pe1-artifact.html.
 
-// Slide-31 circuit from the L2 example, with the source values of P5 (V1 = 100 V, V2 = 20 V).
-const P5_SVG = String.raw`<svg viewBox="0 0 460 215" role="img" aria-label="Circuit: V1 100 V on the left between nodes A and D; R1 10 ohm vertical between B and D; R2 5 ohm and R3 20 ohm in series along the top from B to C; V2 20 V on the right between C and D.">
+// Slide-31 circuit from the L2 example with the given source values (P5: V1 = 100 V, V2 = 20 V).
+const slide31Svg = (v1, v2) => String.raw`<svg viewBox="0 0 460 215" role="img" aria-label="Circuit: V1 ${v1} V on the left between nodes A and D; R1 10 ohm vertical between B and D; R2 5 ohm and R3 20 ohm in series along the top from B to C; V2 ${v2} V on the right between C and D.">
   <path class="sch" d="M60 40 H230 M262 40 H300 M332 40 H400 M60 40 V88 M60 132 V180 H400 V132 M400 88 V40"/>
   <path class="sch" d="M230 40 l4 -8 l4 16 l4 -16 l4 16 l4 -16 l4 16 l4 -8 M300 40 l4 -8 l4 16 l4 -16 l4 16 l4 -16 l4 16 l4 -8"/>
   <circle class="sch" cx="60" cy="110" r="22"/><text class="sch-t" x="54" y="104">+</text><text class="sch-t" x="55" y="126">−</text>
   <circle class="sch" cx="400" cy="110" r="22"/><text class="sch-t" x="394" y="104">+</text><text class="sch-t" x="395" y="126">−</text>
-  <text class="sch-t" x="0" y="104">V1</text><text class="sch-t" x="0" y="122">100V</text><text class="sch-t" x="428" y="108">V2</text><text class="sch-t" x="428" y="124">20V</text>
+  <text class="sch-t" x="0" y="104">V1</text><text class="sch-t" x="0" y="122">${v1}V</text><text class="sch-t" x="428" y="108">V2</text><text class="sch-t" x="428" y="124">${v2}V</text>
   <path class="sch" d="M180 40 V80 l-8 4 l16 8 l-16 8 l16 8 l-16 8 l16 8 l-8 4 V180"/>
   <text class="sch-t" x="194" y="115">R1 10Ω</text>
   <text class="sch-t" x="226" y="22">R2 5Ω</text><text class="sch-t" x="296" y="22">R3 20Ω</text>
@@ -17,6 +17,7 @@ const P5_SVG = String.raw`<svg viewBox="0 0 460 215" role="img" aria-label="Circ
   <path class="ax" d="M100 140 a 22 18 0 1 1 30 10"/><text class="svgtxt" x="104" y="170">loop 1</text>
   <path class="ax" d="M280 140 a 28 20 0 1 0 -36 10"/><text class="svgtxt" x="268" y="170">loop 2</text>
 </svg>`;
+const P5_SVG = slide31Svg(100, 20);
 
 const DIODE_IV_SVG = String.raw`<svg viewBox="0 0 520 240" role="img" aria-label="Diode IV curves: ideal diode as an L-shape along the negative voltage axis and up the current axis; practical diode with knee at 0.7 volts, small leakage and breakdown at negative voltage.">
   <path class="ax" d="M20 150 H500 M260 230 V15"/>
@@ -164,9 +165,11 @@ export default {
         { say: 'Then amp-second balance. In steady state the capacitor current averages zero, so on average all of the inductor current goes to the load. I L equals I o, 3 amps.', step: 2 },
         { say: 'The source carries the inductor current only while the switch is on, a fraction D of the time. So I s is 0.4 times 3, which is 1.2 amps.', step: 3 },
         { say: 'Check the power. In: 60 times 1.2 is 72 watts. Out: 24 times 3, also 72 watts. The voltage went down by a factor 2.5, and the current went up by 2.5.', step: 4 },
-        { say: 'Exams also ask why. Why does the buck need its diode? Think about the moment the switch opens while the inductor carries current.', clear: true, show: 3, step: 0 },
+        { say: 'Exams also ask why. Why does the buck need its diode? Here is the buck just after the switch opens, while the inductor still carries current.', clear: true,
+          show: pefig('buckOff', 'Buck, switch open: the inductor current freewheels through the diode, through L to the output and back.') },
+        { say: 'Think about that moment: the switch opens while the inductor carries current.', show: 3, step: 0 },
         { say: 'v L equals L times d i by d t. If the current dropped to zero instantly, d i by d t would be infinite, and so would the voltage. In practice the switch voltage spikes and destroys the switch.', step: 1 },
-        { say: 'Instead the diode turns on and gives the current a freewheeling path through L to the output. Now v L is minus V o, a finite voltage, so the current ramps down gently.', step: 2 },
+        { say: 'Instead the diode turns on and gives the current a freewheeling path through L to the output: the loop in the circuit above. Now v L is minus V o, a finite voltage, so the current ramps down gently.', step: 2 },
         { say: 'And why is V o less than V s? During the on-time v L is V s minus V o. For the current to rise again, that must be positive, so V o has to stay below V s.', step: 3 },
         { say: 'Your turn: a buck with 36 volts in, D equal to 0.5 and a 9 ohm load. Same chain, one step at a time; the lecture waits for you.', clear: true, show: 4 },
         { say: 'Well done. Ratio, Ohm\'s law, amp-second balance, source current, power check: 18 volts, 2 amps, 1 amp, and 36 watts on both sides.' },
@@ -396,7 +399,9 @@ export default {
         { say: 'For R 2: 36 over 3, 12 watts. In parallel the smaller resistor takes more power.', step: 3 },
         { say: 'Your turn: 12 ohms and 4 ohms, again across 6 volts.', show: 2 },
         { say: 'Good: 16 ohms in series, 3 ohms in parallel, and 3 watts and 9 watts. Again the smaller resistor takes more.' },
-        { say: 'Now two loops and a node: the slide-31 circuit, with 30 volts and 10 volts. Kirchhoff gives three equations: one for node B and one for each loop.', clear: true, show: { type: 'board', title: 'Three equations', html: String.raw`(1) $I_1+I_2-I_3=0$<br>(2) $V_1-R_1I_3=0$<br>(3) $V_2-R_3I_2-R_2I_2-R_1I_3=0$` } },
+        { say: 'Now two loops and a node: the slide-31 circuit, here with 30 volts and 10 volts. Note the arrows: I 1 and I 2 flow into node B, I 3 flows down through R 1.', clear: true,
+          show: { type: 'figure', svg: slide31Svg(30, 10), caption: String.raw`Slide 31 with $V_1=30$ V and $V_2=10$ V. At node B: $I_1$ and $I_2$ flow in, $I_3$ flows out down through R1.` } },
+        { say: 'Kirchhoff gives three equations: one for node B and one for each loop.', show: { type: 'board', title: 'Three equations', html: String.raw`(1) $I_1+I_2-I_3=0$<br>(2) $V_1-R_1I_3=0$<br>(3) $V_2-R_3I_2-R_2I_2-R_1I_3=0$` } },
         { say: 'The recipe: start with the equation that has only one unknown, and feed each answer into the next one.' },
         { say: 'Equation 2, loop 1, has only I 3 in it. Put in the values: 30 minus 10 I 3 equals 0.', show: 4, step: 0 },
         { say: 'Add 10 I 3 to both sides. That cancels the minus 10 I 3 on the left.', step: 1,

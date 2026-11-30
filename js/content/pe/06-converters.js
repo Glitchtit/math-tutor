@@ -7,6 +7,28 @@ const COLV = { ...COL, on: 6, off: 7 };          // voltage blocks: no I_L / I_o
 const COLI = { ...COL, on: 1, off: 2 };          // current blocks: no V_s / V_o in them
 const COLR = { ...COL, vL: 6, L: 7 };            // ripple blocks
 
+// Lecture-only figures.
+const ZIG = 'l-8 4 l16 8 l-16 8 l16 8 l-16 8 l16 8 l-8 4'; // vertical resistor, 48 tall
+const CHOPPER_SVG = String.raw`<svg viewBox="-10 0 330 170" role="img" aria-label="Chopper: source Vs, a switch S in the top wire, and a load resistor R; the load voltage vo is Vs while S is closed and zero while it is open.">
+  <path class="sch" d="M50 75 V30 H120 M160 30 H250 V55 ${ZIG} V150 H50 V115 M120 30 L156 14"/>
+  <circle class="sch" cx="120" cy="30" r="3"/><circle class="sch" cx="160" cy="30" r="3"/>
+  <circle class="sch" cx="50" cy="95" r="20"/><text class="sch-t" x="45" y="89">+</text><text class="sch-t" x="46" y="111">−</text>
+  <text class="sch-t" x="24" y="99" text-anchor="end">Vs</text><text class="sch-t" x="134" y="52">S</text><text class="sch-t" x="222" y="84">R</text>
+  <text class="cb" x="270" y="62" style="font-size:13px">+</text><text class="cb" x="270" y="84" style="font-size:13px">vo</text><text class="cb" x="270" y="106" style="font-size:13px">−</text>
+</svg>`;
+const BUCK_BOOST_SVG = String.raw`<svg viewBox="-10 0 440 175" role="img" aria-label="Buck-boost converter: source Vs, switch S, the inductor L from the switch node down to ground, a diode D pointing back from the output to the switch node, then capacitor C and load R; the output Vo is inverted, minus on top.">
+  <path class="sch" d="M50 75 V30 H100 M140 30 H220 M240 30 H370 V55 ${ZIG} V150 H50 V115 M100 30 L136 14 M180 30 V50 M180 114 V150 M300 30 V84 M300 96 V150"/>
+  <path class="sch" d="M180 50 a8 8 0 0 1 0 16 a8 8 0 0 1 0 16 a8 8 0 0 1 0 16 a8 8 0 0 1 0 16"/>
+  <polygon class="sch" points="240,18 240,42 220,30"/><path class="sch" d="M220 18 V42"/>
+  <path class="sch" d="M282 84 H318 M282 96 H318"/>
+  <circle class="sch" cx="100" cy="30" r="3"/><circle class="sch" cx="140" cy="30" r="3"/>
+  <circle class="dot" cx="180" cy="30" r="3.5"/><circle class="dot" cx="180" cy="150" r="3.5"/><circle class="dot" cx="300" cy="30" r="3.5"/><circle class="dot" cx="300" cy="150" r="3.5"/>
+  <circle class="sch" cx="50" cy="95" r="20"/><text class="sch-t" x="45" y="89">+</text><text class="sch-t" x="46" y="111">−</text>
+  <text class="sch-t" x="24" y="99" text-anchor="end">Vs</text><text class="sch-t" x="112" y="52">S</text><text class="sch-t" x="156" y="88">L</text>
+  <text class="sch-t" x="224" y="62">D</text><text class="sch-t" x="264" y="94">C</text><text class="sch-t" x="344" y="94">R</text>
+  <text class="cb" x="392" y="62" style="font-size:13px">−</text><text class="cb" x="392" y="94" style="font-size:13px">Vo</text><text class="cb" x="392" y="128" style="font-size:13px">+</text>
+</svg>`;
+
 export default {
   id: 'pe-l4',
   number: 7,
@@ -70,10 +92,16 @@ export default {
           show: { type: 'board', title: 'Switching frequency', tex: String.raw`f_s = \frac{1}{T_s}` } },
         { say: 'The duty cycle D is the fraction of each period the switch is on. It is always between 0 and 1: a duty cycle of 0.4 means on for 40 percent of the time.',
           show: { type: 'board', title: 'Duty cycle', tex: String.raw`D = \frac{t_{on}}{T_s}, \qquad 0 \le D \le 1` } },
-        { say: 'Put just a switch between a source and a load. While it is on, the load sees the full source voltage V s. While it is off, it sees zero.',
-          show: { type: 'board', title: 'Pulse train', tex: String.raw`v_o(t) = \begin{cases} V_s, & 0 < t < DT_s \\ 0, & DT_s < t < T_s \end{cases}` } },
-        { say: 'So the load gets a train of pulses. The question for this lesson: what does it see on average?' },
-        { say: 'The average of a waveform is its area over one period, divided by the period. Split that area at D T s, where the switch changes state: an on-piece of height V s, and an off-piece of height zero.', clear: true, show: 1, step: 0 },
+        { say: 'Put just a switch between a source and a load, as here. While it is on, the load sees the full source voltage V s. While it is off, it sees zero.',
+          show: { type: 'figure', svg: CHOPPER_SVG, caption: String.raw`The simplest chopper: switch $S$ between the source $V_s$ and the load $R$.` } },
+        { say: 'So the load gets this train of pulses, here 24 volts at a duty cycle of 0.4. The question for this lesson: what does it see on average?',
+          show: { type: 'widget', name: 'plot', config: {
+            functions: [{ expr: '24*(mod(x,1) < 0.4)', label: '$v_o(t)$' }],
+            shade: { expr: '24*(mod(x,1) < 0.4)', from: 0, to: 1 },
+            vlines: [0.4, 1], xlim: [0, 3], ylim: [0, 30],
+            caption: String.raw`$v_o = V_s$ during the on-time $DT_s$, and $0$ for the rest of the period. Here $V_s=24$ V, $D=0.4$; time in periods $T_s$, one period shaded.`,
+          } } },
+        { say: 'The average of a waveform is its area over one period, divided by the period: the shaded part, divided by T s. Split that area at D T s, the dashed line where the switch changes state: an on-piece of height V s, and an off-piece of height zero.', show: 1, step: 0 },
         { say: 'Each piece is a rectangle, so its area is height times width. The on-piece is V s times D T s. The off-piece has height zero, so its area is zero.', step: 1 },
         { say: 'Adding zero changes nothing, so drop the plus zero, and the square brackets with it.', step: 2 },
         { say: 'One over T s, times something, is that something over T s. Write it as a single fraction.', step: 3 },
@@ -86,7 +114,8 @@ export default {
           moves: { 'Vo-1': 'The 9.6 volts drops into the top of the fraction.', 'Vs-1': 'The 24 volts drops into the bottom.' } },
         { say: '9.6 over 24 is 0.4, exactly the duty cycle we started with.' },
         { say: 'But the average is not the whole story. The real output still jumps between 24 volts and zero. That jumping part is called ripple.', clear: true, show: 3 },
-        { say: 'The fix is a low-pass filter made of an inductor and a capacitor. It blocks the fast AC part and lets the DC average through. In practice about 1 to 3 percent ripple remains.' },
+        { say: 'The fix is a low-pass filter: an inductor L and a capacitor C after the switch, as in this circuit. It blocks the fast AC part and lets the DC average through. In practice about 1 to 3 percent ripple remains.',
+          show: { type: 'widget', name: 'pefig', config: { fig: 'drBuck', caption: 'The switch followed by an L C low-pass filter. The diode keeps the inductor current flowing while the switch is open; the buck lesson explains it.', alt: 'Buck converter circuit: source, switch, diode, inductor, capacitor and load.' } } },
         { say: 'Converters are sorted in several ways. For this lecture the last row matters: buck steps down, boost steps up, and buck-boost can do either.', show: 4 },
         { say: 'You meet them everywhere: a buck in a phone charger or a processor supply, a boost in a power bank or a solar inverter, a buck-boost in battery storage, which charges one way and discharges the other.', show: 5 },
         { say: 'Quick check: what does that inductor and capacitor at the output actually do?', show: 6 },
@@ -147,10 +176,10 @@ export default {
         { type: 'quiz', question: 'The small-ripple approximation means', choices: ['Ripple is zero in practice', 'The switching frequency is low', 'The LC filter can be omitted', 'Capacitor voltage and inductor current ripples are small compared with their averages, so they are treated as constant'], answer: 3, explain: String.raw`$v=V+\Delta v\approx V$. It lets each on/off interval be integrated as a rectangle.` },
       ],
       lecture: [
-        { say: 'A real converter has an inductor and a capacitor inside, so its waveforms ramp up and down instead of jumping. To analyse it you need just two rules, and this lesson derives them.',
+        { say: 'A real converter has an inductor and a capacitor inside. To analyse it you need just two rules, and this lesson derives them.',
           show: { type: 'board', title: 'Two rules', html: 'volt-second balance<br>amp-second balance' } },
         { say: 'First, steady state. When you switch a converter on, it takes a while to settle. After that the waveforms still ripple, but every period looks exactly like the one before.', show: 0 },
-        { say: 'Here are the waveforms of a buck converter in steady state. Look at the inductor current i L: it rises, falls, and ends each period exactly where it started.',
+        { say: 'Here are the waveforms of a buck converter in steady state. Thanks to the inductor they ramp instead of jumping. Look at the inductor current i L: it rises, falls, and ends each period exactly where it started.',
           show: { type: 'widget', name: 'pefig', config: { fig: 'wfBuck', alt: 'Buck converter waveforms over two periods: switch state, inductor voltage, inductor current and capacitor current, each repeating every period.' } } },
         { say: 'Second, the small-ripple approximation. The ripple is small compared with the average, so inside each on or off interval we treat the output voltage and the inductor current as constants.', show: 1 },
         { say: 'That is what turns every integral in this lecture into a simple rectangle: height times width.' },
@@ -161,7 +190,17 @@ export default {
         { say: 'On the left you integrate a derivative. That gives the total change: the current at the end of the period minus the current at the start.', step: 2 },
         { say: 'Steady state: the current ends the period where it started. So the left side is zero.', step: 3 },
         { say: 'Multiply both sides by L. Zero times L is still zero, and the one over L disappears. That is volt-second balance: the area under the inductor voltage over one period is zero.', step: 4 },
-        { say: 'Why must it be? If that area were positive, the current would creep up a little every cycle, and that is not steady state.' },
+        { say: 'Here it is on a graph. The inductor voltage is shaded over one period: plus while the switch is on, minus while it is off. The two areas are equal, so i L ends every period where it started.',
+          show: { type: 'widget', name: 'plot', config: {
+            functions: [{ expr: '(mod(x,1) < 0.4)*1.5 - (mod(x,1) >= 0.4)*(1 - e)', label: '$v_L$' },
+              { expr: '1 + floor(x)*0.6*e + (mod(x,1) < 0.4).*1.5.*mod(x,1) + (mod(x,1) >= 0.4).*(0.6 - (1 - e).*(mod(x,1) - 0.4))', label: '$i_L$' }],
+            params: { e: { min: 0, max: 0.5, value: 0, label: 'off-area shortfall' } },
+            shade: { expr: '(mod(x,1) < 0.4)*1.5 - (mod(x,1) >= 0.4)*(1 - e)', from: 0, to: 1, signed: true },
+            hlines: [0], xlim: [0, 3], ylim: [-1.5, 3],
+            readout: 'Net area of $v_L$ per period: {{0.6*e}}',
+            caption: String.raw`$D=0.4$, time in periods $T_s$ (arbitrary units). Each period $i_L$ changes by the net shaded area of $v_L$ over $L$.`,
+          } } },
+        { say: 'Why must the areas balance? Make the minus area a little smaller, and the current creeps up a little every cycle. That is not steady state.', set: { e: 0.3 } },
         { say: 'The capacitor gives the second rule, by exactly the same steps. Its law is i C equals C times d v C by d t. Divide both sides by C.', clear: true, show: 3, step: 0,
           moves: { 'C-1': 'The C divides both sides and lands under i C.', 'iC-1': 'i C swaps over to the right side, on top of the fraction.' } },
         { say: 'Integrate both sides over one period.', step: 1,
@@ -408,7 +447,9 @@ export default {
           moves: { 'Vs-1': '24 takes the place of V s.', 'D-1': '0.4 takes the place of D.', 'IL-1': '2 takes the place of I L.' } },
         { say: '24 times 0.4 is 9.6, and times 2 is 19.2 watts.', step: 1 },
         { say: 'On the output side, 9.6 volts times 2 amps is also 19.2 watts. It balances.', step: 2 },
-        { say: 'Now the ripple. Divide the inductor law by L: the slope of the inductor current is v L over L.', clear: true, show: 16, step: 0,
+        { say: 'Now the ripple: how far the inductor current swings in each period. In the i L trace it ramps up in a straight line while the switch is on, and down while it is off.', clear: true,
+          show: { type: 'widget', name: 'pefig', config: { fig: 'wfBuck', alt: 'Buck converter waveforms over two periods: the inductor current ramps up during the on-time and down during the off-time.' } } },
+        { say: 'Divide the inductor law by L: the slope of the inductor current is v L over L.', show: 16, step: 0,
           moves: { 'L-1': 'L divides both sides and lands under v L.' } },
         { say: 'During the on-time, v L is V s minus V o, a constant. So the current rises along a straight line.', step: 1 },
         { say: 'For a straight line, the change is slope times time, and the on-time lasts D T s.', step: 2 },
@@ -724,7 +765,9 @@ export default {
           moves: { 'Vs-1': '12 takes the place of V s.', 'IL-1': '5 takes the place of I L.' } },
         { say: '12 times 5 is 60 watts.', step: 1 },
         { say: 'Output: 30 volts times 2 amps, also 60 watts.', step: 2 },
-        { say: 'The ripple, the same way as for the buck. The current slope is v L over L.', clear: true, show: 15, step: 0,
+        { say: 'The ripple, the same way as for the buck. In the boost i L trace the current ramps up while the switch is on, and down while it is off.', clear: true,
+          show: { type: 'widget', name: 'pefig', config: { fig: 'wfBoost', alt: 'Boost converter waveforms over two periods: the inductor current ramps up during the on-time and down during the off-time.' } } },
+        { say: 'The current slope is v L over L.', show: 15, step: 0,
           moves: { 'L-1': 'L divides both sides and lands under v L.' } },
         { say: 'During the on-time, v L equals V s.', step: 1 },
         { say: 'The rise is slope times on-time, and the on-time is D T s.', step: 2 },
@@ -732,7 +775,9 @@ export default {
         { say: 'The micro on top and the micro below cancel.', step: 1 },
         { say: '12 times 0.6 is 7.2, times 10 is 72, and divided by 100 is 0.72 amps.', step: 2 },
         { say: 'Check with the off-time: 30 minus 12, times 0.4, times 10, over 100. That is also 0.72 amps.', step: 3 },
-        { say: 'Finally the buck-boost. When on, the inductor sits across the source; when off, across the output, which comes out inverted. Substitute those heights.', clear: true, show: 17, step: 0,
+        { say: 'Finally the buck-boost, a third converter. Here is its circuit: the switch, then the inductor down to ground, and a diode facing back towards the switch node.', clear: true,
+          show: { type: 'figure', svg: BUCK_BOOST_SVG, caption: String.raw`Buck-boost: switch on, $L$ sits across $V_s$; switch off, $L$ sits across the output through the diode. $V_o$ comes out inverted.` } },
+        { say: 'When the switch is on, the inductor sits across the source; when it is off, across the output, which comes out inverted. Substitute those heights.', show: 17, step: 0,
           moves: { 'on-1': 'v L on becomes V s.', 'off-1': 'v L off becomes V o.' } },
         { say: 'Divide both sides by T s.', step: 1 },
         { say: 'Subtract V s D from both sides.', step: 2,
@@ -780,10 +825,17 @@ export default {
           show: { type: 'widget', name: 'converter', config: { topology: 'buck', D: 0.75, Vs: 24 } } },
         { say: 'Now the boost at D equals 0.5. The output is 48 volts: double the input.',
           show: { type: 'widget', name: 'converter', config: { topology: 'boost', D: 0.5, Vs: 24 } } },
-        { say: 'Push D to 0.8 and the boost multiplies by 5: 12 volts becomes 60. The gain climbs steeply as D gets close to 1.',
+        { say: 'Push D to 0.8 and the boost multiplies by 5: 12 volts becomes 60.',
           show: { type: 'widget', name: 'converter', config: { topology: 'boost', D: 0.8, Vs: 12 } } },
-        { say: 'This table compares the gains. The buck gain grows in a straight line with D.', clear: true, show: 2 },
-        { say: 'The boost gain, 1 over 1 minus D, starts gently at 1.25 for D equals 0.2, but reaches 5 at 0.8. And the boost\'s inductor current ratio is always the same number as its voltage gain.' },
+        { say: 'This table compares the gains: D for the buck, 1 over 1 minus D for the boost.', clear: true, show: 2 },
+        { say: 'On a graph against D, the buck gain is a straight line. The boost gain starts gently at 1.25 for D equals 0.2, reaches 5 at 0.8, and climbs ever more steeply as D gets close to 1.',
+          show: { type: 'widget', name: 'plot', config: {
+            functions: [{ expr: 'x', label: 'buck: $D$' }, { expr: '1./(1 - x)', label: 'boost: $1/(1-D)$' }],
+            points: [{ x: 0.2, y: 1.25, label: '1.25' }, { x: 0.8, y: 5, label: '5' }],
+            xlim: [0, 0.95], ylim: [0, 6],
+            caption: String.raw`Gain $V_o/V_s$ against the duty cycle $D$.`,
+          } } },
+        { say: 'And the boost\'s inductor current ratio is always the same number as its voltage gain.' },
         { say: 'Last check: a boost from 24 volts at D equals 0.5.', show: 3 },
         { say: '24 over 0.5 is 48 volts. Half duty cycle doubles the voltage.' },
         { say: 'That is the whole lecture in two formulas, both from volt-second balance: the buck gain D, and the boost gain 1 over 1 minus D.', clear: true,

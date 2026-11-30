@@ -1,6 +1,17 @@
 // Module 9: Volumes by slicing, disks, washers and shells
 // Hand-holding standard: every problem type is worked (steps), then guided, then assigned.
 
+// lecture visual: the base region of slicing Example 1, with the chord at height k moving up
+const PARABOLA_BASE = {
+  title: 'The base, seen from above: between y = x² and y = 9',
+  functions: [{ expr: 'x.^2', label: '$y = x^2$' }, { expr: '9 + 0*x', label: '$y = 9$' }, { expr: 'k + 0./(abs(x) <= sqrt(k))', label: 'chord at height $y$' }],
+  shade: { expr: '9 + 0*x', lower: 'x.^2', from: -3, to: 3 },
+  params: { k: { min: 0, max: 9, value: 1, label: 'height $y$' } },
+  points: [{ x: '-sqrt(k)', y: 'k' }, { x: 'sqrt(k)', y: 'k' }],
+  animate: { param: 'k', from: 1, to: 8.5, duration: 5000 },
+  xlim: [-4.5, 4.5], ylim: [-1, 10.5],
+};
+
 export default {
   id: 'volumes',
   number: 9,
@@ -108,14 +119,21 @@ export default {
       ],
       lecture: [
         { say: 'How much water fits in a bowl, or how much concrete goes into a pillar? This module answers that with one idea: slice the solid thin, and add up the slices.' },
-        { say: 'Here is a paraboloid, made by spinning the curve y equals the square root of x around the x-axis. Watch the slice sweep from one end to the other.', show: 1 },
+        { say: 'Watch the curve y equals the square root of x spin once around the x-axis: it sweeps out a paraboloid. Then a slice sweeps from one end to the other.', show: 1 },
         { say: 'Each slice is a thin slab. Its volume is its face area times its thickness. Add up the slabs, make them thinner and thinner, and the sum becomes an integral.' },
         { say: 'That is the whole rule. If the cross-section at position x has area A of x, the volume is the integral of A of x from a to b.', show: { type: 'board', title: 'Volume by slicing', tex: String.raw`V=\int_a^b A(x)\,\mathrm dx` } },
         { say: 'Slices can also be horizontal. Then the area depends on the height y, and we integrate in y. Same idea.', show: { type: 'board', tex: String.raw`V=\int_c^d A(y)\,\mathrm dy` } },
         { say: 'So everything comes down to one question: what is the area of one slice? You need three shapes.', clear: true, show: { type: 'board', title: 'Slice areas, side s', html: String.raw`square: $A=s^2$<br>equilateral triangle: $A=\frac{\sqrt3}{4}s^2$<br>semicircle, diameter $s$: $A=\frac{\pi s^2}{8}$` } },
-        { say: 'A square of side s has area s squared. An equilateral triangle has area root 3 over 4, times s squared. And a semicircle with diameter s has radius s over 2, so its area is pi s squared over 8.' },
-        { say: 'First example. The base of a solid is the region between the parabola y equals x squared and the line y equals 9. Every slice perpendicular to the y-axis is a square standing on the base.', clear: true, show: { type: 'board', title: 'Example 1', html: String.raw`base: between $y=x^2$ and $y=9$<br>slices $\perp$ $y$-axis: squares` } },
-        { say: 'The slices are horizontal, so we work in y, from the vertex at y equals 0 up to y equals 9. First we need the side of the square at height y.' },
+        { say: 'Here they are, each with side s. A square of side s has area s squared. An equilateral triangle has area root 3 over 4, times s squared. And a semicircle with diameter s has radius s over 2, so its area is pi s squared over 8.',
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 420 135" role="img" aria-label="A square, an equilateral triangle and a semicircle, each with side or diameter s">
+  <rect class="sa fa" style="stroke-width:2.5;fill-opacity:0.15" x="25" y="20" width="80" height="80"/>
+  <path class="sa fa" style="stroke-width:2.5;fill-opacity:0.15" d="M150 100 H240 L195 22 Z"/>
+  <path class="sa fa" style="stroke-width:2.5;fill-opacity:0.15" d="M290 100 A50 50 0 0 1 390 100 Z"/>
+  <text class="sch-t" x="61" y="122">s</text><text class="sch-t" x="191" y="122">s</text><text class="sch-t" x="336" y="122">s</text>
+  <text class="sch-m" x="22" y="12">square</text><text class="sch-m" x="140" y="12">equilateral triangle</text><text class="sch-m" x="300" y="12">semicircle</text>
+</svg>`, caption: 'Slice shapes: the side, or the diameter, is s.' } },
+        { say: 'First example. Here is the base of a solid, seen from above: the region between the parabola y equals x squared and the line y equals 9. Watch the chord move up across it. Every slice perpendicular to the y-axis is a square standing on such a chord.', clear: true, show: { type: 'widget', name: 'plot', config: PARABOLA_BASE } },
+        { say: 'The slices are horizontal, so we work in y, from the vertex at y equals 0 up to y equals 9. First we need the side of the square at height y: the length of the chord.', show: { type: 'board', title: 'Example 1', html: String.raw`base: between $y=x^2$ and $y=9$<br>slices $\perp$ $y$-axis: squares` } },
         { say: 'At height y the line meets the parabola where x squared equals y. Take the square root of both sides. Both plus and minus root y square to y, so there are two ends.', show: 5, step: 0 },
         { say: 'The side of the square is right end minus left end: root y minus minus root y. Subtracting a negative adds it, so the side is 2 root y.', step: 1 },
         { say: 'Put the side into the area of a square, A equals s squared.', step: 2, moves: { 's-1': 'The side, 2 root y, drops into the brackets in place of s of y.' } },
@@ -123,7 +141,7 @@ export default {
         { say: 'Now add up the slabs: put the area into the volume integral, from y equals 0 to 9.', step: 4, moves: { 'A-1': 'The slice area, 4 y, slides into the integral.' } },
         { say: 'Integrate with the power rule: raise the power of y by one and divide by the new power. 4 y becomes 2 y squared.', step: 5 },
         { say: 'Insert 9 and subtract the value at 0. 2 times 81 is 162, and the lower limit gives 0. The volume is 162.', step: 6 },
-        { say: 'Same base, new shape: semicircles. The diameter goes across the base, just like the side of the square, so it is 2 root y. The radius is half of that: root y.', clear: true },
+        { say: 'Same base, new shape: semicircles. The diameter is the same chord across the base as the side of the square, so it is 2 root y. The radius is half of that: root y.', clear: true, show: { type: 'widget', name: 'plot', config: PARABOLA_BASE } },
         { say: 'A semicircle is half a disk, so its area is one half pi times the radius squared. Put the radius in.', show: 7, step: 0, moves: { 'rad-1': 'Root y moves into the bracket in place of rho.' } },
         { say: 'Square the root: root y squared is y. So the area is pi y over 2.', step: 1 },
         { say: 'Add up the slabs from 0 to 9.', step: 2, moves: { 'A-1': 'Pi y over 2 slides into the integral.' } },
@@ -132,6 +150,16 @@ export default {
         { say: 'Your turn: equilateral triangles on the region up to y equals 16. Same side as before, new area formula. The lecture waits for you.', clear: true, show: 8 },
         { say: 'Well done. The side was 2 root y again, and root 3 over 4 times 4 y is simply root 3 times y. The volume is 128 root 3.' },
         { say: 'Now the same thinking with letters, which is what Homework 1 asks for. The base is a disc of radius r, and each slice perpendicular to the x-axis is a square standing on a vertical chord.', clear: true, show: { type: 'board', title: 'Example 3: base', tex: String.raw`x^2+y^2\le r^2` } },
+        { say: 'Here is that base from above, drawn with r equals 3. Watch the dashed line sweep across: the piece of it inside the disc, between the two dots, is the chord, and the square slice stands on it.',
+          show: { type: 'widget', name: 'plot', config: {
+            title: 'Base: a disc of radius r (drawn with r = 3)',
+            functions: [{ expr: 'sqrt(9 - x.^2)', label: 'upper half circle' }, { expr: '-sqrt(9 - x.^2)', label: 'lower half circle' }],
+            shade: { expr: 'sqrt(9 - x.^2)', lower: '-sqrt(9 - x.^2)', from: -3, to: 3 },
+            params: { k: { min: -3, max: 3, value: -2.5, label: 'chord at $x$' } },
+            vlines: ['k'], points: [{ x: 'k', y: 'sqrt(9 - k^2)' }, { x: 'k', y: '-sqrt(9 - k^2)' }],
+            animate: { param: 'k', from: -2.5, to: 2.5, duration: 5000 },
+            xlim: [-5, 5], ylim: [-3.8, 3.8],
+          } } },
         { say: 'The edge of the disc is the circle. Subtract x squared from both sides to get y squared alone.', show: 10, step: 0 },
         { say: 'Take the square root of both sides. The chord runs from minus the root of r squared minus x squared, up to plus that root.', step: 1 },
         { say: 'The side is top minus bottom. Subtracting the negative adds it, so the side is twice the root.', step: 2 },
@@ -201,18 +229,19 @@ export default {
       ],
       lecture: [
         { say: 'Many solids are round: a ball, a vase, a drive shaft. Spin a curve around an axis and you get a solid of revolution. Its slices are disks, which makes the area easy.' },
-        { say: 'Here the upper half circle of radius 2 spins around the x-axis and makes a ball. Watch the slice sweep across.', show: 1 },
+        { say: 'Watch the upper half circle of radius 2 spin once around the x-axis: it makes a ball. Then a slice sweeps across.', show: 1 },
         { say: 'Every slice is a disk. Its radius is the distance from the axis up to the curve: R of x.' },
         { say: 'A disk of radius R has area pi R squared. So the volume is pi times the integral of R of x squared.', show: { type: 'board', title: 'Disk method', tex: String.raw`V=\pi\int_a^b R(x)^2\,\mathrm dx` } },
         { say: 'Always measure the radius from the axis of rotation to the curve. That habit saves you later, when the axis moves.' },
-        { say: 'First example: y equals root x, from 0 to 4, spun around the x-axis. The region touches the axis, so the slices are full disks, with radius root x.', clear: true, show: { type: 'board', title: 'Example 1', tex: String.raw`R(x)=\sqrt x,\quad 0\le x\le 4` } },
+        { say: 'First example: y equals root x, from 0 to 4, around the x-axis. Watch the region spin around the axis and build the solid, then a slice sweep across it: the region touches the axis, so every slice is a full disk, with radius root x.', clear: true, show: { type: 'widget', name: 'solid', config: { title: 'y = √x on [0, 4] about the x-axis', f: 'sqrt(x)', a: 0, b: 4, method: 'disk', volumeTex: String.raw`8\pi` } } },
+        { say: 'So the radius is R of x equals root x, for x from 0 to 4.', show: { type: 'board', title: 'Example 1', tex: String.raw`R(x)=\sqrt x,\quad 0\le x\le 4` } },
         { say: 'Put the radius into the disk area, pi R squared.', show: 5, step: 0, moves: { 'R-1': 'Root x drops into the bracket in place of R of x.' } },
         { say: 'The square undoes the root, so the slice area is pi x.', step: 1 },
         { say: 'Add up the slices from 0 to 4.', step: 2, moves: { 'A-1': 'Pi x slides into the integral.' } },
         { say: 'Pi is a constant, so it goes in front, and x integrates to x squared over 2.', step: 3 },
         { say: 'Insert 4: 16 over 2 is 8, and the lower limit gives 0. The volume is 8 pi, the same paraboloid as in the slicing lesson.', step: 4 },
         { say: 'The next example uses two facts about exponentials. Squaring e to the k x doubles the exponent. And the integral of e to the k x is e to the k x, divided by k.', clear: true, show: { type: 'board', title: 'Remember', tex: String.raw`\left(e^{kx}\right)^2=e^{2kx}\qquad \int e^{kx}\,\mathrm dx=\frac{e^{kx}}{k}` } },
-        { say: 'Example 2: y equals e to the minus x, from 0 to 2, around the x-axis. The region touches the axis again, so disks, with radius e to the minus x.' },
+        { say: 'Example 2: y equals e to the minus x, from 0 to 2, around the x-axis. Watch it spin around the axis into a horn that narrows to the right. The region touches the axis again, so the slices are disks, with radius e to the minus x.', show: { type: 'widget', name: 'solid', config: { title: 'y = e^(−x) on [0, 2] about the x-axis', f: 'exp(-x)', a: 0, b: 2, method: 'disk', volumeTex: String.raw`\tfrac{\pi}{2}\left(1 - e^{-4}\right)` } } },
         { say: 'Put the radius into pi R squared.', show: 7, step: 0, moves: { 'R-1': 'e to the minus x drops into the bracket.' } },
         { say: 'Squaring doubles the exponent: e to the minus 2 x.', step: 1 },
         { say: 'Add up the slices from 0 to 2, and write the constant pi in front of the integral.', step: 2, moves: { 'A-1': 'e to the minus 2 x slides into the integral.' } },
@@ -310,8 +339,8 @@ export default {
       ],
       lecture: [
         { say: 'Homework 1 asks you to derive formulas, like the volume of a cone. That sounds harder than it is: the steps are the same as with numbers, and the letters are just constants.' },
-        { say: 'First the cone, with height h and base radius r. Lay it on its side: spin the line y equals r over h times x, from 0 to h, around the x-axis.', show: { type: 'board', title: 'The cone', tex: String.raw`y=\frac{r}{h}\,x,\quad 0\le x\le h` } },
-        { say: 'At x equals 0 the line is at height 0: that is the tip. At x equals h it is at height r: the edge of the base. So the disk at x has radius r x over h.' },
+        { say: 'First the cone, with height h and base radius r. Lay it on its side, tip at the origin: it is the line y equals r over h times x, from 0 to h, taken around the x-axis. Here it is with r equals 3 and h equals 4: watch the line spin around the axis into the cone, then a disk slice sweep from the tip to the base.', show: { type: 'widget', name: 'solid', config: { title: 'Cone on its side: y = (r/h)x with r = 3, h = 4', f: '0.75*x', a: 0, b: 4, method: 'disk', volumeTex: String.raw`12\pi` } } },
+        { say: 'At x equals 0 the line is at height 0: that is the tip. At x equals h it is at height r: the edge of the base. So the disk at x has radius r x over h.', show: { type: 'board', title: 'The cone', tex: String.raw`y=\frac{r}{h}\,x,\quad 0\le x\le h` } },
         { say: 'Put this radius into the disk formula.', clear: true, show: 2, step: 0, moves: { 'R-1': 'r x over h drops into the bracket in place of R of x.' } },
         { say: 'Square the fraction: square the top and the bottom. r squared x squared, over h squared.', step: 1 },
         { say: 'r and h are fixed for one cone; only x changes. So take the constants out of the integral.', step: 2, moves: { 'r-1': 'r squared moves out in front of the integral.', 'h-1': 'h squared goes with it, under pi r squared.' } },
@@ -322,7 +351,8 @@ export default {
         { say: 'With numbers: r equals 3 centimetres and h equals 4 centimetres. Put them in.', show: 3, step: 0, moves: { 'r-1': 'The 3 replaces r, in the colour of r.', 'h-1': 'The 4 replaces h.' } },
         { say: '3 squared is 9, a third of 9 is 3, and 3 times 4 is 12. The volume is 12 pi, about 37.7 cubic centimetres.', step: 1 },
         { say: 'Check with the disk integral directly: 9 pi over 16, times 64 over 3, gives 12 pi again.', step: 2 },
-        { say: 'Now the ball of radius r. Spin the upper half circle, y equals the square root of r squared minus x squared, around the x-axis.', clear: true, show: { type: 'board', title: 'The ball', tex: String.raw`y=\sqrt{r^2-x^2},\quad -r\le x\le r` } },
+        { say: 'Now the ball of radius r: the upper half circle taken around the x-axis. Here it is with r equals 3: watch the half circle spin into the ball, then a disk slice sweep across.', clear: true, show: { type: 'widget', name: 'solid', config: { title: 'Ball: upper half circle about the x-axis (r = 3)', f: 'sqrt(9 - x.^2)', a: -3, b: 3, method: 'disk', volumeTex: String.raw`36\pi` } } },
+        { say: 'The half circle is y equals the square root of r squared minus x squared, for x from minus r to r.', show: { type: 'board', title: 'The ball', tex: String.raw`y=\sqrt{r^2-x^2},\quad -r\le x\le r` } },
         { say: 'The disk at x has radius equal to the height of the half circle. Put it into the disk formula.', show: 5, step: 0, moves: { 'R-1': 'The root drops into the bracket in place of R of x.' } },
         { say: 'The square and the root cancel, leaving r squared minus x squared.', step: 1 },
         { say: 'Integrate term by term: r squared x, minus x cubed over 3.', step: 2 },
@@ -378,7 +408,16 @@ export default {
         ] },
       ],
       lecture: [
-        { say: 'Pour water into a bowl. How much is in it at a given depth? A bowl is a curve spun around the vertical axis, the y-axis.' },
+        { say: 'Pour water into a bowl. How much is in it at a given depth? Here is the bowl y equals x squared, cut through its centre line, the vertical y-axis. Watch a slice of water, a flat disk, rise from the bottom to the water level at 4.',
+          show: { type: 'widget', name: 'plot', config: {
+            title: 'The bowl y = x², cut through its axis',
+            functions: [{ expr: 'x.^2 + 0./(abs(x) <= 2.2)', label: 'bowl $y = x^2$' }, { expr: 'k + 0./(x >= 0 & x <= sqrt(k))', label: 'radius $x$ of the disk' }],
+            shade: { expr: 'k + 0.25*sqrt(max(k - x.^2, 0))', lower: 'k - 0.25*sqrt(max(k - x.^2, 0))', from: '-sqrt(k)', to: 'sqrt(k)' },
+            params: { k: { min: 0, max: 4, value: 0.3, label: 'height $y$' } },
+            hlines: [4], points: [{ x: 'sqrt(k)', y: 'k' }],
+            animate: { param: 'k', from: 0.3, to: 4, duration: 5000 },
+            xlim: [-3, 3], ylim: [-0.5, 5.5],
+          } } },
         { say: 'Now the slices of water are horizontal disks. The disk at height y has radius x, the horizontal distance from the axis to the curve. So we integrate in y.', show: 1 },
         { say: 'Often you only need x squared, so there is no root to take at all.' },
         { say: 'Example: the bowl y equals x squared, filled to depth 4.', clear: true, show: { type: 'board', title: 'The bowl', tex: String.raw`y=x^2,\quad 0\le y\le 4` } },
@@ -447,7 +486,16 @@ export default {
         ], finale: String.raw`In general the cap has $V = \frac{\pi h^2(3r - h)}{3}$: here $3r = 12$, in the worked example $3r = 9$.` },
       ],
       lecture: [
-        { say: 'Cut the top off a ball with a flat plane. The piece you cut off is a cap: think of a dome, or the water in a round flask. Today we find its volume with horizontal disks, and with a letter for the height.' },
+        { say: 'Cut the top off a ball with a flat plane. Here is the ball cut through its centre, with the plane as a dashed line. The shaded piece above it is a cap, like a dome, or the water in a round flask. Watch the cap grow as the plane moves down. Today we find its volume with horizontal disks, and with a letter for the height.',
+          show: { type: 'widget', name: 'plot', config: {
+            title: 'A cap of height h cut from a ball of radius 3',
+            functions: [{ expr: 'sqrt(9 - x.^2)', label: 'upper half circle' }, { expr: '-sqrt(9 - x.^2)', label: 'lower half circle' }],
+            shade: { expr: 'sqrt(9 - x.^2)', lower: '3 - h + 0*x', from: '-sqrt(9 - (3 - h)^2)', to: 'sqrt(9 - (3 - h)^2)' },
+            params: { h: { min: 0.2, max: 3, value: 0.4, label: 'cap height $h$' } },
+            hlines: ['3 - h'],
+            animate: { param: 'h', from: 0.4, to: 2.5, duration: 5000 },
+            xlim: [-4.5, 4.5], ylim: [-3.6, 3.6], axisEqual: true,
+          } } },
         { say: 'Our ball has radius 3, so it is x squared plus y squared at most 9. Its top is at y equals 3, and the cap reaches down a distance h, so y runs from 3 minus h to 3.', show: { type: 'board', title: 'A cap of height h', tex: String.raw`x^2+y^2\le 9,\qquad 3-h\le y\le 3` } },
         { say: 'The algebra will need one expansion: a minus b, cubed, is a cubed minus 3 a squared b, plus 3 a b squared, minus b cubed.', show: { type: 'board', title: 'Remember', tex: String.raw`(a-b)^3=a^3-3a^2b+3ab^2-b^3` } },
         { say: 'For example, 3 minus h, cubed, is 27 minus 27 h plus 9 h squared minus h cubed. Keep that in mind.', show: { type: 'board', tex: String.raw`(3-h)^3=27-27h+9h^2-h^3` } },
@@ -517,7 +565,7 @@ export default {
       ],
       lecture: [
         { say: 'What if the region does not touch the axis? Then every slice has a hole in the middle, like a washer from the hardware box.' },
-        { say: 'Here the region between the line y equals x and the parabola y equals x squared spins around the x-axis. Watch the slice sweep: each one is a disk with a hole.', show: 1 },
+        { say: 'Here the region between the line y equals x and the parabola y equals x squared spins around the x-axis. Watch it turn once and build the solid, then a slice sweep through it: each one is a disk with a hole.', show: 1 },
         { say: 'The washer area is the big disk minus the hole: pi R squared minus pi r squared. Capital R is the outer radius, small r the inner one, both measured from the axis.', show: { type: 'board', title: 'Washer method', tex: String.raw`V=\pi\int_a^b\left(R(x)^2-r(x)^2\right)\mathrm dx` } },
         { say: 'A classic mistake: it is not pi times, R minus r, squared. Subtract the areas, not the radii.', show: { type: 'board', tex: String.raw`\pi R^2-\pi r^2\;\ne\;\pi(R-r)^2` } },
         { say: 'Example: that same region. First the limits: where does x equal x squared? Subtract x squared from both sides.', clear: true, show: 4, step: 0, moves: { 'x-2': 'x squared crosses the equals sign and arrives on the left as minus x squared.' } },
@@ -579,6 +627,7 @@ export default {
         { say: 'Only one thing changes: each radius is a distance to that line. A curve at height y, above the line y equals c, is at distance y minus c from it.', show: { type: 'board', title: 'Axis y = c', tex: String.raw`\text{radius}=y_{\text{curve}}-c` } },
         { say: 'We will need one expansion: a plus b, squared, is a squared plus 2 a b plus b squared. Do not forget the middle term.', show: { type: 'board', title: 'Remember', tex: String.raw`(a+b)^2=a^2+2ab+b^2` } },
         { say: 'Example: the region between y equals x squared and y equals 1, spun around the line y equals minus 1. The curves meet at x equals minus 1 and 1, and the line y equals 1 is farther from the axis.', clear: true, show: { type: 'board', title: 'Example', tex: String.raw`y=x^2,\ y=1,\ \text{axis } y=-1` } },
+        { say: 'Here is the solid. It is drawn around its own axis, the line y equals minus 1, which is the dashed centre line. Watch the region turn around it, then a slice sweep: every slice is a washer. Its outer edge comes from the line y equals 1, its hole from the parabola.', show: { type: 'widget', name: 'solid', config: { title: 'Region between y = x² and y = 1 about y = −1', f: '2 + 0*x', g: 'x.^2 + 1', a: -1, b: 1, method: 'washer', volumeTex: String.raw`\frac{64\pi}{15}` } } },
         { say: 'Outer radius: from y equals 1 down to minus 1. 1 minus minus 1 is 2.', show: 3, step: 0 },
         { say: 'Inner radius: from the parabola down to minus 1. x squared minus minus 1 is x squared plus 1.', step: 1 },
         { say: 'Put both radii into the washer area.', step: 2, moves: { 'R-1': 'The 2 drops in as the outer radius.', 'r-1': 'x squared plus 1 drops in as the inner radius.' } },
@@ -638,7 +687,7 @@ export default {
       ],
       lecture: [
         { say: 'Spin the arch y equals 2 x minus x squared around the y-axis. With washers you would have to solve for x in terms of y, and you get two branches. Messy. There is a better way.' },
-        { say: 'Take a thin vertical strip and spin it around the y-axis. It sweeps out a thin cylindrical shell, like a tin can with no lid. Watch the shell sweep outwards.', show: 1 },
+        { say: 'Watch the region spin once around the y-axis. A thin vertical strip of it sweeps out a thin cylindrical shell, like a tin can with no lid. Then watch the shell move outwards.', show: 1 },
         { say: 'Cut a shell open and unroll it: it is a thin plate. Its length is the circumference, 2 pi x. Its height is h of x. Its thickness is d x.' },
         { say: 'So the volume is 2 pi times radius times height, added up over x.', show: { type: 'board', title: 'Shell method', tex: String.raw`V=2\pi\int_a^b x\,h(x)\,\mathrm dx` } },
         { say: 'Around a line x equals c, the radius is the distance from x to c. Between two curves, the height is top minus bottom.' },
@@ -701,7 +750,8 @@ export default {
         ] },
       ],
       lecture: [
-        { say: 'Spin a bump that sits away from the y-axis, and you get a ring, like a doughnut. Shells work, and one trick halves the work: shift the variable to the centre of the bump.' },
+        { say: 'Here is a bump that sits away from the y-axis, the dashed line. Watch it spin around that axis into a ring, like a doughnut. Then a shell sweeps out through the ring.', show: { type: 'widget', name: 'solid', config: { title: 'The arch y = 4 − (x − 5)² about the y-axis', f: '4 - (x - 5).^2', a: 3, b: 7, method: 'shell', volumeTex: String.raw`\frac{320\pi}{3}` } } },
+        { say: 'Shells work, and one trick halves the work: shift the variable to the centre of the bump.' },
         { say: 'The trick uses odd functions. If g of minus s is minus g of s, the areas left and right of zero cancel, so the integral over a symmetric interval is zero.', show: { type: 'board', title: 'Odd function', tex: String.raw`g(-s)=-g(s)\ \Rightarrow\ \int_{-a}^{a}g(s)\,\mathrm ds=0` } },
         { say: 'For example, 4 s minus s cubed has only odd powers, so its integral from minus 2 to 2 is zero.' },
         { say: 'Example: the arch y equals 4 minus, x minus 5, squared, from 3 to 7. It is centred at x equals 5. A strip at x gives a shell with radius x and height 4 minus, x minus 5, squared.', clear: true, show: { type: 'board', title: 'Example', tex: String.raw`y=4-(x-5)^2,\quad 3\le x\le 7` } },
@@ -756,7 +806,7 @@ export default {
         ] },
       ],
       lecture: [
-        { say: 'A classic puzzle: drill a hole straight through the middle of a ball. How much is left? The answer is surprising.' },
+        { say: 'A classic puzzle: drill a hole straight through the middle of a ball. How much is left? Here is a ball of radius 5 with a hole of radius 4. What is left is the shaded strip of the disc, between the hole wall and the ball, spun around the dashed axis: watch it turn, then a shell sweep through it. The answer is surprising.', show: { type: 'widget', name: 'solid', config: { title: 'Ball of radius 5, hole of radius 4: the napkin ring', f: '3 + sqrt(25 - x.^2)', g: '3 - sqrt(25 - x.^2)', a: 4, b: 5, method: 'shell', volumeTex: String.raw`36\pi` } } },
         { say: 'What is left is a napkin ring. Spin the part of the disc that lies outside the hole wall, x from a to R, around the y-axis. A vertical strip runs from the lower half circle to the upper one, so shells are natural.', show: { type: 'board', title: 'The napkin ring', tex: String.raw`x^2+y^2\le R^2,\quad a\le x\le R` } },
         { say: 'We will need a substitution from Module 8: u equals R squared minus x squared. Then d u is minus 2 x d x, so x d x is minus one half d u.', show: { type: 'board', title: 'Remember', tex: String.raw`u=R^2-x^2,\quad x\,\mathrm dx=-\tfrac12\,\mathrm du` } },
         { say: 'Example: a ball of radius 5 with a hole of radius 4. The region runs from x equals 4 to 5, between the lower and the upper half circle.', clear: true, show: { type: 'board', title: 'Example', tex: String.raw`x^2+y^2\le 25,\quad 4\le x\le 5` } },

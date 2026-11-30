@@ -96,7 +96,19 @@ export default {
         { say: 'How long is a curve? A cable sagging between two pylons, a road over a hill, the edge of a corrugated sheet. A ruler only measures straight lines, so we need a trick.' },
         { say: 'The trick: replace the curve by straight pieces. Here is y equals x to the power three halves, from 0 to 4, with a polygon through points on the graph. Watch as the polygon is refined.', show: 1 },
         { say: 'With one segment the length is a bit too short. As the segments multiply, the total creeps up towards the true arc length, about 9.07.' },
-        { say: 'Zoom in on one segment. It is the long side of a right triangle with legs delta x and delta y, so by Pythagoras its length is the square root of delta x squared plus delta y squared.', clear: true, show: { type: 'board', title: 'One segment', tex: String.raw`\Delta s = \sqrt{\Delta x^2 + \Delta y^2}` } },
+        { say: 'Zoom in on one segment. Here it is next to its piece of the curve: the straight segment is the long side of a right triangle, with legs delta x across and delta y up.', clear: true,
+          show: { type: 'figure', svg: String.raw`<svg viewBox="0 0 330 205" role="img" aria-label="A piece of a curve with its chord. The chord is the hypotenuse of a right triangle with horizontal leg delta x and vertical leg delta y.">
+  <path class="sa" style="stroke-width:2.5;fill:none" d="M50 165 C 130 162, 215 125, 260 55"/>
+  <path class="sc" style="stroke-width:3;fill:none" d="M50 165 L260 55"/>
+  <path class="sch" style="stroke-width:1.5" d="M50 165 H260 V55"/>
+  <path class="sch" style="stroke-width:1.2" d="M248 165 V153 H260"/>
+  <circle class="dot" cx="50" cy="165" r="4"/><circle class="dot" cx="260" cy="55" r="4"/>
+  <text class="sch-t" x="145" y="188">Δx</text>
+  <text class="sch-t" x="270" y="115">Δy</text>
+  <text class="cc" x="60" y="100" style="font-size:13px">Δs = √(Δx² + Δy²)</text>
+  <text class="ca" x="205" y="152" style="font-size:13px">curve</text>
+</svg>`, caption: 'One polygon segment (amber) and the piece of the curve it replaces (blue).' } },
+        { say: 'So by Pythagoras its length is the square root of delta x squared plus delta y squared.', show: { type: 'board', title: 'One segment', tex: String.raw`\Delta s = \sqrt{\Delta x^2 + \Delta y^2}` } },
         { say: 'We want the slope, delta y over delta x, to appear, because the slope is what the derivative gives us. So let us rewrite this.' },
         { say: 'Factor delta x squared out under the root. Multiplying the bracket back out gives the same thing, so nothing changes.', show: 3, step: 0, moves: { 'dx-1': 'Delta x squared slides out in front of the bracket. Inside, delta y squared becomes delta y squared over delta x squared.' } },
         { say: 'The root of a product is the product of the roots. And delta x is positive, so the root of delta x squared is just delta x.', step: 1, moves: { 'dx-1': 'Delta x squared leaves the root and lands outside on the right, as plain delta x.' } },
@@ -316,7 +328,16 @@ export default {
         ] },
       ],
       lecture: [
-        { say: 'So far every curve was a graph, y equals f of x. But many curves are traced out in time: a point on a wheel, a robot arm, a planet. Then x and y are both functions of a parameter t.' },
+        { say: 'So far every curve was a graph, y equals f of x. But many curves are traced out in time: a point on a wheel, a robot arm, a planet. Here is one, x equals 3 t squared and y equals 2 t cubed. Watch the point move as t runs from 0 to 1. Its x and y are both functions of the parameter t.',
+          show: { type: 'widget', name: 'plot', config: {
+            title: 'x = 3t², y = 2t³ for 0 ≤ t ≤ 1',
+            functions: [{ expr: '2*(x/3).^1.5 + 0./(x <= 3)', label: 'the whole path', dash: true }, { expr: '2*(x/3).^1.5 + 0./(x <= 3*t^2)', label: 'traced so far' }],
+            params: { t: { min: 0, max: 1, value: 0, label: 'time $t$' } },
+            points: [{ x: '3*t^2', y: '2*t^3', label: '$(x(t), y(t))$' }],
+            animate: { param: 't', from: 0, to: 1, duration: 5000 },
+            readout: 'At $t = {{t}}$: $x = {{3*t^2}}$, $y = {{2*t^3}}$',
+            xlim: [-0.5, 3.8], ylim: [-0.4, 2.6], axisEqual: true,
+          } } },
         { say: 'We write x of t and y of t, with t running from alpha to beta.', show: { type: 'board', title: 'Parametric curve', tex: String.raw`x = x(t),\quad y = y(t),\quad \alpha \le t \le \beta` } },
         { say: 'The idea is the same as before. A tiny piece of the curve has length d s, the root of d x squared plus d y squared, by Pythagoras.', show: { type: 'board', tex: String.raw`\mathrm ds = \sqrt{\mathrm dx^2 + \mathrm dy^2}` } },
         { say: 'Divide by d t and you get the speed along the curve, the root of x prime squared plus y prime squared. The length is the integral of the speed over time.', show: 1 },
@@ -333,7 +354,17 @@ export default {
         { say: 'Quick sense check: the curve runs from the point 0, 0 to the point 3, 2. That straight distance is the root of 13, about 3.61, just under our 3.66.' },
         { say: 'Your turn: x equals t squared, y equals two thirds t cubed. Same recipe; the lecture waits.', clear: true, show: 4 },
         { say: 'Well done. The common factor 4 t squared came out as 2 t, which is exactly the d u of u equals 1 plus t squared. The length is 42.' },
-        { say: 'One more classic: the cycloid, the path of a point on a rolling wheel. It needs the half-angle identity: 1 minus cos t is 2 sine squared of t over 2.', clear: true, show: { type: 'board', title: 'Half-angle identity', tex: String.raw`1 - \cos t = 2\sin^2\tfrac t2` } },
+        { say: 'One more classic: the cycloid, the path of a point on a rolling wheel. Watch a wheel of radius 1 roll along the axis: the marked point on its rim leaves a trail of dots, one arch per turn.', clear: true,
+          show: { type: 'widget', name: 'plot', config: {
+            title: 'Cycloid: x = t − sin t, y = 1 − cos t',
+            functions: [{ expr: '1 + sqrt(1 - (x - t).^2)', label: 'rolling wheel', color: '#f97316' }, { expr: '1 - sqrt(1 - (x - t).^2)', color: '#f97316' }],
+            params: { t: { min: 0, max: 2 * Math.PI, value: 0, label: 'angle turned $t$' } },
+            // the trail: dot k appears once the wheel has turned past t_k
+            points: [{ x: 't - sin(t)', y: '1 - cos(t)', label: 'P' }, ...Array.from({ length: 21 }, (_, k) => { const tk = (2 * Math.PI * k) / 20; return { x: `${(tk - Math.sin(tk)).toFixed(4)} + 0/(t >= ${tk.toFixed(4)})`, y: +(1 - Math.cos(tk)).toFixed(4), hollow: true }; })],
+            animate: { param: 't', from: 0, to: 2 * Math.PI, duration: 6000 },
+            xlim: [-1.2, 7.6], ylim: [-0.5, 2.6], axisEqual: true,
+          } } },
+        { say: 'To find its length we need the half-angle identity: 1 minus cos t is 2 sine squared of t over 2.', show: { type: 'board', title: 'Half-angle identity', tex: String.raw`1 - \cos t = 2\sin^2\tfrac t2` } },
         { say: 'One arch of the cycloid: x equals t minus sine t, y equals 1 minus cos t, for t from 0 to 2 pi. Differentiate: x prime is 1 minus cos t, and y prime is sine t.', show: 6, step: 0 },
         { say: 'Square and add. Expand 1 minus cos t, squared, into 1 minus 2 cos t plus cos squared t, so that cos squared and sine squared stand side by side.', step: 1 },
         { say: 'Cos squared t plus sine squared t is 1: the Pythagorean identity.', step: 2 },
@@ -438,7 +469,7 @@ export default {
         { type: 'quiz', question: String.raw`The parabola $y = x^2$, $0 \le x \le 1$, is rotated about the $x$-axis. Which integral is its surface area?`, choices: [String.raw`$\int_0^1 2\pi x^2\,\mathrm d x$`, String.raw`$\int_0^1 \pi x^4\,\mathrm d x$`, String.raw`$\int_0^1 2\pi x^2\sqrt{1 + 4x^2}\,\mathrm d x$`, String.raw`$\int_0^1 2\pi x\sqrt{1 + 4x^2}\,\mathrm d x$`], answer: 2, explain: String.raw`Radius $f(x) = x^2$ times slant width $\sqrt{1 + f'^2}\,\mathrm d x = \sqrt{1 + 4x^2}\,\mathrm d x$. The second choice is the <i>volume</i>; the last one would be the area when rotating about the $y$-axis.` },
       ],
       lecture: [
-        { say: 'Rotate a curve about the x axis and it sweeps out a surface: a vase, a lampshade, a satellite dish. How much material do we need? That is the surface area.' },
+        { say: 'Take a curve around the x axis and you get a surface: a vase, a lampshade, a satellite dish. Here is one: watch the curve spin around the axis into a vase, then the highlighted ring sweep along it: the surface is made of such rings. How much material do we need? That is the surface area.', show: { type: 'widget', name: 'solid', config: { title: 'A surface of revolution: y = 1 + 0.5 sin(1.5x) about the x axis', f: '1 + 0.5*sin(1.5*x)', a: 0, b: 4, method: 'disk' } } },
         { say: 'Cut the surface into thin bands. A band at x has radius f of x and slant width d s, so its area is the circumference, 2 pi f, times d s. Add them up and you get this integral.', show: 0 },
         { say: 'Notice it is the arc length element d s, not d x. The band is tilted, and its slant width is what counts.', show: { type: 'board', tex: String.raw`\mathrm ds = \sqrt{1 + f'(x)^2}\,\mathrm dx` } },
         { say: 'Now something Archimedes discovered. Here is a half circle of radius R; rotated about the x axis, it gives a sphere. The shaded slab cuts out a zone of the sphere. Keep an eye on the readout.', clear: true, show: 2 },
@@ -458,7 +489,8 @@ export default {
         { say: '2 times 3 times 1 is 6, so S is 6 pi, about 18.85 square centimetres. Centimetres times centimetres gives an area.', step: 1 },
         { say: 'Check the integrand at x equals 2. f of 2 is root 5, and the other root is 3 over root 5. Their product is 3, which is R, just as the derivation says.', step: 2 },
         { say: 'A tip for the general case: bring f inside the root as f squared. Then simplify everything under one root; that is where things cancel.', clear: true, show: { type: 'board', title: 'One root', tex: String.raw`f\sqrt{1+f'^2} = \sqrt{f^2\left(1+f'^2\right)}` } },
-        { say: 'Example: y equals 2 root x, from 0 to 3, rotated about the x axis. Differentiate: 2 times 1 over 2 root x is 1 over root x.', show: 6, step: 0 },
+        { say: 'Example: y equals 2 root x, from 0 to 3, taken around the x axis. Watch it spin into that surface, shaped like a dish, then a band sweep along it.', show: { type: 'widget', name: 'solid', config: { title: 'y = 2√x on [0, 3] about the x axis', f: '2*sqrt(x)', a: 0, b: 3, method: 'disk' } } },
+        { say: 'First differentiate: 2 times 1 over 2 root x is 1 over root x.', show: 6, step: 0 },
         { say: 'Square f and f prime. 2 root x, squared, is 4 x.', step: 1, moves: { 'd-1': '1 over root x is squared and lands inside the bracket as 1 over x.' } },
         { say: 'Multiply 4 x into the bracket.', step: 2, moves: { 'f-1': '4 x multiplies each term: times 1 gives 4 x, and times 1 over x gives 4. The x cancels.' } },
         { say: 'Factor 4 x plus 4 as 4 times x plus 1, and take the root. The root of 4 is 2, so the integrand is 2 times the root of x plus 1.', step: 3 },
