@@ -1139,24 +1139,25 @@ WIDGETS.unitcircle = (container, cfg) => {
 };
 
 // Rotating phasors and the sinusoids they generate (electrical engineering).
-// cfg: { phasors:[{amp, phase (degrees), label, color}], omega (rad/s, default 2π), showSum, T (seconds shown) }
+// cfg: { phasors:[{amp, phase (degrees), label, color, inSum (default true; false = drawn from the origin, left out of the sum)}], omega (rad/s, default 2π), showSum, T (seconds shown) }
 WIDGETS.phasor = (container, cfg) => {
   const { stage, controls, readout } = frame(container, cfg);
   const ph = (cfg.phasors || [{ amp: 1, phase: 0, label: 'V' }]).map((p, i) => ({ ...p, color: p.color || pal(i) }));
   const omega = cfg.omega ?? 2 * Math.PI;
   const T = cfg.T ?? 2 * (2 * Math.PI / omega);
+  const S = ph.filter((p) => p.inSum !== false);
   let t = 0, showSum = cfg.showSum ?? ph.length > 1;
   const row = h('div', { class: 'widget-row' });
   stage.appendChild(row);
   const L = h('div'), R = h('div');
   row.append(L, R);
-  const amax = Math.max(...ph.map((p) => p.amp), showSum ? Math.hypot(ph.reduce((s, p) => s + p.amp * Math.cos(p.phase * Math.PI / 180), 0), ph.reduce((s, p) => s + p.amp * Math.sin(p.phase * Math.PI / 180), 0)) : 0) * 1.2 || 1;
+  const amax = Math.max(...ph.map((p) => p.amp), showSum ? Math.hypot(S.reduce((s, p) => s + p.amp * Math.cos(p.phase * Math.PI / 180), 0), S.reduce((s, p) => s + p.amp * Math.sin(p.phase * Math.PI / 180), 0)) : 0) * 1.2 || 1;
   const pc = new Plot(L, { height: 280, axisEqual: true, xlabel: 'Re', ylabel: 'Im' });
   pc.setView(-amax, amax, -amax, amax);
   const pg = new Plot(R, { height: 280, xlabel: 't' });
   pg.setView(0, T, -amax, amax);
-  const sumRe = () => ph.reduce((s, p) => s + p.amp * Math.cos(omega * t + p.phase * Math.PI / 180), 0);
-  const sumIm = () => ph.reduce((s, p) => s + p.amp * Math.sin(omega * t + p.phase * Math.PI / 180), 0);
+  const sumRe = () => S.reduce((s, p) => s + p.amp * Math.cos(omega * t + p.phase * Math.PI / 180), 0);
+  const sumIm = () => S.reduce((s, p) => s + p.amp * Math.sin(omega * t + p.phase * Math.PI / 180), 0);
   pc.onDraw((pl) => {
     const rc = amax / 1.2;
     pl.fn((x) => Math.sqrt(Math.max(0, rc * rc - x * x)), { color: col.muted, width: 0.6, alpha: 0.4, from: -rc, to: rc, samples: 400 });
@@ -1165,14 +1166,15 @@ WIDGETS.phasor = (container, cfg) => {
     ph.forEach((p) => {
       const ang = omega * t + p.phase * Math.PI / 180;
       const x = p.amp * Math.cos(ang), y = p.amp * Math.sin(ang);
-      if (showSum) { pl.arrow(ox, oy, ox + x, oy + y, { color: p.color, width: 2.5 }); ox += x; oy += y; } else pl.arrow(0, 0, x, y, { color: p.color, width: 2.5 });
-      if (!showSum) pl.segment(x, y, x, 0, { color: p.color, width: 1, dash: [3, 3] });
+      const chain = showSum && p.inSum !== false;
+      if (chain) { pl.arrow(ox, oy, ox + x, oy + y, { color: p.color, width: 2.5 }); ox += x; oy += y; } else pl.arrow(0, 0, x, y, { color: p.color, width: 2.5 });
+      if (!chain) pl.segment(x, y, x, 0, { color: p.color, width: 1, dash: [3, 3] });
     });
     if (showSum) { pl.arrow(0, 0, sumRe(), sumIm(), { color: col.c, width: 3 }); pl.segment(sumRe(), sumIm(), sumRe(), 0, { color: col.c, width: 1, dash: [3, 3] }); }
   });
   pg.onDraw((pl) => {
     ph.forEach((p) => pl.fn((tt) => p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), { color: p.color, width: 2, from: 0, to: T }));
-    if (showSum) pl.fn((tt) => ph.reduce((s, p) => s + p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), 0), { color: col.c, width: 3, from: 0, to: T });
+    if (showSum) pl.fn((tt) => S.reduce((s, p) => s + p.amp * Math.cos(omega * tt + p.phase * Math.PI / 180), 0), { color: col.c, width: 3, from: 0, to: T });
     pl.vline(t, { color: col.muted });
   });
   const update = () => {
@@ -1180,7 +1182,7 @@ WIDGETS.phasor = (container, cfg) => {
     const parts = ph.map((p) => `<span style="color:${p.color}">$${p.label || 'V'} = ${fmtNum(p.amp, 3)}\\angle ${fmtNum(p.phase, 1)}^\\circ$</span>`);
     let msg = `${parts.join(', ')}. The real part of the rotating vector $\\mathbf{V}e^{j\\omega t}$ is the signal $v(t) = |V|\\cos(\\omega t + \\varphi)$.`;
     if (showSum) {
-      const re = ph.reduce((s, p) => s + p.amp * Math.cos(p.phase * Math.PI / 180), 0), im = ph.reduce((s, p) => s + p.amp * Math.sin(p.phase * Math.PI / 180), 0);
+      const re = S.reduce((s, p) => s + p.amp * Math.cos(p.phase * Math.PI / 180), 0), im = S.reduce((s, p) => s + p.amp * Math.sin(p.phase * Math.PI / 180), 0);
       msg += ` Sum (green): $${fmtNum(Math.hypot(re, im), 3)}\\angle ${fmtNum(Math.atan2(im, re) * 180 / Math.PI, 1)}^\\circ$ — adding sinusoids of the same frequency is adding complex numbers.`;
     }
     setReadout(readout, msg);

@@ -11,7 +11,7 @@ const SEP = new Set(['\\quad', '\\qquad']);
 const SYM = {
   '\\cdot': '*', '\\times': '*', '\\div': '/', '\\le': '<=', '\\leq': '<=', '\\ge': '>=', '\\geq': '>=', '\\ne': '!=', '\\neq': '!=',
   '\\approx': '~', '\\to': '->', '\\rightarrow': '->', '\\Rightarrow': '=>', '\\implies': '=>', '\\iff': '<=>', '\\Longleftrightarrow': '<=>',
-  '\\pm': '+-', '\\infty': 'inf', '\\cdots': '...', '\\ldots': '...', '\\dots': '...', '\\cup': 'U', '\\in': ' in ', '\\circ': ' o ',
+  '\\pm': '+-', '\\infty': 'inf', '\\cdots': '...', '\\ldots': '...', '\\dots': '...', '\\cup': 'U', '\\in': ' in ', '\\circ': ' o ', '\\angle': ' angle ',
   '\\{': '{', '\\}': '}', '\\%': '%', '\\int': 'int', '\\lim': 'lim', '\\sum': 'sum', '\\max': 'max', '\\min': 'min',
 };
 const NAMED = new Set(['pi', 'tau', 'theta', 'rho', 'mu', 'xi', 'alpha', 'beta', 'omega', 'Omega', 'Delta', 'Phi', 'varepsilon', 'varphi', 'phi', 'epsilon', 'lambda', 'sigma', 'gamma', 'delta', 'eta', 'zeta', 'kappa', 'nu', 'psi', 'chi', 'Gamma', 'Lambda', 'Sigma', 'Theta', 'Psi',
@@ -57,7 +57,7 @@ function plainOf(items) {
     if (DROP.has(t) || SEP.has(t)) { if ((t === '\\left' || t === '\\right') && items[k + 1] === '.') k++; continue; }
     if (t === '\\frac' || t === '\\dfrac' || t === '\\tfrac') { out.push(`${paren(plainOf(argAt(items, k + 1)))}/${paren(plainOf(argAt(items, k + 2)))}`); k += 2; continue; }
     if (t === '\\sqrt') { if (items[k + 1] === '[') throw new Unsupported('nth root'); out.push(`sqrt(${plainOf(argAt(items, k + 1))})`); k++; continue; }
-    if (t === '^' || t === '_') { out.push(t + paren(plainOf(argAt(items, k + 1)))); k++; continue; }
+    if (t === '^' || t === '_') { const a = plainOf(argAt(items, k + 1)); out.push(t === '^' && a.trim() === 'o' ? 'deg' : t + paren(a)); k++; continue; } // ^\circ is typed as deg
     if (WRAP.has(t)) { out.push(raw(argAt(items, k + 1))); k++; continue; }
     if (SYM[t] !== undefined) { out.push(SYM[t]); continue; }
     if (t[0] === '\\') { const n = t.slice(1); if (NAMED.has(n)) { out.push(n); continue; } throw new Unsupported(t); }
@@ -142,7 +142,7 @@ const plainUnits = (g) => plainOf(g.flatMap((u) => u.items)).trim();
 
 // ------------------------------------------------------------------ checking
 
-const UNI = { '·': '*', '×': '*', '∗': '*', '⋅': '*', '÷': '/', '−': '-', '–': '-', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '→': '->', '⇒': '=>', '⇔': '<=>', '∞': 'inf', '±': '+-',
+const UNI = { '·': '*', '×': '*', '∗': '*', '⋅': '*', '÷': '/', '−': '-', '–': '-', '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~', '→': '->', '⇒': '=>', '⇔': '<=>', '∞': 'inf', '±': '+-', '∠': 'angle', '°': 'deg',
   '⁰': '^0', '¹': '^1', '²': '^2', '³': '^3', '⁴': '^4', '⁵': '^5', '⁶': '^6', '⁷': '^7', '⁸': '^8', '⁹': '^9', '√': 'sqrt', '∫': 'int', '∑': 'sum', 'Σ': 'sum',
   'π': 'pi', 'τ': 'tau', 'θ': 'theta', 'ρ': 'rho', 'µ': 'mu', 'μ': 'mu', 'ξ': 'xi', 'α': 'alpha', 'β': 'beta', 'ω': 'omega', 'Ω': 'Omega', 'Δ': 'Delta', 'Φ': 'Phi', 'φ': 'varphi', 'ε': 'varepsilon' };
 const UNI_RE = new RegExp(`[${Object.keys(UNI).join('')}]`, 'g');

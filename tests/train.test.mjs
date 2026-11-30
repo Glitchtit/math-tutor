@@ -84,3 +84,8 @@ test('a whole line given at once (AI-read handwriting) matches every drill line'
     assert.equal(r.typoAt, -1, `${d.key}: ${L.tex}`);
   }
 });
+
+test('polar form: \\angle and ^\\circ convert, unicode ∠ and ° are accepted', () => {
+  assert.equal(texToPlain(String.raw`V = 230\angle 30^\circ`), 'V=230 angle 30deg');
+  assert.ok(checkChunk('230∠30°', '230 angle 30deg').ok);
+});

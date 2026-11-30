@@ -109,7 +109,7 @@ unless stated. Parameters declared in `params` can be used in expressions and be
 | `sequence` | `a` (in n) or `recursive: {a1, next (in a,n)}`, `nmax`, `L?`, `Ltex?`, `ylim?` |
 | `series` | `term` (in n), `n0`, `nmax`, `N?`, `sum?`, `sumTex?`, `integralTest?` (in x), `alternating?`, `view?` |
 | `taylor` | `f`, `coef` (Taylor coefficient c_k, in k), `a`, `nmax`, `n?`, `R?`, `Rtex?`, `at?`, `xlim`, `ylim` |
-| `phasor` | `phasors: [{amp, phase (deg), label, color?}]`, `omega?`, `showSum?`, `T?` |
+| `phasor` | `phasors: [{amp, phase (deg), label, color?, inSum?}]`, `omega?`, `showSum?`, `T?` — with `showSum` the phasors are chained tip-to-tail; `inSum: false` draws one (e.g. a current) from the origin and leaves it out of the sum |
 
 ## Derivations: the `derive` block
 
@@ -171,7 +171,7 @@ solutions. (The assignment-level Live Script `solution` and `writeupTemplate` st
 
 ### Train drills (automatic)
 
-The module's **Train** page (`#/module/<id>/train`, between Learn and Assignments) turns every `derive` block in the module's lessons into a typing drill (`js/train-core.js`). The student types each line one chunk at a time: a tagged `\T{}` term together with the operator in front of it, or a relation together with its right-hand side. They type plain text (`(x+1)/(x-1)`, `x^(n+1)`, `int_a^b f dx`, `lim_(x->0)`). Drills have three rounds: Copy, Cover and Recall.
+The module's **Train** page (`#/module/<id>/train`, between Learn and Assignments) turns every `derive` block in the module's lessons into a typing drill (`js/train-core.js`). The student types each line one chunk at a time: a tagged `\T{}` term together with the operator in front of it, or a relation together with its right-hand side. They type plain text (`(x+1)/(x-1)`, `x^(n+1)`, `int_a^b f dx`, `lim_(x->0)`, polar form `230 angle 30deg` or `230∠30°`). Drills have three rounds: Copy, Cover and Recall.
 
 You don't author drills: good tags and clear step labels make good drills. A line is skipped if it uses `\underbrace`, `\begin`, `\binom`, `\overset`, `\xrightarrow`, `\lceil`, `\overline`, `\not` or `\bar`. `npm test` checks that at least 85% of derive lines convert.
 

@@ -181,3 +181,22 @@ test('linear solve for partial fractions', () => {
   near(r.m.getVar('c').re[0], 2);
   near(r.m.getVar('c').re[1], -1);
 });
+
+test('complex matrix literals, backslash and inv (nodal analysis)', () => {
+  const r = run('Y = [10 -10 0; -10 10 10j; 0 10j -10j];\nI = [5; 0; 5];\nV = Y\\I;\nW = inv(Y)*I;\nx = [1 2]/[3 1; 1+1j 2];');
+  assert.deepEqual(r.errors, []);
+  const V = r.m.getVar('V'), W = r.m.getVar('W'), x = r.m.getVar('x');
+  [[0.5, -1], [0, -1], [0, -0.5]].forEach(([re, im], k) => { near(V.re[k], re); near(V.im[k], im); near(W.re[k], re); near(W.im[k], im); });
+  near(x.re[0] * 3 + x.re[1] - x.im[1], 1); // real part of x*[3; 1+1j] = 1
+});
+
+test('complex diag, 2-D subscripted assignment, growth and .\' vs \'', () => {
+  const r = run("D = diag([1 2j]);\nd = diag(D);\nA = zeros(2);\nA(1,2) = 2j;\nA(3,3) = 1;\nv = [1j 2];\nv(4) = 3;\nz = [1+2j 3];\nt = z.';\nc = z';");
+  assert.deepEqual(r.errors, []);
+  const g = (n) => r.m.getVar(n);
+  near(g('D').im[3], 2); near(g('d').im[1], 2);
+  near(g('A').im[3], 2); assert.equal(g('A').r, 3); near(g('A').re[8], 1);
+  near(g('v').im[0], 1); near(g('v').re[3], 3);
+  near(g('t').im[0], 2); near(g('c').im[0], -2);
+  const p = run('q = prod([0.3j 0.6j]);').m.getVar('q'); near(p.re[0], -0.18);
+});

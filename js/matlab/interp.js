@@ -115,6 +115,20 @@ function transpose(a, conj = true) {
 
 function rowsOf(m) { const rows = []; for (let i = 0; i < m.r; i++) { const row = []; for (let j = 0; j < m.c; j++) row.push(m.at(i, j)); rows.push(row); } return rows; }
 function fromRows(rows) { const r = rows.length, c = r ? rows[0].length : 0; const m = new Mat(r, c); rows.forEach((row, i) => row.forEach((v, j) => m.set(i, j, v))); return m; }
+// a \ b; complex systems are solved as the real block system [Ar -Ai; Ai Ar][xr; xi] = [br; bi]
+function solveMat(a, b) {
+  if (!a.im && !b.im) return fromRows(solveLinear(rowsOf(a), rowsOf(b), a.r, b.c));
+  const n = a.r, m = b.c, im = (M, i, j) => (M.im ? M.im[j * M.r + i] : 0);
+  const A = [], B = [];
+  for (let i = 0; i < 2 * n; i++) {
+    const r = i % n, lower = i >= n;
+    A.push(Array.from({ length: 2 * n }, (_, k) => { const c = k % n, right = k >= n; return lower === right ? a.at(r, c) : (lower ? 1 : -1) * im(a, r, c); }));
+    B.push(Array.from({ length: m }, (_, k) => (lower ? im(b, r, k) : b.at(r, k))));
+  }
+  const X = solveLinear(A, B, 2 * n, m), out = new Mat(n, m, null, new Float64Array(n * m));
+  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { out.set(i, k, X[i][k]); out.im[k * n + i] = X[n + i][k]; }
+  return out;
+}
 
 function binaryOp(op, av, bv) {
   if ((av instanceof Str || bv instanceof Str) && op === '+') {
@@ -147,15 +161,14 @@ function binaryOp(op, av, bv) {
       }
       if (b.r === b.c && a.c === b.c) {
         // a / b = (b' \ a')'
-        const sol = solveLinear(rowsOf(transpose(b)), rowsOf(transpose(a)), b.r, a.r);
-        return transpose(fromRows(sol));
+        return transpose(solveMat(transpose(b, false), transpose(a, false)), false);
       }
       throw new MatlabError('Matrix dimensions must agree. To divide each element of an array individually, use RDIVIDE (./).');
     case '\\':
       if (a.isScalar()) return broadcast(b, a, (x, y) => x / y, cdiv);
       if (a.r !== a.c) throw new MatlabError('Only square systems are supported by \\ in this sandbox.');
       if (a.r !== b.r) throw new MatlabError('Matrix dimensions must agree.');
-      return fromRows(solveLinear(rowsOf(a), rowsOf(b), a.r, b.c));
+      return solveMat(a, b);
     case '^':
       if (a.isScalar() && b.isScalar()) return powElementwise(a, b);
       if (b.isScalar() && a.r === a.c && Number.isInteger(b.re[0]) && b.re[0] >= 0) {
@@ -248,8 +261,10 @@ function indexSet(base, args, val) {
     const maxK = Math.max(-1, ...idx);
     if (maxK >= m.n) {
       // grow (vectors only)
+      const old = m;
       if (m.n === 0) m = new Mat(1, maxK + 1);
-      else if (m.r === 1) { const g = new Mat(1, maxK + 1); g.re.set(m.re); m = g; } else if (m.c === 1) { const g = new Mat(maxK + 1, 1); g.re.set(m.re); m = g; } else throw new MatlabError('Attempt to grow array along ambiguous dimension.');
+      else if (m.r === 1) { m = new Mat(1, maxK + 1); m.re.set(old.re); } else if (m.c === 1) { m = new Mat(maxK + 1, 1); m.re.set(old.re); } else throw new MatlabError('Attempt to grow array along ambiguous dimension.');
+      if (old.im) { m.im = new Float64Array(m.n); m.im.set(old.im); }
     }
     if (v.im && !m.im) m.im = new Float64Array(m.n);
     idx.forEach((k, t) => { m.re[k] = v.re[v.n === 1 ? 0 : t]; if (m.im) m.im[k] = v.im ? v.im[v.n === 1 ? 0 : t] : 0; });
@@ -260,12 +275,14 @@ function indexSet(base, args, val) {
     const R = Math.max(m.r, ...ri.map((x) => x + 1)), C = Math.max(m.c, ...ci.map((x) => x + 1));
     if (R !== m.r || C !== m.c) {
       const g = new Mat(R, C);
-      for (let i = 0; i < m.r; i++) for (let j = 0; j < m.c; j++) g.set(i, j, m.at(i, j));
+      if (m.im) g.im = new Float64Array(R * C);
+      for (let i = 0; i < m.r; i++) for (let j = 0; j < m.c; j++) { g.set(i, j, m.at(i, j)); if (m.im) g.im[j * R + i] = m.im[j * m.r + i]; }
       m = g;
     }
     if (v.n !== 1 && v.n !== ri.length * ci.length) throw new MatlabError('Unable to perform assignment because the size of the left side and the size of the right side differ.');
     let t = 0;
-    ci.forEach((j) => ri.forEach((i) => { m.set(i, j, v.re[v.n === 1 ? 0 : t]); t++; }));
+    if (v.im && !m.im) m.im = new Float64Array(m.n);
+    ci.forEach((j) => ri.forEach((i) => { const s = v.n === 1 ? 0 : t; m.set(i, j, v.re[s]); if (m.im) m.im[j * m.r + i] = v.im ? v.im[s] : 0; t++; }));
     return m;
   }
   throw new MatlabError('Only 1-D and 2-D indexing is supported.');
@@ -302,9 +319,13 @@ function concat(rows) {
   for (const m of rowMats) if (m.c !== c) throw new MatlabError('Dimensions of arrays being concatenated are not consistent.');
   const r = rowMats.reduce((s, m) => s + m.r, 0);
   const out = new Mat(r, c);
+  if (rowMats.some((m) => m.im)) out.im = new Float64Array(r * c);
   let ro = 0;
   for (const m of rowMats) {
-    for (let i = 0; i < m.r; i++) for (let j = 0; j < c; j++) out.set(ro + i, j, m.at(i, j));
+    for (let i = 0; i < m.r; i++) for (let j = 0; j < c; j++) {
+      out.set(ro + i, j, m.at(i, j));
+      if (m.im) out.im[j * r + ro + i] = m.im[j * m.r + i];
+    }
     ro += m.r;
   }
   return out;
@@ -684,7 +705,7 @@ export class Matlab {
         }
         const o = map(toMat(v), (x) => +(x === 0)); o.logical = true; return [o];
       }
-      case 'transpose': return [transpose(toMat(this.evalExpr(e.operand, env, 1)))];
+      case 'transpose': return [transpose(toMat(this.evalExpr(e.operand, env, 1)), !e.plain)];
       case 'range': {
         const a = toNumber(this.evalExpr(e.start, env, 1), 'range start');
         const st = e.step ? toNumber(this.evalExpr(e.step, env, 1), 'range step') : 1;
@@ -888,7 +909,7 @@ export function exprToSource(e) {
     case 'paren': return `(${p(e.expr)})`;
     case 'bin': return `${p(e.l)}${e.op}${p(e.r)}`;
     case 'unary': return `${e.op}${p(e.operand)}`;
-    case 'transpose': return `${p(e.operand)}'`;
+    case 'transpose': return `${p(e.operand)}${e.plain ? ".'" : "'"}`;
     case 'range': return e.step ? `${p(e.start)}:${p(e.step)}:${p(e.stop)}` : `${p(e.start)}:${p(e.stop)}`;
     case 'index': return `${p(e.obj)}${e.brace ? '{' : '('}${e.args.map((a) => (a.type === 'colon' ? ':' : p(a))).join(',')}${e.brace ? '}' : ')'}`;
     case 'field': return `${p(e.obj)}.${e.name}`;
@@ -1114,8 +1135,8 @@ const BUILTINS = {
   flipud(args) { const m = toMat(args[0]); const o = new Mat(m.r, m.c); for (let i = 0; i < m.r; i++) for (let j = 0; j < m.c; j++) o.set(m.r - 1 - i, j, m.at(i, j)); return o; },
   diag(args) {
     const m = toMat(args[0]);
-    if (m.isVector()) { const o = new Mat(m.n, m.n); for (let k = 0; k < m.n; k++) o.set(k, k, m.re[k]); return o; }
-    const n = Math.min(m.r, m.c); const o = new Mat(n, 1); for (let k = 0; k < n; k++) o.re[k] = m.at(k, k); return o;
+    if (m.isVector()) { const o = new Mat(m.n, m.n); if (m.im) o.im = new Float64Array(m.n * m.n); for (let k = 0; k < m.n; k++) { o.set(k, k, m.re[k]); if (m.im) o.im[k * m.n + k] = m.im[k]; } return o; }
+    const n = Math.min(m.r, m.c); const o = new Mat(n, 1); if (m.im) o.im = new Float64Array(n); for (let k = 0; k < n; k++) { o.re[k] = m.at(k, k); if (m.im) o.im[k] = m.im[k * m.r + k]; } return o;
   },
 
   // size queries
@@ -1132,7 +1153,7 @@ const BUILTINS = {
 
   // reductions
   sum(args) { const m = toMat(args[0]); if (m.im) { let a = 0, b = 0; for (let k = 0; k < m.n; k++) { a += m.re[k]; b += m.im[k]; } return Mat.scalar(a, b); } return reduceDim(m, (s, x) => s + x, 0); },
-  prod(args) { return reduceDim(toMat(args[0]), (s, x) => s * x, 1); },
+  prod(args) { const m = toMat(args[0]); if (m.im) { let a = 1, b = 0; for (let k = 0; k < m.n; k++) [a, b] = [a * m.re[k] - b * m.im[k], a * m.im[k] + b * m.re[k]]; return Mat.scalar(a, b); } return reduceDim(m, (s, x) => s * x, 1); }, // shortcut: complex reduces the whole array like sum does, not per column
   mean(args) { const m = toMat(args[0]); const s = reduceDim(m, (a, x) => a + x, 0); const n = m.isVector() ? m.n : m.r; return map(s, (x) => x / n); },
   cumsum(args) { const m = toMat(args[0]); const o = m.clone(); o.logical = false; if (m.isVector()) { for (let k = 1; k < m.n; k++) o.re[k] += o.re[k - 1]; } else for (let j = 0; j < m.c; j++) for (let i = 1; i < m.r; i++) o.set(i, j, o.at(i, j) + o.at(i - 1, j)); return o; },
   cumprod(args) { const m = toMat(args[0]); const o = m.clone(); for (let k = 1; k < m.n; k++) o.re[k] *= o.re[k - 1]; return o; },
@@ -1165,7 +1186,7 @@ const BUILTINS = {
   dot(args) { const a = toMat(args[0]), b = toMat(args[1]); if (a.n !== b.n) throw sizeErr(); let s = 0; for (let k = 0; k < a.n; k++) s += a.re[k] * b.re[k]; return Mat.scalar(s); },
   cross(args) { const a = toMat(args[0]).re, b = toMat(args[1]).re; return Mat.fromArray([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]); },
   det(args) { const m = toMat(args[0]); if (m.r !== m.c) throw new MatlabError('Matrix must be square.'); const A = rowsOf(m); let d = 1; const n = m.r; for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r; if (A[p][c] === 0) return Mat.scalar(0); if (p !== c) { [A[p], A[c]] = [A[c], A[p]]; d = -d; } d *= A[c][c]; for (let r = c + 1; r < n; r++) { const f = A[r][c] / A[c][c]; for (let k = c; k < n; k++) A[r][k] -= f * A[c][k]; } } return Mat.scalar(d); },
-  inv(args) { const m = toMat(args[0]); if (m.r !== m.c) throw new MatlabError('Matrix must be square.'); const I = []; for (let i = 0; i < m.r; i++) { I.push(Array.from({ length: m.r }, (_, j) => +(i === j))); } return fromRows(solveLinear(rowsOf(m), I, m.r, m.r)); },
+  inv(args) { const m = toMat(args[0]); if (m.r !== m.c) throw new MatlabError('Matrix must be square.'); const I = []; for (let i = 0; i < m.r; i++) { I.push(Array.from({ length: m.r }, (_, j) => +(i === j))); } return solveMat(m, fromRows(I)); },
   mod(args) { return broadcast(toMat(args[0]), toMat(args[1]), (a, b) => (b === 0 ? a : a - Math.floor(a / b) * b)); },
   rem(args) { return broadcast(toMat(args[0]), toMat(args[1]), (a, b) => (b === 0 ? a : a - Math.trunc(a / b) * b)); },
   atan2(args) { return broadcast(toMat(args[0]), toMat(args[1]), Math.atan2); },

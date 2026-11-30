@@ -494,8 +494,9 @@ class Parser {
         continue;
       }
       if (!lvalueOnly && (this.isOp("'") || this.isOp(".'"))) {
+        const plain = this.isOp(".'");
         this.next();
-        e = { type: 'transpose', operand: e };
+        e = { type: 'transpose', operand: e, plain };
         continue;
       }
       break;
