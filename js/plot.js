@@ -46,8 +46,8 @@ function figColor(c) {
   return c;
 }
 
-function cssVar(name, fallback) {
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function cssVar(name, fallback, el = document.documentElement) {
+  const v = getComputedStyle(el).getPropertyValue(name).trim();
   return v || fallback;
 }
 
@@ -78,12 +78,14 @@ export class Plot {
       const dark = isDarkFigure();
       return { bg: cssVar('--fig-bg', '#ffffff'), axis: dark ? '#b8c2d0' : '#262626', grid: dark ? '#262e3a' : '#e6e6e6', text: cssVar('--fig-text', '#262626'), muted: dark ? '#9aa6b8' : '#6b6b6b' };
     }
+    // read from the plot's own box, so a surrounding page part (the lecture board) can restyle its plots
+    const el = this.container?.isConnected ? this.container : document.documentElement;
     return {
-      bg: cssVar('--plot-bg', '#ffffff'),
-      axis: cssVar('--plot-axis', '#333'),
-      grid: cssVar('--plot-grid', '#e8e8e8'),
-      text: cssVar('--plot-text', '#222'),
-      muted: cssVar('--text-muted', '#777'),
+      bg: cssVar('--plot-bg', '#ffffff', el),
+      axis: cssVar('--plot-axis', '#333', el),
+      grid: cssVar('--plot-grid', '#e8e8e8', el),
+      text: cssVar('--plot-text', '#222', el),
+      muted: cssVar('--text-muted', '#777', el),
     };
   }
 
@@ -129,6 +131,7 @@ export class Plot {
 
   clear() {
     const c = this.colors();
+    this.ctx.clearRect(0, 0, this.w, this.h); // a transparent background (the lecture board) must still wipe the last frame
     this.ctx.fillStyle = c.bg;
     this.ctx.fillRect(0, 0, this.w, this.h);
   }
@@ -194,12 +197,17 @@ export class Plot {
   stroke(style = {}) {
     const ctx = this.ctx;
     ctx.strokeStyle = style.color || cssVar('--accent', '#2563eb');
-    ctx.lineWidth = style.width || 2;
+    // the lecture board draws curves thicker and glowing (--plot-line, --plot-glow on the plot's box)
+    const el = this.container?.isConnected ? this.container : document.documentElement;
+    const scale = parseFloat(cssVar('--plot-line', '1', el)) || 1, glow = parseFloat(cssVar('--plot-glow', '0', el)) || 0;
+    ctx.lineWidth = (style.width || 2) * scale;
+    if (glow && !style.dash?.length) { ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = glow; }
     ctx.setLineDash(style.dash || []);
     ctx.globalAlpha = style.alpha ?? 1;
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
   }
 
   polyline(xs, ys, style = {}) {

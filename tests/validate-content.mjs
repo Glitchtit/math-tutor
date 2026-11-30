@@ -288,10 +288,30 @@ function findLesson(ref, m) {
 const plain = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
 // Lecture beats (CONTENT.md "Lectures"): spoken lines, what lands on the board, derive steps, slider moves.
-export function validateLecture(l, where, issues) {
+// the glyphs a formula shows, run together (what the lecture's `mark` is matched against)
+const DE = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'", '&nbsp;': '' };
+function glyphText(tex) {
+  try {
+    const html = katex.renderToString(String(tex), { throwOnError: false, strict: 'ignore', displayMode: true, trust: KATEX_TRUST, macros: { ...TAG_MACROS } });
+    return html.slice(html.indexOf('katex-html')).replace(/<[^>]+>/g, '').replace(/&[#\w]+;/g, (e) => DE[e] ?? '').replace(/[\s​]/g, '');
+  } catch { return ''; }
+}
+const htmlText = (html) => String(html || '').split(/(\$[^$]+\$)/).map((p) => (p.startsWith('$') ? glyphText(p.slice(1, -1)) : plain(p).replace(/\s/g, ''))).join('');
+function boardText(b) {
+  if (!b) return '';
+  if (b.type === 'board') return glyphText(b.tex || '') + htmlText(b.title) + htmlText(b.html);
+  if (b.type === 'derive') return [b.given, ...resolveSteps(b).flatMap((st) => [st.from, st.to])].filter(Boolean).map(glyphText).join('') + htmlText(b.title);
+  return '';
+}
+const STAGE_PROSE = new Set(['callout', 'text', 'refresher']);
+const EXERCISES = new Set(['guided', 'quiz', 'blanks', 'reveal', 'examquiz', 'answer']);
+
+// strict (the video-lecture standard, EE course): prose blocks never go on the board, and every
+// beat puts something new in front of the student, except the debrief right after an exercise
+export function validateLecture(l, where, issues, strict = false) {
   const blocks = l.blocks || [];
   const shown = new Set();
-  let steps = null, stepAt = -1, widget = null;
+  let steps = null, stepAt = -1, widget = null, scene = '', prevExercise = false;
   l.lecture.forEach((beat, i) => {
     const w = `${where} lecture[${i}]`;
     if (typeof beat.say !== 'string' || !beat.say.trim()) issues.push(`${w}: needs "say" (the spoken line)`);
@@ -314,6 +334,28 @@ export function validateLecture(l, where, issues) {
       validateBlocks([b], `${w} show`, issues);
       if (['board', 'text'].includes(b.type) && plain(b.html).length > 200) issues.push(`${w}: board text is ${plain(b.html).length} characters — keep the board short (≤ 200), say the rest`);
     }
+    if (beat.clear) scene = '';
+    scene += boardText(b);
+    if (beat.write !== undefined) {
+      const wr = typeof beat.write === 'string' ? { tex: beat.write } : beat.write;
+      if (!wr || typeof wr !== 'object' || !(wr.tex || wr.html)) issues.push(`${w}: write is a formula (string) or { tex, html }`);
+      else {
+        if (wr.tex) mathIn(`$$${wr.tex}$$`, `${w} write`, issues);
+        if (plain(wr.html).length > 200) issues.push(`${w}: write text is ${plain(wr.html).length} characters — keep the board short (≤ 200)`);
+        scene += boardText({ type: 'board', ...wr });
+      }
+    }
+    for (const m of [].concat(beat.mark ?? [])) {
+      if (typeof m !== 'string' || !m.trim()) issues.push(`${w}: mark is the text of something on the board (or a list of them)`);
+      else if (!scene.includes(m.replace(/\s/g, ''))) issues.push(`${w}: mark "${m}" is not on the board of this section (glyphs run together, e.g. "Vm" for V_m)`);
+    }
+    if (beat.mark !== undefined && beat.step !== undefined) issues.push(`${w}: mark cannot go with step (the derivation circles its own moving terms)`);
+    if (strict) {
+      if (b && STAGE_PROSE.has(b.type)) issues.push(`${w}: a ${b.type} is prose — on the lecture board put the key formula or two or three words on a board (show/write) and say the rest`);
+      const acts = b || beat.step !== undefined || beat.set || beat.write !== undefined || beat.mark !== undefined;
+      if (!acts && !prevExercise) issues.push(`${w}: nothing changes on the board while this line is spoken — write the number or formula it talks about (write), circle what it points at (mark), or show something`);
+    }
+    prevExercise = !!(b && EXERCISES.has(b.type));
     if (b && (b.type === 'derive' || b.type === 'steps')) { steps = b; stepAt = -1; }
     if (b && b.type === 'widget') widget = b;
     for (const m of Object.values(beat.moves || {})) if (typeof m !== 'string' || !m.trim() || /[$\\{}]/.test(m)) issues.push(`${w}: moves lines are spoken aloud — plain words, no $, \\, { or }: "${String(m).slice(0, 60)}"`);
@@ -369,7 +411,7 @@ export function validateModule(m) {
       seen.add(kind + l.id);
       if (!/^[a-z0-9-]+$/.test(l.id)) issues.push(`${w}: id "${l.id}" should be lowercase-kebab`);
       validateBlocks(l.blocks, `${w} ${kind}/${l.id}`, issues);
-      if (l.lecture) validateLecture(l, `${w} ${kind}/${l.id}`, issues);
+      if (l.lecture) validateLecture(l, `${w} ${kind}/${l.id}`, issues, m.course === 'ee');
     }
   }
   for (const a of m.assignments || []) {

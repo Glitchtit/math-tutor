@@ -60,3 +60,51 @@ export function alignWords(text, heard, duration) {
   }
   return t.map((x) => Math.round(x * 100) / 100);
 }
+
+// Which spoken word names each glyph of a formula being written: glyphs (their text) and, per word,
+// the glyphs it names (or null) are matched in order (longest common subsequence). A number word
+// ("314.16") names its first digit; a written word ("scale", "cos") is named by the same spoken word
+// (words, optional). Returns, per glyph, the index of its word or -1.
+const STOP = new Set(['and', 'the', 'of', 'to', 'in', 'is', 'at', 'by', 'on', 'for', 'with', 'from', 'into', 'over', 'or', 'an', 'as', 'it', 'its']);
+const plainWord = (w) => String(w || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+export function alignGlyphs(chars, wants, words = []) {
+  const n = chars.length, m = wants.length;
+  const hitAt = (g, j) => {
+    const c = chars[g], w = wants[j];
+    if (!c) return false;
+    if (w && w.some((x) => x === c || (/^\d/.test(x) && x[0] === c))) return true;
+    return plainWord(c).length > 1 && !STOP.has(plainWord(c)) && plainWord(c) === plainWord(words[j]);
+  };
+
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = hitAt(i, j) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const at = new Array(n).fill(-1);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (hitAt(i, j)) at[i++] = j++; else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return at;
+}
+
+// When (s into the line) each glyph is written: a named glyph as its word is spoken, the glyphs
+// before the first named one just ahead of it, the others right after the glyph before them
+// (step s apart). With nothing named, a steady hand done by three quarters of the line.
+// at: alignGlyphs result, ts: word start times, dur: line length (s).
+export function writeSchedule(at, ts, dur, step = 0.1) {
+  const n = at.length, T = new Array(n);
+  const named = [];
+  for (let g = 0; g < n; g++) if (at[g] >= 0 && ts[at[g]] !== undefined) named.push(g);
+  if (!named.length) {
+    const span = Math.min(0.75 * dur, 1 + n * 0.2);
+    for (let g = 0; g < n; g++) T[g] = (g * span) / Math.max(1, n);
+    return T;
+  }
+  let prev = -Infinity;
+  for (const g of named) { T[g] = Math.max(prev, ts[at[g]] - 0.1); prev = T[g]; }
+  const first = named[0];
+  for (let g = 0; g < first; g++) T[g] = Math.max(0, T[first] - (first - g) * step);
+  for (let k = 0; k < named.length; k++) {
+    const a = named[k], b = named[k + 1] ?? n;
+    for (let g = a + 1; g < b; g++) T[g] = b < n ? Math.min(T[a] + (g - a) * step, T[b]) : T[a] + (g - a) * step;
+  }
+  return T.map((x) => Math.min(x, 0.92 * dur));
+}

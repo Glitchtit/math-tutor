@@ -11,8 +11,27 @@ const shownAnswer = (a) => (typeof a === 'string' ? a.split('|')[0] : String(a.n
 export function renderFigure(b) {
   const fig = h('figure', { class: 'pefig blk-figure' });
   fig.innerHTML = b.svg;
+  subscriptLabels(fig);
   if (b.caption) fig.appendChild(prose(h('figcaption'), b.caption));
   return fig;
+}
+
+// "V_s", "X_{th}" in schematic labels: an italic letter with a real subscript
+function subscriptLabels(root) {
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const t of root.querySelectorAll('text')) {
+    if (t.children.length || !/[A-Za-z]_/.test(t.textContent)) continue;
+    const parts = t.textContent.split(/(?<![A-Za-z])([A-Za-z])_(\{[^}]*\}|[A-Za-z0-9]+)/);
+    t.textContent = '';
+    for (let k = 0; k < parts.length; k++) {
+      if (k % 3 === 0) { if (parts[k]) t.appendChild(document.createTextNode(parts[k])); continue; }
+      const span = document.createElementNS(NS, 'tspan');
+      span.textContent = parts[k];
+      if (k % 3 === 1) span.setAttribute('font-style', 'italic');
+      else { span.textContent = parts[k].replace(/^\{|\}$/g, ''); span.setAttribute('baseline-shift', 'sub'); span.setAttribute('font-size', '72%'); }
+      t.appendChild(span);
+    }
+  }
 }
 
 export function renderReveal(b, ctx, renderBlocks) {

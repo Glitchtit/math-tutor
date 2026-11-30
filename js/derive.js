@@ -4,6 +4,7 @@
 
 import { h, renderMath } from './util.js';
 import { TAG_MACROS, KATEX_TRUST, resolveSteps, tagParents, plan, colourSlot, route } from './derive-core.js';
+import { writeIn, drawOn, circle } from './write.js';
 
 const KIND_LABEL = { start: 'Start', sub: 'Substitute', both: 'Both sides', expand: 'Expand', factor: 'Factor', cancel: 'Cancel', calc: 'Calculate', calculus: 'Calculus', check: 'Check', result: 'Result' };
 const SLIDE_MS = 800;
@@ -191,7 +192,12 @@ export function renderDerive(b) {
 
   // onMove(termId) → { start, done }: the lecture narrates each term; it slides at `start`, the next waits for `done`
   async function playStep(S, fromPlayAll = false, onMove = null) {
-    if (busy || (playingAll && !fromPlayAll) || S.st.from === S.st.to) return; // nothing moves in a statement-only step
+    if (busy || (playingAll && !fromPlayAll)) return;
+    if (S.st.from === S.st.to) { // nothing moves in a statement-only step: it is just written
+      S.inner.classList.remove('await-play');
+      if (S.newL.style.opacity === '0') { S.newL.style.opacity = ''; await writeIn(S.newL); }
+      return;
+    }
     busy = true;
     try {
       const { inner, newL, oldL } = S;
@@ -233,14 +239,25 @@ export function renderDerive(b) {
       const slots = [...waiting.keys()];
       const fresh = [...newL.querySelectorAll('[data-t]')].filter((x) => !slots.some((t) => t === x || t.contains(x) || x.contains(t)));
       fresh.forEach((x) => x.classList.add('pending'));
-      newL.style.transition = 'opacity .3s'; newL.style.opacity = 1;
-      await wait(450);
+      // arrows draw on one by one as their term moves
+      S.svg.querySelectorAll('.derive-arrow, .derive-head-tip, .derive-lbl').forEach((x) => x.classList.add('undrawn'));
+      inner.classList.remove('await-play');
+      // the skeleton is written by hand, leaving gaps the terms then slide into
+      newL.style.transition = 'none'; newL.style.opacity = 1;
+      await writeIn(newL, { skip: '.pending' });
       for (const g of groups) {
         // wait for the voice to name the term before measuring: the view can scroll meanwhile
         const talk = onMove?.(g.id);
         await talk?.start;
         S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
-        S.svg.querySelectorAll(`[data-mv="${CSS.escape(g.id)}"]`).forEach((x) => x.classList.add('active'));
+        const mine = [...S.svg.querySelectorAll(`[data-mv="${CSS.escape(g.id)}"]`)];
+        mine.forEach((x) => x.classList.add('active'));
+        // circle the term, then draw its arrow to where it lands
+        const uncircle = circle(g.e, inner);
+        const arrows = mine.filter((x) => x.classList.contains('derive-arrow'));
+        arrows.forEach((x) => x.classList.remove('undrawn'));
+        await Promise.all(arrows.map((x) => drawOn(x)));
+        mine.forEach((x) => x.classList.remove('undrawn'));
         for (const [w, t] of g.clones) {
           // measure box, term and slot in the same frame: the lecture scrolls and lines reflow while a step plays
           const c = inner.getBoundingClientRect(), a = g.e.getBoundingClientRect(), z = t.getBoundingClientRect();
@@ -256,6 +273,7 @@ export function renderDerive(b) {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         g.clones.forEach(([w]) => { w.style.transform = w.dataset.tr; });
         await Promise.all([wait(SLIDE_MS + 50), talk?.done]);
+        uncircle();
         g.clones.forEach(([w], j) => {
           const t = g.targets[j];
           landed.set(t, [...(landed.get(t) || []), w]);
@@ -265,17 +283,19 @@ export function renderDerive(b) {
         await wait(GAP_MS);
       }
       S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
+      S.svg.querySelectorAll('.undrawn').forEach((x) => x.classList.remove('undrawn'));
       if (fresh.length) {
-        fresh.forEach((x) => { x.style.transition = 'opacity .4s'; x.classList.remove('pending'); });
-        await wait(450);
-        fresh.forEach((x) => { x.style.transition = ''; });
+        // results of the step (terms from nowhere) are written last
+        fresh.forEach((x) => x.classList.remove('pending'));
+        await writeIn(fresh);
       }
       oldL.querySelectorAll('.ghosted').forEach((e) => e.classList.remove('ghosted'));
       newL.style.transition = '';
     } finally {
       S.inner.querySelectorAll('.derive-clone').forEach((x) => x.remove());
       S.newL.querySelectorAll('.pending').forEach((x) => x.classList.remove('pending'));
-      S.inner.classList.remove('playing');
+      S.svg.querySelectorAll('.undrawn').forEach((x) => x.classList.remove('undrawn'));
+      S.inner.classList.remove('playing', 'await-play');
       busy = false;
     }
   }
@@ -308,7 +328,7 @@ export function renderDerive(b) {
       await new Promise((r) => requestAnimationFrame(r));
       draw(S);
       onReveal?.(S.li);
-      if (beforePlay) { S.newL.style.opacity = 0; await beforePlay(); }
+      if (beforePlay) { S.newL.style.opacity = 0; S.inner.classList.add('await-play'); await beforePlay(); }
       await playStep(S, false, onMove);
     } finally { revealing = false; }
   };

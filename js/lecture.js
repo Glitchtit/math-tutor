@@ -4,7 +4,8 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule } from './lecture-core.js';
+import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 
 let healthP = null;
 const health = () => (healthP ||= fetch('/api/health').then((r) => r.json()).catch(() => { healthP = null; return {}; }));
@@ -30,21 +31,35 @@ export function mountLecture(container, lesson, ctx) {
   let lastSteps = null; // latest derive/steps element on the board
   let lastWidget = null;
   const items = [];     // board element per beat (or null)
+  const writers = [];   // hand-writing per beat (what it puts on the board), driven by its spoken line
 
   const board = h('div', { class: 'lec-board' });
   const caption = h('div', { class: 'lec-caption', 'aria-live': 'polite' });
   const count = h('span', { class: 'lec-count muted small' });
-  const bar = h('div', { class: 'lec-progress' }, h('i'));
+  const bar = h('div', { class: 'lec-progress', title: 'Jump to a point in the lecture', role: 'slider', 'aria-label': 'Lecture position', tabindex: '-1' }, h('i'));
+  // section marks: every new board (clear) is a chapter on the timeline
+  beats.forEach((b, k) => { if (k && b.clear) bar.appendChild(h('b', { style: `left:${(100 * k) / beats.length}%` })); });
+  bar.addEventListener('click', (e) => { const r = bar.getBoundingClientRect(); unlockAudio(Math.floor(((e.clientX - r.left) / r.width) * beats.length)); go(Math.min(beats.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * beats.length))), true); });
   const btn = (label, title, onclick) => h('button', { class: 'btn btn-small btn-ghost', type: 'button', title, 'aria-label': title, onclick }, label);
   const playBtn = h('button', { class: 'btn btn-small btn-primary lec-play', type: 'button', onclick: () => (playing ? pause() : play()) }, '▶ Start lecture');
   const speedVal = h('span', { class: 'lec-speed-val' });
   const speedIn = h('input', { type: 'range', min: 0.75, max: 2, step: 0.05, value: speed, 'aria-label': 'Narration speed' });
-  speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = speed; ui(); });
+  speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = speed; setWriteSpeed(speed); ui(); });
+  setWriteSpeed(speed);
+  document.fonts?.load?.('700 24px Caveat').catch(() => {}); // the board hand: loaded before the first word is written
   const speedBtn = h('label', { class: 'lec-speed', title: 'Narration speed' }, h('span', { class: 'muted small' }, 'Speed'), speedIn, speedVal);
   const soundBtn = btn('', 'Sound on/off', () => { sound = !sound; store.set('lecture:sound', sound); if (!sound) audio.pause(); if (playing) playFrom(pos); ui(); });
   const prevBtn = btn('⏮', 'Previous beat (←)', () => go(Math.max(0, pos - 1)));
   const nextBtn = btn('⏭', 'Next beat (→)', () => { if (pos < beats.length - 1) go(pos + 1); });
-  const dock = h('div', { class: 'lec-dock' }, caption, h('div', { class: 'lec-controls' }, prevBtn, playBtn, nextBtn, speedBtn, soundBtn, count), bar);
+  // full screen: the board and the caption fill the screen, like a video
+  // (where the browser has no element full screen, e.g. iPhone, the lecture fills the window instead)
+  const theater = (on) => { root.classList.toggle('is-full', on); document.body.classList.toggle('lec-theater', on); };
+  const fullBtn = btn('⛶', 'Full screen (F)', () => {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (root.classList.contains('is-full')) { theater(false); return; }
+    if (root.requestFullscreen) root.requestFullscreen().catch(() => theater(true)); else theater(true);
+  });
+  const dock = h('div', { class: 'lec-dock' }, caption, h('div', { class: 'lec-controls' }, prevBtn, playBtn, nextBtn, speedBtn, soundBtn, fullBtn, count), bar);
   const root = h('div', { class: 'lecture' }, board, dock);
   container.appendChild(root);
 
@@ -69,9 +84,17 @@ export function mountLecture(container, lesson, ctx) {
   // put beat i's effects on the board; silent = no animation (used when rebuilding)
   async function apply(i, silent, narrate = null) {
     const beat = beats[i];
-    if (beat.clear) { board.querySelectorAll('.lec-item').forEach((el) => el.classList.add('lec-old')); board.appendChild(h('hr', { class: 'lec-break' })); }
+    writers[i] = null; // a replayed beat must never drive the writer of an earlier, discarded board
+    if (beat.clear) { if (silent) wipeBoard(); else await eraseBoard(); } // a rebuild stays synchronous, in beat order
     const block = boardBlock(lesson, beat);
     items[i] = null;
+    const ink = [];
+    if (i === 0) { // the title card, written as the lecture opens
+      const t = h('div', { class: 'lec-item lec-titlecard' }, h('div', { class: 'lec-title' }, lesson.title));
+      t.dataset.kind = 'title';
+      board.appendChild(t);
+      if (!silent) prepareWrite(t.firstChild, { words: true }).playAll(1.4); // at once, not paced by the voice
+    }
     if (block) {
       const el = h('div', { class: `lec-item${silent ? '' : ' lec-new'}` }, renderBlock(block, blockCtx(beat, i)));
       el.dataset.kind = block.type;
@@ -80,13 +103,103 @@ export function mountLecture(container, lesson, ctx) {
       if (block.type === 'derive' || block.type === 'steps') lastSteps = el;
       if (block.type === 'derive' && beat.step === undefined) el.firstChild.dataset.firstPlayed = '1'; // shown without narration: step 0 stays still
       if (block.type === 'widget') lastWidget = el;
+      if (!silent) ink.push(...prepareInk(el, block, beat));
       if (EXERCISE.has(block.type)) el.addEventListener('block:done', () => { el.dataset.done = '1'; }, { once: true });
       if (OPEN_ENDED.has(block.type)) el.appendChild(h('div', { class: 'row lec-continue' }, h('button', { class: 'btn btn-small', type: 'button', onclick: (e) => { e.currentTarget.disabled = true; el.dispatchEvent(new CustomEvent('block:done', { bubbles: true })); } }, 'Continue the lecture ▶')));
     }
+    if (beat.write) { const parts = writeOnBoard(beat, i, silent); if (!silent) ink.push(...parts); }
+    writers[i] = ink.length ? prepareWrite(ink, { words: true }) : null;
     if (beat.step !== undefined && lastSteps) { if (narrate) { await new Promise((r) => requestAnimationFrame(r)); focusBeat(i); } await advance(lastSteps, beat.step, silent, narrate?.onMove, narrate?.beforeStep); }
     else if (narrate) await narrate.beforeStep();
     if (beat.set && lastWidget) await setSliders(lastWidget, beat.set, silent);
     else if (!silent && block?.type === 'widget') await autoAnimate(items[i]);
+  }
+
+  // a new section: the old board is wiped away (it stays reachable under "Earlier boards")
+  async function eraseBoard() {
+    const old = [...board.querySelectorAll('.lec-item:not(.lec-old)')];
+    if (old.length && !reducedMotion()) {
+      old.forEach((el) => el.classList.add('lec-erase'));
+      await new Promise((r) => setTimeout(r, 450 / speed));
+    }
+    wipeBoard();
+  }
+  function wipeBoard() {
+    const old = [...board.querySelectorAll('.lec-item:not(.lec-old)')];
+    old.forEach((el) => el.classList.remove('lec-erase', 'lec-current'));
+    old.forEach((el) => el.classList.add('lec-old'));
+    if (old.length && !board.querySelector('.lec-earlier')) {
+      board.prepend(h('button', { class: 'lec-earlier', type: 'button', onclick: (e) => { const on = board.classList.toggle('show-old'); e.currentTarget.textContent = on ? 'hide earlier boards ▴' : 'earlier boards ▾'; } }, 'earlier boards ▾'));
+    }
+  }
+
+  // how a freshly landed block draws itself: formulas and notes are hand-written along with the voice
+  // (el.writer, driven by speakText), figures draw their lines on, graphs are traced left to right
+  // returns the parts to hand-write
+  function prepareInk(el, block, beat) {
+    if (block.type === 'board') return [el.querySelector('.blk-board')];
+    if (block.type === 'derive') {
+      const d = el.querySelector('.blk-derive'), first = d.querySelector('.derive-step');
+      const lines = [...first.querySelectorAll('.derive-line')].filter((l) => !l.hidden);
+      // with a step to play, the first line is written now and the step's own animation writes the rest
+      const write = beat.step !== undefined && lines.length > 1 ? [lines[0]] : lines;
+      if (beat.step !== undefined && lines.length > 1) { lines[1].style.opacity = 0; first.querySelector('.derive-inner').classList.add('await-play'); }
+      return [d.querySelector('.derive-title'), d.querySelector('.derive-given'), ...write].filter(Boolean);
+    }
+    if (block.type === 'figure') drawSvg(el.querySelector('svg'));
+    else if (block.type === 'widget') traceWidget(el);
+    return [];
+  }
+
+  // `write`: one more line on the newest board of this section (a new board if there is none)
+  function writeOnBoard(beat, i, silent) {
+    const w = typeof beat.write === 'string' ? { tex: beat.write } : beat.write;
+    const add = renderBlock({ type: 'board', ...w }, blockCtx(beat, i));
+    let el = [...board.querySelectorAll('.lec-item:not(.lec-old)')].reverse().find((x) => x.dataset.kind === 'board');
+    if (!el) {
+      el = h('div', { class: `lec-item${silent ? '' : ' lec-new'}` }, add);
+      el.dataset.kind = 'board';
+      board.appendChild(el);
+      items[i] = el;
+      return [add];
+    }
+    const parts = [...add.children];
+    parts.forEach((p) => p.classList.add('board-added'));
+    el.querySelector('.blk-board').append(...parts);
+    items[i] ||= el;
+    return parts;
+  }
+
+  // `mark`: circle what the line is about on the board, from the word that names it until the beat ends
+  const leafText = (e) => e.textContent.replace(/[\s\u200b]/g, '');
+  function findMark(text) {
+    const want = text.replace(/\s/g, '');
+    for (const item of [...board.querySelectorAll('.lec-item:not(.lec-old)')].reverse()) {
+      const leaves = [...item.querySelectorAll('.katex-html *, .w-word')].filter((e) => !e.firstElementChild && leafText(e) && !e.closest('.derive-clone, .w-ink, .katex-mathml'));
+      const texts = leaves.map(leafText);
+      for (let a = leaves.length - 1; a >= 0; a--) { // the newest match: what was just written
+        let acc = '';
+        for (let b = a; b < leaves.length && acc.length < want.length; b++) {
+          acc += texts[b];
+          if (acc === want) return { item, els: leaves.slice(a, b + 1) };
+          if (!want.startsWith(acc)) break;
+        }
+      }
+    }
+    return null;
+  }
+  function markWord(text, said) {
+    const glyphs = new Set([...text.replace(/\s/g, '')]);
+    const ws = said.split(/\s+/).filter(Boolean);
+    const k = ws.findIndex((w) => wantOf(w)?.some((g) => glyphs.has(g) || glyphs.has(g[0])));
+    return k >= 0 ? k : Math.floor(ws.length * 0.3);
+  }
+  async function traceWidget(el) {
+    let c = null;
+    for (let n = 0; n < 60 && !(c = el.querySelector('.plot-canvas, svg')); n++) await new Promise((r) => requestAnimationFrame(r));
+    if (!c || reducedMotion()) return;
+    if (c.tagName.toLowerCase() === 'svg') { drawSvg(c); return; }
+    c.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 1600 / speed, easing: 'ease-in-out' });
   }
 
   // line = the beat's narration: spoken once the step it describes is on screen, before it animates
@@ -179,18 +292,25 @@ export function mountLecture(container, lesson, ctx) {
     return ws.findIndex((w, k) => k >= 2 && k < ws.length - 1 && /[.,;:]$/.test(w));
   }
   // speak a line and also resolve `reached` once word `at` is spoken (or the line ends, whichever is first)
-  function speakUntil(text, my, at, prefetch = []) {
+  function speakUntil(text, my, at, prefetch = [], writer = null) {
     let go;
     const reached = new Promise((r) => { go = r; });
     if (at === 0) go();
-    const done = speakText(text, my, prefetch, (j) => { if (at >= 0 && j >= at) go(); });
+    const done = speakText(text, my, prefetch, (j) => { if (at >= 0 && j >= at) go(); }, writer);
     done.then(go);
     return { reached, done };
   }
   // light up what the voice names while it says it; times(): start of each word, now(): seconds into the line
-  function followWords(text, now, times, onWord = null) {
+  function followWords(text, now, times, onWord = null, writer = null) {
     const ws = text.split(/\s+/).filter(Boolean);
     let k = -1, lit = [], litAt = 0, raf = 0;
+    // writer: a prepared hand-writing (or a function returning it once its block has landed)
+    let drive = null, driving = null;
+    const driveOf = () => {
+      const W = typeof writer === 'function' ? writer() : writer;
+      if (W !== driving) { driving = W; drive = W ? driveWriter(W, ws) : null; }
+      return drive;
+    };
     const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; };
     const tick = () => {
       const t = now(), ts = times();
@@ -198,18 +318,29 @@ export function mountLecture(container, lesson, ctx) {
       if (j !== k && j >= 0) {
         k = j;
         onWord?.(j);
+        karaoke(text, j);
         const g = glyphsFor(ws[j]);
         if (g.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); }
       }
       if (lit.length && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
+      driveOf()?.(t, ts);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); clear(); };
   }
 
+  // the caption follows the voice word by word: said words stay, the current one lights up, the rest wait
+  function karaoke(text, j) {
+    if (caption.dataset.text !== text || !caption.querySelector('.kw')) {
+      caption.dataset.text = text;
+      caption.replaceChildren(...text.split(/(\s+)/).filter(Boolean).map((w) => (/^\s+$/.test(w) ? document.createTextNode(w) : h('span', { class: 'kw' }, w))));
+    }
+    caption.querySelectorAll('.kw').forEach((e, n) => { e.className = n < j ? 'kw said' : n === j ? 'kw now' : 'kw'; });
+  }
+
   // speak one line (TTS, or a timed caption without audio); prefetch = lines likely needed next
-  async function speakText(text, my, prefetch = [], onWord = null) {
+  async function speakText(text, my, prefetch = [], onWord = null, writer = null) {
     const { tts } = await health();
     if (sound && tts) {
       try {
@@ -230,18 +361,40 @@ export function mountLecture(container, lesson, ctx) {
           let measured = null;
           fetch(`/api/tts/${id}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
           const est = () => estimateTimes(text, audio.duration || readingMs(text) / 1000);
-          const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord);
+          const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord, writer);
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
           unfollow();
-          if (ok) return;
+          if (ok) { await flushOf(writer); return; }
         }
       } catch (e) { console.warn('lecture audio failed, using captions', e); }
       if (my !== token) return;
     }
     const t0 = Date.now(), times = estimateTimes(text, readingMs(text) / 1000);
-    const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times, onWord);
+    const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times, onWord, writer);
     await sleep(readingMs(text) / speed, my);
     unfollow();
+    await flushOf(writer);
+  }
+  // the line is over: whatever is still unwritten is written now (also a writer the voice never got to)
+  const flushOf = (writer) => { const W = typeof writer === 'function' ? writer() : writer; return W?.flush ? W.flush() : W?.playAll?.(0.6); };
+
+  // pace a writer by the voice: a glyph is written when the voice names it (f, omega, 2, …), and the
+  // rest keeps a steady hand so that everything is on the board by three quarters of the line
+  function driveWriter(W, ws) {
+    if (!W.n) return null;
+    const at = alignGlyphs(W.chars, ws.map(wantOf), ws); // glyph index → word index that names it (or -1)
+    let last = 0;
+    W.next ||= 0; // a paused line goes on writing where it stopped
+    W.flush = async () => { const runs = []; while (W.next < W.n) { runs.push(W.play(W.next++)); await new Promise((r) => setTimeout(r, 25)); } await Promise.all(runs); await W.settled?.(); W.cleanup?.(); };
+    return (t, ts) => {
+      const dur = (ts[ts.length - 1] || 1) + 0.5;
+      const T = writeSchedule(at, ts, dur);
+      let target = 0;
+      while (target < W.n && T[target] <= t) target++;
+      // one glyph per ~45 ms at most, so a jump forward still looks written
+      const now = performance.now();
+      if (W.next < Math.min(target, W.n) && now - last > 45 / speed) { W.play(W.next++); last = now; }
+    };
   }
 
   const upcoming = (i) => [...Object.values(beats[i].moves || {}), ...(beats[i + 1] ? [beats[i + 1].say] : [])];
@@ -293,7 +446,7 @@ export function mountLecture(container, lesson, ctx) {
       let line = null;
       const narrate = {
         beforeStep: async () => {
-          const s = speakUntil(beat.say, my, beat.moves ? -1 : phraseEnd(beat.say), upcoming(i));
+          const s = speakUntil(beat.say, my, beat.moves ? -1 : phraseEnd(beat.say), upcoming(i), () => writers[i]);
           line = s.done;
           await s.reached;
         },
@@ -310,7 +463,17 @@ export function mountLecture(container, lesson, ctx) {
     } else {
       const effects = fresh ? apply(i, false) : null;
       focusBeat(i);
-      await Promise.all([speakText(beat.say, my, upcoming(i)), effects]);
+      const marks = [].concat(beat.mark || []), unmark = [];
+      const onWord = marks.length ? (j) => {
+        for (let k = 0; k < marks.length; k++) {
+          if (marks[k] === null || j < markWord(marks[k], beat.say)) continue;
+          const f = findMark(marks[k]);
+          marks[k] = null;
+          if (f) { scrollTo(f.els[0].closest(".derive-step, .lec-item")); unmark.push(circle(f.els, f.item)); }
+        }
+      } : null;
+      await Promise.all([speakText(beat.say, my, upcoming(i), onWord, () => writers[i]), effects]);
+      unmark.forEach((u) => u());
     }
     if (my !== token) return;
     const el = items[i];
@@ -346,6 +509,7 @@ export function mountLecture(container, lesson, ctx) {
   // jump to beat i: rebuild the board up to it without sound, then play (or show) it
   function go(i, autoplay = playing) {
     token++;
+    root.querySelector('.lec-resume')?.remove();
     resumeAt = null;
     stopAudio();
     if (i < applied) {
@@ -363,10 +527,11 @@ export function mountLecture(container, lesson, ctx) {
 
   const onKey = (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, button, a, [role="button"], [contenteditable="true"]')) return;
-    if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); } else if (e.key === 'ArrowRight') nextBtn.click(); else if (e.key === 'ArrowLeft') prevBtn.click();
+    if (e.key === 'Escape' && root.classList.contains('is-full')) { theater(false); return; }
+    if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); } else if (e.key === 'ArrowRight') nextBtn.click(); else if (e.key === 'ArrowLeft') prevBtn.click(); else if (e.key === 'f' || e.key === 'F') fullBtn.click();
   };
   window.addEventListener('keydown', onKey);
-  function destroy() { follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
+  function destroy() { theater(false); follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
   window.addEventListener('hashchange', destroy);
   ui();
   return { destroy };

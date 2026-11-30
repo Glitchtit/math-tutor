@@ -202,9 +202,20 @@ lecture: [
 | `step` | Reveal and animate the latest `derive`/`steps` block on the board up to this 0-based step while speaking. Non-decreasing. Step 0 is visible as soon as the block appears. |
 | `moves` | With `step` on a derive: `{ termId: 'spoken line' }`. The beat's `say` is spoken first (what the step does), then the step animates and each listed term slides **while its line is spoken**: it starts at the first word that names one of the term's symbols ("The plus **v** leaves…"), else with the line, and the next waits for the line. A step beat without `moves` plays after the first phrase of `say` (up to the first `,` `.` `;` `:` after the second word) while the rest is spoken. While any line plays, every symbol it names (single letter, Greek name, number) lights up in the current formula. **Required for every term that has an arrow** (`arrows`) in the step(s) the beat plays; may also narrate other moving terms. Say what visibly happens: "The plus 3 crosses the equals sign and arrives as minus 3." |
 | `set` | `{ param: value }`: animate sliders of the latest `plot` widget, or `m`/`c`/`k` of a `spring` (values within the slider range). |
-| `clear` | `true`: draw a divider and fade the old board (a new section). |
+| `clear` | `true`: wipe the board for a new section (the old boards fold away under "earlier boards"). |
+| `write` | One more line on the newest `board` of this section, hand-written while the line is spoken: a formula string, or `{ tex, html }`. With no board in the section it starts one. Use it to build a board up beat by beat and for the follow-up number ("At 50 Hz: T = 20 ms"). |
+| `mark` | Circle something already on the board of this section while the line is spoken (it is drawn when the voice first names one of its symbols, around the newest place it appears, and fades at the end of the beat): the glyphs run together, without spaces or TeX, e.g. `'Vm'` for $V_m$, `'cosφ'`, `'230'`, or a list of them (KaTeX lists a fraction's denominator first: `'(N2N1)2'` for $(N_1/N_2)^2$ written as a fraction). The validator checks that the text is on the board. Not with `step`. |
 
 `board` block (inline): `tex` (one display formula) and/or `html` (a few words), optional `title`.
+
+**How the board plays (js/write.js).** The lecture is a hand-written video: board formulas and notes are
+written glyph by glyph in time with the voice (a glyph is written when the voice names its symbol, and
+the rest keeps a steady hand so everything is up by three quarters of the line), titles and notes are in
+the lecturer's handwriting, derivation lines are written by hand around the gaps their moving terms slide
+into, each moving term is circled and its arrow drawn on while `moves` narrates it, SVG figures draw
+their lines on, graphs are traced left to right, and a `clear` wipes the board. So write the spoken line
+in the order the board reads ("f equals 1 over T"), and let every beat put something new in front of
+the student.
 Board text (`board.html`, inline `text.html`) must stay under 200 characters.
 
 The beat ends when the line has been spoken (and its derive step animated), then the next starts.
@@ -244,6 +255,19 @@ the lesson has no exercise to stop on (they keep their own progress).
   refresher block itself only if its worked steps help.
 * **Close** with a one- or two-beat summary on a `board`: the recipe or the key formula.
 * Typical length: 15–40 beats, 3–8 minutes. Use `clear` between sections so the board stays readable.
+
+### The video-lecture standard (Electrical Engineering, enforced by the validator)
+
+The EE course is held to the standard of a good short maths explainer video: something is drawn or
+written while every line is spoken. `npm test` enforces, for every `ee` lecture:
+
+* **No prose on the board.** A beat may not show a `callout`, `text` or `refresher`. Put the key
+  formula (and at most a few words) on an inline `board`, or `write` it, and say the rest. The block
+  stays in the lesson for the Read view.
+* **Every beat changes the board** (`show`, `step`, `set`, `write` or `mark`), except the one-line
+  debrief right after an exercise. The opening hook too: show the problem, the circuit or the result
+  the lesson is heading for. A follow-up line with a number writes that number (`write`); a line that
+  points at part of a formula circles it (`mark`).
 * `docs/superpowers/specs/2026-11-23-lecture-mode-design.md` has the design; the reference lecture is
   `functions` → `graphs-transformations` in `js/content/calculus/01-functions.js`.
 

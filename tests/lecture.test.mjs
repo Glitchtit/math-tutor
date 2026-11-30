@@ -105,3 +105,47 @@ test('validateLecture: narrated arrowed move passes', () => assert.deepEqual(mov
 test('validateLecture: moves naming a term that does not move', () => assert.equal(movingIssues((l) => { l.lecture[4].moves = { 't-1': 'ok', 'q-9': 'nope' }; }).length, 1));
 test('validateLecture: moves without a step', () => assert.equal(movingIssues((l) => { l.lecture[4].moves = { 't-1': 'ok' }; l.lecture[2].moves = { 't-1': 'x' }; }).length, 1));
 test('validateLecture: moves with LaTeX', () => assert.equal(movingIssues((l) => { l.lecture[4].moves = { 't-1': '$3$ crosses' }; }).length, 1));
+
+test('alignGlyphs: each glyph of a formula is written when the voice names it', async () => {
+  const { alignGlyphs } = await import('../js/lecture-core.js');
+  const words = 'The frequency f is 1 over T and omega is 2 pi f'.split(' ');
+  const want = { f: ['f'], 1: ['1'], T: ['T'], omega: ['ω'], 2: ['2'], pi: ['π'] };
+  const at = alignGlyphs(['f', '=', '1', 'T', ',', 'ω', '=', '2', 'π', 'f'], words.map((w) => want[w] || null));
+  assert.deepEqual(at, [2, -1, 4, 6, -1, 8, -1, 10, 11, 12]);
+  // a number word names its first digit; unnamed glyphs stay -1
+  assert.deepEqual(alignGlyphs(['3', '1', '4', 'x'], [['314.16'], null]), [0, -1, -1, -1]);
+});
+
+// ---- hand-written board: write, mark, and the strict video-lecture standard (EE)
+const strictIssues = (mut) => { const l = lesson(); mut(l); const out = []; validateLecture(l, 'L', out, true); return out; };
+test('validateLecture: write adds a line, mark must find its glyphs on the board of the section', () => {
+  assert.deepEqual(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'So.', write: String.raw`V_m = 325\text{ V}` }, { say: 'This one.', mark: ['Vm', '325'] }); }), []);
+  assert.equal(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'This one.', mark: 'Vm' }); }).length, 1); // not on the board
+  assert.equal(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'x', write: { html: '' } }); }).length, 1);
+  assert.equal(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'x', write: '\\frac{' }); }).length, 1);
+  // a new section wipes what mark can point at
+  assert.equal(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'New.', clear: true, show: { type: 'board', tex: 'y' } }, { say: 'x', mark: 'x2' }); }).length, 1);
+  assert.equal(issuesOf((l) => { l.lecture[4].mark = 'x'; }).length, 1); // not with step
+});
+test('validateLecture strict: no prose on the board, and every beat changes it (except an exercise debrief)', () => {
+  assert.deepEqual(strictIssues(() => {}), []);
+  assert.equal(strictIssues((l) => { l.lecture.splice(1, 0, { say: 'Just talk.' }); }).length, 1);
+  assert.deepEqual(strictIssues((l) => { l.lecture.splice(6, 0, { say: 'Well done.' }); }), []); // debrief after the guided
+  assert.equal(strictIssues((l) => { l.lecture.splice(1, 0, { say: 'Read this.', show: { type: 'callout', kind: 'key', title: 't', html: '<p>long</p>' } }); }).length, 1);
+  assert.deepEqual(issuesOf((l) => { l.lecture.splice(1, 0, { say: 'Just talk.' }); }), []); // other courses: not enforced
+});
+
+test('writeSchedule: glyphs are written as the voice names them, board words as they are said', async () => {
+  const { alignGlyphs, writeSchedule } = await import('../js/lecture-core.js');
+  const words = 'First the time scale. The frequency f is 1 over T.'.split(' ');
+  const want = { f: ['f'], 1: ['1'], 'T.': ['T'] };
+  const chars = ['Time', 'scale', 'f', '=', '1', 'T'];
+  const at = alignGlyphs(chars, words.map((w) => want[w] || null), words);
+  assert.deepEqual(at, [2, 3, 6, -1, 8, 10]);
+  const ts = words.map((_, i) => i); // word k starts at k s
+  const T = writeSchedule(at, ts, 12);
+  assert.deepEqual(T.map((x) => Math.round(x * 10) / 10), [1.9, 2.9, 5.9, 6, 7.9, 9.9]); // "=" follows f; nothing runs ahead of its word
+  // nothing named: a steady hand, done by three quarters of the line
+  const S = writeSchedule([-1, -1, -1, -1], [0, 1, 2], 4);
+  assert.ok(S.every((x, k) => k === 0 || x > S[k - 1]) && S[3] <= 3);
+});
