@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause, letterRun, namesSymbol, primesSaid } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure } from './figpoint.js';
 
@@ -468,8 +468,9 @@ export function mountLecture(container, lesson, ctx) {
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
           unfollow();
           // a slow tempo: the line was spoken whole at its natural rate, the extra time is a pause after it
-          // and a slow tempo also breathes between lines: a pause sized from the line's length at 1×
-          if (ok && my === token) await sleep(tempoPause((audio.duration || 0) * ttsRate(), speed) * 1000, my);
+          // and a slow tempo also breathes between lines: the in-line pauses plus this one make the line take
+          // about its natural length (from its word count) divided by the speed
+          if (ok && my === token && speed < 1) await sleep(Math.max(0, readingMs(text) / speed - (audio.duration || 0) * 1000), my);
           if (ok) { await flushOf(writer); return; }
         }
       } catch (e) { console.warn('lecture audio failed, using captions', e); }

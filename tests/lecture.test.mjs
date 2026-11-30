@@ -192,12 +192,6 @@ test('figpoint: a spoken number names the plain value, not a j or minus-j value'
   assert.ok(said('j0.60', 'Generator 2: 0.6 per unit.', 2)); // per unit: said without the j
 });
 
-test('tempoPause: a slower tempo is a pause after the line, never a stretched or cut voice', async () => {
-  const { tempoPause } = await import('../js/lecture-core.js');
-  assert.ok(Math.abs(tempoPause(4, 0.8) - 1) < 1e-9); // 0.8×: a 4 s line takes 5 s, the last second silent
-  assert.equal(tempoPause(4, 1), 0);
-  assert.equal(tempoPause(4, 1.5), 0); // faster: the voice itself plays faster (pitch kept)
-});
 
 test('letterRun: letters spoken one by one form one name', async () => {
   const { letterRun } = await import('../js/lecture-core.js');
