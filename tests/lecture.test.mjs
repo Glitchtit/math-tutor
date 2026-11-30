@@ -199,16 +199,18 @@ test('tempoPause: a slower tempo is a pause after the line, never a stretched or
   assert.equal(tempoPause(4, 1.5), 0); // faster: the voice itself plays faster (pitch kept)
 });
 
-test('letterRun/findRuns: letters spoken one by one light the whole name', async () => {
-  const { letterRun, findRuns } = await import('../js/lecture-core.js');
+test('letterRun: letters spoken one by one form one name', async () => {
+  const { letterRun } = await import('../js/lecture-core.js');
   const ws = 'The phasor keeps exactly two numbers: the r m s value'.split(' ');
   assert.equal(letterRun(ws, 7), 'rms'); assert.equal(letterRun(ws, 9), 'rms');
   assert.equal(letterRun('Insert V m over root 2'.split(' '), 1), 'Vm');
   assert.equal(letterRun('the angle, theta'.split(' '), 0), null);
   assert.equal(letterRun('a b'.split(' '), 1), null); // never starts from the article
+  const va = 'V b is a squared times V a, V c is a times V a'.split(' ');
+  assert.equal(letterRun(va, 6), 'Va'); assert.equal(letterRun(va, 7), 'Va'); // "V a": a subscript a
+  assert.equal(letterRun(va, 0), 'Vb');
+  assert.equal(letterRun(va, 3), null); // "is a squared": the operator, said alone
   assert.equal(letterRun('Z 1, and Z 2'.split(' '), 0), 'Z1'); // stops at the comma
-  // V = V_rms∠θ = V_rms cos θ: both rms subscripts, not every s
-  assert.deepEqual(findRuns(['V', '=', 'V', 'r', 'm', 's', '∠', 'θ', '=', 'V', 'r', 'm', 's', 'cos', 'θ'], 'rms'), [[3, 6], [10, 13]]);
 });
 
 test('figpoint: a number with another unit is another quantity', async () => {
@@ -220,4 +222,43 @@ test('figpoint: a number with another unit is another quantity', async () => {
   assert.ok(!said('230v', 'a peak of 230 ohms', 3));
   assert.ok(said('j0.60', 'it is 0.6 per unit', 2));
   assert.ok(!said('j0.60', 'it is 0.6 seconds', 2));
+});
+
+test('namesSymbol: a formula symbol is named by its whole name, never by a single letter of it', async () => {
+  const { namesSymbol, letterRun } = await import('../js/lecture-core.js');
+  const Va = { name: 'Va', sub: 'a' }, Vrms = { name: 'Vrms', sub: 'rms' }, V = { name: 'V', sub: '' }, Z2 = { name: 'Z2', sub: '2' }, two = { name: '2', sub: '' };
+  const ws = 'V b is a squared times V a'.split(' ');
+  assert.ok(namesSymbol(Va, letterRun(ws, 6), null)); // "V a"
+  assert.ok(!namesSymbol(Va, null, ['V'])); // a bare V is not V_a
+  assert.ok(namesSymbol(V, null, ['V']));
+  assert.ok(namesSymbol(Vrms, 'rms', null)); // "the r m s"
+  assert.ok(!namesSymbol(Vrms, null, ['s']));
+  assert.ok(namesSymbol(two, null, ['2']) && !namesSymbol(Z2, null, ['2'])); // "2" is not the 2 of Z_2
+});
+
+test('figpoint: letters spoken one by one match a label whole', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j) => spokenMatches(t, line.split(' '), j);
+  assert.ok(said('va', 'times V a, and', 1) && said('va', 'times V a, and', 2));
+  assert.ok(!said('v', 'times V a, and', 1)); // "V a" is not the plain V
+  assert.ok(said('v', 'the voltage V across it', 2)); // a V said on its own is
+  assert.ok(said('vg2', 'source V g 2 behind', 2));
+});
+
+test('figpoint: plain words on a label are not names, and a said unit must be the label unit', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j, u) => spokenMatches(t, line.split(' '), j, u);
+  assert.ok(!said('in', 'the fault current is', 2)); // "all in pu": current → I must not light "in"
+  assert.ok(said('1', 'A 1 amp source', 1, 'a')); // the 1 A label
+  assert.ok(!said('1', 'A 1 amp source', 1, 'ω') && !said('1', 'A 1 amp source', 1, null)); // not 1 Ω, not node 1
+  assert.ok(said('1', 'holds node 1. A', 2, null)); // node 1, no unit said
+});
+
+test('primesSaid: "X d dash" names X_d′, a separate symbol from X_d', async () => {
+  const { primesSaid, letterRun, namesSymbol } = await import('../js/lecture-core.js');
+  const ws = 'X d for steady state, X d dash transient, X d double dash subtransient'.split(' ');
+  assert.equal(primesSaid(ws, 0), ''); assert.equal(primesSaid(ws, 5), '′'); assert.equal(primesSaid(ws, 9), '′′');
+  const Xd = { name: 'Xd', sub: 'd' }, Xd1 = { name: 'Xd′', sub: 'd' };
+  assert.ok(namesSymbol(Xd, letterRun(ws, 0) + primesSaid(ws, 0), null) && !namesSymbol(Xd1, letterRun(ws, 0) + primesSaid(ws, 0), null));
+  assert.ok(namesSymbol(Xd1, letterRun(ws, 5) + primesSaid(ws, 5), null));
 });

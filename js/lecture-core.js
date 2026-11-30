@@ -114,24 +114,32 @@ export function writeSchedule(at, ts, dur, step = 0.1) {
 export const tempoPause = (duration, speed) => (speed < 1 ? Math.max(0, duration) * (1 / speed - 1) : 0);
 
 // Letters (and digits) spoken one by one form one name: the run of single-character words around
-// word j, run together ("r m s" → "rms", "V m" → "Vm", "Z 1" → "Z1"); null for a word on its own.
-// A run ends at punctuation ("…the r m s, …") and never takes in the article "a".
+// word j, run together ("r m s" → "rms", "V m" → "Vm", "Z 1" → "Z1", "V a" → "Va"); null for a word on
+// its own. A run ends at punctuation, and "a" may continue a run (a subscript) but never start one (the article).
 export function letterRun(words, j) {
-  const one = (k) => { const w = words[k]; return w !== undefined && /^[A-Za-z0-9][,.;:!?]?$/.test(w) && w[0] !== 'a' ? w[0] : null; };
+  const one = (k) => words[k] !== undefined && /^[A-Za-z0-9][,.;:!?]?$/.test(words[k]);
   const ends = (k) => /[,.;:!?]$/.test(words[k] || '');
   if (!one(j)) return null;
   let a = j, b = j;
   while (one(a - 1) && !ends(a - 1)) a--;
   while (!ends(b) && one(b + 1)) b++;
-  return b > a ? words.slice(a, b + 1).map((w) => w[0]).join('') : null;
+  while (a < b && /^a$/i.test(words[a].replace(/[,.;:!?]$/, ''))) a++; // "is a squared", "A 1 amp": the article, not the start of a name
+  return b > a && j >= a ? words.slice(a, b + 1).map((w) => w[0]).join('') : null;
 }
-// [start, end) of every run of glyph texts that spells name (ignoring case)
-export function findRuns(texts, name) {
-  const want = name.toLowerCase(), out = [];
-  for (let i = 0; i < texts.length; i++) {
-    let acc = '', k = i;
-    while (k < texts.length && acc.length < want.length && want.startsWith(acc + texts[k].toLowerCase())) acc += texts[k++].toLowerCase();
-    if (acc === want) { out.push([i, k]); i = k - 1; }
-  }
-  return out;
+// The primes said after a run of letters: "X d dash" → ′, "X d double dash" → ′′ ('' if none).
+export function primesSaid(words, j) {
+  const one = (k) => words[k] !== undefined && /^[A-Za-z0-9]$/.test(words[k]);
+  let b = j;
+  while (one(b + 1)) b++;
+  const w1 = (words[b + 1] || '').replace(/[,.;:!?]$/, ''), w2 = (words[b + 2] || '').replace(/[,.;:!?]$/, '');
+  return w1 === 'dash' ? '′' : w1 === 'double' && w2 === 'dash' ? '′′' : '';
+}
+// Does a spoken name name this symbol of a formula? A symbol is a base glyph with its subscript
+// ({ name: 'Va', sub: 'a' }); the voice names it by its whole name ("V a", "omega", "50"), or by its
+// subscript when that is spelt out ("r m s" is V_rms). A bare "V" never names V_a, V_b or V_c, and "2"
+// never names the 2 of Z_2 or of an exponent: matching is by whole names, never by single letters.
+export function namesSymbol(sym, run, wants) {
+  const n = sym.name.toLowerCase();
+  if (run) return n === run.toLowerCase() || (sym.sub && sym.sub.length > 1 && sym.sub.toLowerCase() === run.toLowerCase());
+  return !!wants && !sym.sub && wants.some((w) => w.toLowerCase() === n);
 }

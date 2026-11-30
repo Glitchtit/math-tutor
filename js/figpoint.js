@@ -3,11 +3,14 @@
 // "source" light up those components. Works on any SVG figure: labels are its <text>, parts are its
 // shapes, and a schematic path is split into its pieces (components, not the plain wires).
 
+import { letterRun } from './lecture-core.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
 const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', theta: 'θ', phi: 'φ', omega: 'ω', tau: 'τ', mu: 'μ', pi: 'π', lambda: 'λ', psi: 'ψ' };
 const norm = (s) => String(s).toLowerCase().replace(/[−–]/g, '-').replace(/[\s_{}°'’]/g, '').replace(/[.,;:!?)]+$/, '').replace(/^\(/, '');
 const spokenTok = (w) => { const n = norm(w); return GREEK[n] || n; };
 const UNIT = /^(ω|kω|v|kv|a|ka|w|kw|mw|var|kvar|va|kva|mva|hz|h|mh|f|µf|uf|s|ms|pu|%)$/;
+const LABEL_WORDS = new Set(['all', 'in', 'is', 'pu', 'per', 'unit', 'not', 'no', 'has', 'become', 'becomes', 'with', 'from', 'to', 'then', 'only', 'same']);
 const SKIP = new Set(['a', 'the', 'is', 'in', 'of', 'to', 'and', 'it', 'at', 'on', 'by', 'or', 'as']);
 
 // what kind of component a label names (from its own text)
@@ -103,13 +106,21 @@ const UNIT_WORD = { ohm: 'ω', ohms: 'ω', kiloohm: 'kω', kiloohms: 'kω', volt
   second: 'other', seconds: 'other', milliseconds: 'other', millisecond: 'other', hertz: 'other', degrees: 'other', degree: 'other', radians: 'other', henry: 'other', henries: 'other', millihenries: 'other', microfarads: 'other', farad: 'other', joules: 'other', kilometres: 'other', kilometers: 'other', metres: 'other', volt_amperes: 'other' };
 
 // does the label term t get named by words[j] (with its neighbours: "Z 1" is spoken as two words)?
-export function spokenMatches(t, words, j) {
+export function spokenMatches(t, words, j, labelUnit = null) {
+  if (SKIP.has(t) || LABEL_WORDS.has(t)) return false; // plain words on a label ("all in pu") are not names
   const at = (k) => spokenTok(words[j + k] || '');
   const w = at(0), prev = at(-1), next = at(1);
+  // letters spoken one by one are one name, matched whole: "V a" is V_a (never a plain V), "Z 1" is Z1
+  const run = letterRun(words, j);
+  if (run) return t === norm(run);
   if (!w || SKIP.has(w)) return false;
   // a label spoken as two or three words: "Z 1", "3 Z f"
   if (t === prev + w || t === w + next || t === at(-2) + prev + w || t === prev + w + next || t === w + next + at(2)) return true;
-  if (t === w && (w.length > 1 || !/\d/.test(next))) return true;
+  if (t === w && (w.length > 1 || !/\d/.test(next))) {
+    // "a 1 amp source" is the 1 A, not the node label 1 or a 1 Ω: a said unit must be the label's unit
+    const u = /^\d/.test(w) ? UNIT_WORD[next.replace(/-.*/, '')] : null;
+    return !u || u === labelUnit;
+  }
   const a = ALIAS[w.replace(/s$/, '')];
   if (a && (t === a || t === a + next || (t.startsWith(a) && t.length <= a.length + 2 && /^[a-z]+[a-z0-9]{0,2}$/.test(t) && ![...ALIAS_TOKS].some((x) => x !== a && x.startsWith(a) && t.startsWith(x))))) return true;
   // a value said aloud: "0.6 per unit" is the j0.60 on the diagram, "20 ohms" the 20 Ω
@@ -145,13 +156,16 @@ export function figureTargets(svgs, words, j, seen = {}) {
       continue;
     }
     for (const l of labels) {
-      const said = (t) => spokenMatches(t, words, j);
+      const unit = l.runs.map((r) => r.tok).find((x) => UNIT.test(x)) || null;
+      const said = (t) => spokenMatches(t, words, j, unit);
       const runs = l.runs.filter((r) => said(r.tok));
       if (!runs.length) continue;
       // a one-name label (Z1, −j20 Ω) belongs to a drawn part; a formula label only lights the term
       const named = l.runs.filter((r) => !UNIT.test(r.tok)).length === 1; // "−j20 Ω" is one name and its unit
-      out.push({ svg, label: l, runs: named ? null : runs, parts: named ? partsNear(svg, l, kindWord) : [] });
+      out.push({ svg, label: l, unit, runs: named ? null : runs, parts: named ? partsNear(svg, l, kindWord) : [] });
     }
+    // a number said without a unit ("node 1") is the bare label 1, not the 1 Ω beside it
+    if (/^\d/.test(w) && !UNIT_WORD[next.replace(/-.*/, '')] && out.some((t) => t.svg === svg && t.label && !t.unit)) for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].unit) out.splice(k, 1);
     // a spoken number names one thing: if a stand-alone label carries it, the same value inside another label is a coincidence
     if (/^\d/.test(w) && out.some((t) => t.svg === svg && !t.runs)) for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].runs) out.splice(k, 1);
   }

@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause, letterRun, findRuns } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause, letterRun, namesSymbol, primesSaid } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure } from './figpoint.js';
 
@@ -291,22 +291,39 @@ export function mountLecture(container, lesson, ctx) {
   }
   const leaves = (root) => [...root.querySelectorAll('.katex-html .mord')].filter((e) => !e.firstElementChild);
   // glyphs in the formula that a spoken word names
-  function glyphsFor(word) {
-    const want = wantOf(word), scope = want && mathScope();
-    if (!scope) return [];
-    return leaves(scope).filter((e) => want.includes(e.textContent) && !e.closest('.derive-clone, .derive-why, .derive-head'));
-  }
-  // what words[j] names in the formula: letters spoken one by one belong together ("r m s" is the rms of
-  // V_rms, "V m" is V_m, "Z 1" is Z_1), so every word of such a run lights the whole name; else glyphsFor
+  // what words[j] names in the formula: whole symbols only ("V a" is V_a; letters spoken one by one belong
+  // together: "r m s" is V_rms, "Z 1" is Z_1; a bare "V" is a plain V, never V_a)
   function glyphsAt(ws, j) {
-    const run = letterRun(ws, j);
-    if (run) {
-      const scope = mathScope();
-      const ls = scope ? leaves(scope).filter((e) => !e.closest('.derive-clone, .derive-why, .derive-head')) : [];
-      const hit = findRuns(ls.map((e) => e.textContent), run).flatMap(([a, b]) => ls.slice(a, b));
-      if (hit.length) return hit;
+    const named = letterRun(ws, j), wants = named ? null : wantOf(ws[j]);
+    const run = named && named + primesSaid(ws, j); // "X d dash" is X_d′, "X d double dash" X_d″
+    if (!run && !wants) return [];
+    const scope = mathScope();
+    if (!scope) return [];
+    const syms = symbolsIn(scope), w = ws[j].replace(/[,.;:!?]$/, ''), prev = ws[j - 1] || '', next = (ws[j + 1] || '').replace(/[,.;:!?]$/, '');
+    // "j 30" is the j standing right before the 30, not every j in the formula
+    const num = w === 'j' && /^\d/.test(next) ? next : /^\d/.test(w) && prev === 'j' ? w : null;
+    if (num) return syms.flatMap((sym, k) => (sym.name === 'j' && syms[k + 1]?.name === num ? [...sym.els, ...syms[k + 1].els] : []));
+    return syms.filter((sym) => namesSymbol(sym, run, wants)).flatMap((sym) => sym.els);
+  }
+  // the symbols of a formula: each base glyph with the subscript attached to it (read from the layout:
+  // KaTeX hangs sub/superscripts in an .msupsub next to the base; a subscript sits lower than its base)
+  function symbolsIn(scope) {
+    const ls = leaves(scope).filter((e) => !e.closest('.derive-clone, .derive-why, .derive-head'));
+    const out = [];
+    for (const base of ls) {
+      if (base.closest('.msupsub')) continue; // part of the symbol it hangs on
+      let host = base;
+      while (!host.nextElementSibling?.classList.contains('msupsub') && host.parentElement && host.parentElement.children.length === 1 && !host.parentElement.matches('.base, .katex-html')) host = host.parentElement;
+      const hang = host.nextElementSibling?.classList.contains('msupsub') ? host.nextElementSibling : null;
+      const b = base.getBoundingClientRect(), mid = (b.top + b.bottom) / 2;
+      const hung = hang ? leaves(hang) : [];
+      const sub = hung.filter((e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2 > mid; });
+      // primes are part of the name: X_d, X_d′ and X_d″ are three different symbols
+      const primes = hung.filter((e) => !sub.includes(e) && /^[′″‴']+$/.test(e.textContent)).map((e) => e.textContent).join('').replace(/″/g, '′′').replace(/'/g, '′');
+      const subText = sub.map((e) => e.textContent).join('');
+      out.push({ name: base.textContent + subText + primes, sub: subText, els: [base, ...sub] });
     }
-    return glyphsFor(ws[j]);
+    return out;
   }
   // index of the first word of a move's line that names its term (the slide starts there), else 0
   function namingWord(text, id) {
@@ -569,5 +586,10 @@ export function mountLecture(container, lesson, ctx) {
   function destroy() { theater(false); follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
   window.addEventListener('hashchange', destroy);
   ui();
+  // for checks (tests and sweeps): what each word of a line would light on the board as it stands
+  root.highlightsFor = (text) => {
+    const ws = text.split(/\s+/).filter(Boolean), seen = {};
+    return ws.map((w, j) => [w, glyphsAt(ws, j).map((e) => e.textContent).join(''), figureTargets(figuresOnBoard(), ws, j, seen).map((t) => (t.label ? t.label.el.textContent : t.parts?.length ? `${t.parts.length} part(s)` : '')).join('|')]);
+  };
   return { destroy };
 }
