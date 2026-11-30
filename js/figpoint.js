@@ -96,7 +96,11 @@ function partsNear(svg, label, kind = null) {
 const ALIAS = { generator: 'g', transformer: 't', motor: 'm', resistance: 'r', reactance: 'x', impedance: 'z', admittance: 'y', active: 'p', reactive: 'q', apparent: 's',
   current: 'i', voltage: 'v', factor: 'pf', output: 'y', reference: 'yref', error: 'e' };
 const ALIAS_TOKS = new Set(Object.values(ALIAS).filter((a) => a.length > 1)); // "pf" is not a subscripted "p"
-const value = (t) => { const m = /^(-?)(j?)(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[3], neg: !!m[1], j: !!m[2] } : null; };
+const value = (t) => { const m = /^(-?)(j?)(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[3], neg: !!m[1], j: !!m[2], unit: m[4] || null } : null; };
+// the unit word said after a number ("20 ohms", "20 milliseconds"): its symbol, or 'other' for a unit no label carries
+const UNIT_WORD = { ohm: 'ω', ohms: 'ω', kiloohm: 'kω', kiloohms: 'kω', volt: 'v', volts: 'v', kilovolt: 'kv', kilovolts: 'kv', amp: 'a', amps: 'a', ampere: 'a', amperes: 'a', kiloamperes: 'ka',
+  watt: 'w', watts: 'w', kilowatt: 'kw', kilowatts: 'kw', megawatt: 'mw', megawatts: 'mw', percent: '%', per: 'pu',
+  second: 'other', seconds: 'other', milliseconds: 'other', millisecond: 'other', hertz: 'other', degrees: 'other', degree: 'other', radians: 'other', henry: 'other', henries: 'other', millihenries: 'other', microfarads: 'other', farad: 'other', joules: 'other', kilometres: 'other', kilometers: 'other', metres: 'other', volt_amperes: 'other' };
 
 // does the label term t get named by words[j] (with its neighbours: "Z 1" is spoken as two words)?
 export function spokenMatches(t, words, j) {
@@ -112,6 +116,9 @@ export function spokenMatches(t, words, j) {
   const lv = value(t);
   if (lv && /^\d+(\.\d+)?$/.test(w) && (w.includes('.') || +w >= 10) && Math.abs(lv.v - +w) < 1e-9) {
     // "20 ohms" is the 20 Ω, not j20 Ω or −j20 Ω: those need "j 20" / "minus j 20" (a per-unit j0.60 is said "0.6")
+    // a different unit is a different quantity: "20 milliseconds" is not the 20 Ω
+    const said = UNIT_WORD[next.replace(/-.*/, '')] || (/^megavolt|^kilovolt-?amp/.test(next) ? 'other' : null);
+    if (said && (said === 'other' || (lv.unit && said !== lv.unit) || (!lv.unit && said !== 'pu'))) return false;
     const saidJ = prev === 'j', saidMinus = at(saidJ ? -2 : -1) === 'minus';
     if (lv.neg !== saidMinus && !(lv.j && t.includes('.'))) return false;
     if (lv.j && !saidJ && !t.includes('.')) return false;

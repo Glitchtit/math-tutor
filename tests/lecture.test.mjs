@@ -210,3 +210,14 @@ test('letterRun/findRuns: letters spoken one by one light the whole name', async
   // V = V_rms∠θ = V_rms cos θ: both rms subscripts, not every s
   assert.deepEqual(findRuns(['V', '=', 'V', 'r', 'm', 's', '∠', 'θ', '=', 'V', 'r', 'm', 's', 'cos', 'θ'], 'rms'), [[3, 6], [10, 13]]);
 });
+
+test('figpoint: a number with another unit is another quantity', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j) => spokenMatches(t, line.split(' '), j);
+  assert.ok(!said('20ω', 'one cycle lasts 20 milliseconds', 3));
+  assert.ok(said('20ω', 'the 20 ohms in series', 1));
+  assert.ok(said('20ω', 'the 20 in series', 1)); // no unit said: still the label
+  assert.ok(!said('230v', 'a peak of 230 ohms', 3));
+  assert.ok(said('j0.60', 'it is 0.6 per unit', 2));
+  assert.ok(!said('j0.60', 'it is 0.6 seconds', 2));
+});
