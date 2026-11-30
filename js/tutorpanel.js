@@ -120,7 +120,9 @@ export class TutorPanel {
     const body = out.querySelector('.msg-body');
     body.innerHTML = '<span class="typing">Thinking…</span>';
     this.msgs.appendChild(out);
-    this.msgs.scrollTop = this.msgs.scrollHeight;
+    // bring the question to the top once; the answer then grows below it and the reader scrolls at their own pace
+    const q = out.previousElementSibling;
+    this.msgs.scrollTop = q ? this.msgs.scrollTop + q.getBoundingClientRect().top - this.msgs.getBoundingClientRect().top - 8 : this.msgs.scrollHeight;
     this.busy = true;
     this.sendBtn.textContent = 'Stop';
     this.controller = new AbortController();
@@ -137,8 +139,6 @@ export class TutorPanel {
             pending = false;
             body.innerHTML = markdown(full);
             renderMath(body);
-            const nearBottom = this.msgs.scrollHeight - this.msgs.scrollTop - this.msgs.clientHeight < 120;
-            if (nearBottom) this.msgs.scrollTop = this.msgs.scrollHeight;
           });
         },
       });
@@ -155,7 +155,12 @@ export class TutorPanel {
       this.sendBtn.textContent = 'Send';
       this.history = this.history.slice(-40);
       store.set(HISTORY_KEY, this.history);
+      // re-rendering must not jump to the end of the answer: keep the answer where the reader has it
+      const top = () => this.msgs.getBoundingClientRect().top;
+      const at = out.getBoundingClientRect().top - top();
       this.renderMessages();
+      const last = [...this.msgs.querySelectorAll('.msg-assistant')].pop();
+      if (last) this.msgs.scrollTop += last.getBoundingClientRect().top - top() - at;
     }
   }
 
