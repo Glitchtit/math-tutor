@@ -266,3 +266,10 @@ test('sentencesOf: a slow tempo speaks a line sentence by sentence; decimals sta
   // the sentences of a line are speakable lines too (the server only synthesizes lecture text)
   assert.deepEqual(lectureLines([{ lessons: [{ lecture: [{ say: 'A b. C d.' }] }] }]), ['A b. C d.', 'A b.', 'C d.']);
 });
+
+test('namesSymbol: "omega" names ω, never the ohm sign Ω', async () => {
+  const { namesSymbol } = await import('../js/lecture-core.js');
+  assert.ok(namesSymbol({ name: 'ω', sub: '' }, null, ['ω']));
+  assert.ok(!namesSymbol({ name: 'Ω', sub: '' }, null, ['ω']));
+  assert.ok(namesSymbol({ name: 'V', sub: '' }, null, ['v'])); // Latin letters: case folded
+});

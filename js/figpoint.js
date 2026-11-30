@@ -11,7 +11,8 @@ const norm = (s) => String(s).toLowerCase().replace(/[−–]/g, '-').replace(/[
 const spokenTok = (w) => { const n = norm(w); return GREEK[n] || n; };
 const UNIT = /^(ω|kω|v|kv|a|ka|w|kw|mw|var|kvar|va|kva|mva|hz|h|mh|f|µf|uf|s|ms|pu|%)$/;
 const LABEL_WORDS = new Set(['all', 'in', 'is', 'pu', 'per', 'unit', 'not', 'no', 'has', 'become', 'becomes', 'with', 'from', 'to', 'then', 'only', 'same']);
-const QUALIFIER = { wye: 'y', star: 'y', delta: 'δ' }; // spoken qualifier → the label that marks its group
+const QUALIFIER = { wye: 'y', star: 'y', delta: 'δ' };
+const GENERIC = new Set(['current', 'voltage', 'impedance', 'admittance', 'resistance', 'reactance']); // too common to point on their own // spoken qualifier → the label that marks its group
 const SKIP = new Set(['a', 'the', 'is', 'in', 'of', 'to', 'and', 'it', 'at', 'on', 'by', 'or', 'as']);
 
 // what kind of component a label names (from its own text)
@@ -140,13 +141,19 @@ export function spokenMatches(t, words, j, labelUnit = null) {
 }
 
 // what words[j] points at in the figures on the board
-export function figureTargets(svgs, words, j, seen = {}) {
+// svgs: the figures on the board; focus: those that are the newest thing on it (what the voice is about now).
+// Exact label names ("Z 1") light in every figure; a word that only classifies ("the sources", "an inductor",
+// "the generator") points only into the focus figure, and an everyday word (voltage, current, impedance, …)
+// only when a drawn qualifier says which ("the wye impedance").
+export function figureTargets(svgs, words, j, seen = {}, focus = svgs) {
   const w = spokenTok(words[j] || ''), prev = spokenTok(words[j - 1] || ''), next = spokenTok(words[j + 1] || '');
   const out = [];
   if (!w || SKIP.has(w)) return out;
   const kindWord = /^capacit(ors?|ances?)$/.test(w) ? 'capacitor' : /^induct(ors?|ances?)$/.test(w) ? 'inductor' : /^resist(ors?|ances?)$/.test(w) ? 'resistor' : /^sources?$/.test(w) ? 'source' : null;
+  const generic = GENERIC.has(w.replace(/s$/, ''));
   for (const svg of svgs) {
     const { labels, parts } = indexOf(svg);
+    if ((kindWord || ALIAS[w.replace(/s$/, '')]) && !focus.includes(svg)) continue;
     const plural = /s$/.test(w) && !/ss$/.test(w);
     // "a source, an inductor … another inductor": one at a time, left to right
     const nth = (list, key = kindWord) => { if (plural || list.length < 2) return list; const k = (seen[key] = (seen[key] ?? -1) + 1); return [list[k % list.length]]; };
@@ -168,13 +175,14 @@ export function figureTargets(svgs, words, j, seen = {}) {
     // a name with a qualifier that is drawn ("the wye impedance": the Y label) is the group around that label
     const alias = ALIAS[w.replace(/s$/, '')];
     const mineAll = out.filter((t) => t.svg === svg && t.label);
-    const qual = alias && mineAll.length > 1 && labels.find((l) => !mineAll.some((t) => t.label === l) && l.toks.includes(QUALIFIER[prev] || prev));
+    const qual = alias && mineAll.length > 1 && QUALIFIER[prev] && labels.find((l) => !mineAll.some((t) => t.label === l) && l.toks.includes(QUALIFIER[prev]));
     if (qual) {
       const qr = qual.el.getBoundingClientRect(), dist = (t) => gap(qr, t.label.el.getBoundingClientRect());
       const near = Math.min(...mineAll.map(dist));
       for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].label && dist(out[k]) > 1.6 * near + 8) out.splice(k, 1);
     }
-    // a singular name ("the impedance", "the current") is one of them at a time, left to right; plurals light all
+    else if (generic) { for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg) out.splice(k, 1); }
+    // a singular name ("the generator") is one of them at a time, left to right; plurals light all
     else if (alias && !plural) {
       const mine = out.filter((t) => t.svg === svg && t.label);
       if (mine.length > 1) {

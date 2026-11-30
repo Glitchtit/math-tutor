@@ -276,6 +276,8 @@ export function mountLecture(container, lesson, ctx) {
     audio.play().then(() => { if (unlockPending) audio.pause(); }).catch(() => {}).finally(() => { unlockPending = false; audio.muted = false; });
   }
 
+  // the figure(s) of the newest item on the board: what the voice is about right now
+  const focusFigures = () => { const items = [...board.querySelectorAll('.lec-item:not(.lec-old)')]; const last = items.at(-1); return last ? [...last.querySelectorAll('figure > svg, .pefig svg')].filter((x) => !x.closest('.katex')) : []; };
   const figuresOnBoard = () => [...board.querySelectorAll('.lec-item:not(.lec-old) figure > svg, .lec-item:not(.lec-old) .pefig svg')].filter((s) => !s.closest('.katex'));
 
   // the formula being talked about: the newest step of a derivation, else the current board item
@@ -284,12 +286,14 @@ export function mountLecture(container, lesson, ctx) {
     const el = board.querySelector('.lec-current') || [...board.querySelectorAll('.lec-item:not(.lec-old)')].pop();
     return el?.querySelector('.derive-step:last-child') || el;
   }
-  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕφ', psi: 'ψ', omega: 'ω', Omega: 'Ω' };
+  // a spoken Greek name, capitalised at a sentence start or not: "Omega is 1000" is ω, never the ohm sign Ω
+  const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δΔ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕφ', psi: 'ψ', omega: 'ω' };
   // the glyphs a spoken word names: a single letter, a Greek letter or a number (else null)
   function wantOf(word) {
     const w = word.replace(/[,;:!?)]+$/, '').replace(/\.$/, '');
     if (w === 'a') return null; // the article, far more often than the variable
-    return GREEK[w] ? [...GREEK[w]] : /^[A-Za-z]$|^\d+(\.\d+)?$/.test(w) ? [w] : null;
+    const g = GREEK[w.toLowerCase()];
+    return g ? [...g] : /^[A-Za-z]$|^\d+(\.\d+)?$/.test(w) ? [w] : null;
   }
   const leaves = (root) => [...root.querySelectorAll('.katex-html .mord')].filter((e) => !e.firstElementChild);
   // glyphs in the formula that a spoken word names
@@ -393,7 +397,7 @@ export function mountLecture(container, lesson, ctx) {
         karaoke(text, j);
         const g = glyphsAt(ws, j, figSeen);
         // the drawings on the board light up too: the label the voice names and the part it belongs to
-        const f = figureTargets(figuresOnBoard(), ws, j, figSeen);
+        const f = figureTargets(figuresOnBoard(), ws, j, figSeen, focusFigures());
         if (g.length || f.length) {
           const keep = new Set();
           for (const e of g) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
@@ -466,6 +470,8 @@ export function mountLecture(container, lesson, ctx) {
             if (!ok) throw new Error('audio failed');
             clipOn = false;
             base += durs[k] = audio.duration || durs[k];
+            // the voice has finished the line: whatever is still unwritten is written now, not after the silence
+            if (k === parts.length - 1) { unfollow?.(); unfollow = null; await flushOf(writer); }
             // silence after the sentence (and after the line): together the line takes its length divided by the speed
             if (speed < 1) await sleep(durs[k] * (1 / speed - 1) * 1000, my);
             if (my !== token) return;
@@ -645,7 +651,7 @@ export function mountLecture(container, lesson, ctx) {
   // for checks (tests and sweeps): what each word of a line would light on the board as it stands
   root.highlightsFor = (text) => {
     const ws = text.split(/\s+/).filter(Boolean), seen = {};
-    return ws.map((w, j) => [w, glyphsAt(ws, j, seen).map((e) => e.textContent).join(''), figureTargets(figuresOnBoard(), ws, j, seen).map((t) => (t.label ? t.label.el.textContent : t.parts?.length ? `${t.parts.length} part(s)` : '')).join('|')]);
+    return ws.map((w, j) => [w, glyphsAt(ws, j, seen).map((e) => e.textContent).join(''), figureTargets(figuresOnBoard(), ws, j, seen, focusFigures()).map((t) => (t.label ? t.label.el.textContent : t.parts?.length ? `${t.parts.length} part(s)` : '')).join('|')]);
   };
   return { destroy };
 }

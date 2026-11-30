@@ -141,8 +141,10 @@ export function primesSaid(words, j) {
 // ({ name: 'Va', sub: 'a' }); the voice names it by its whole name ("V a", "omega", "50"), or by its
 // subscript when that is spelt out ("r m s" is V_rms). A bare "V" never names V_a, V_b or V_c, and "2"
 // never names the 2 of Z_2 or of an exponent: matching is by whole names, never by single letters.
+// (case is folded for Latin letters only: speech cannot tell V from v, but ω and the ohm sign Ω are different symbols)
+const fold = (x) => String(x).replace(/[A-Z]/g, (c) => c.toLowerCase());
 export function namesSymbol(sym, run, wants) {
-  const n = sym.name.toLowerCase();
-  if (run) return n === run.toLowerCase() || (sym.sub && sym.sub.length > 1 && sym.sub.toLowerCase() === run.toLowerCase());
-  return !!wants && !sym.sub && wants.some((w) => w.toLowerCase() === n);
+  const n = fold(sym.name);
+  if (run) return n === fold(run) || (sym.sub && sym.sub.length > 1 && fold(sym.sub) === fold(run));
+  return !!wants && !sym.sub && wants.some((w) => fold(w) === n);
 }
