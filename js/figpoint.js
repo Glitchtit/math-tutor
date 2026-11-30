@@ -11,6 +11,7 @@ const norm = (s) => String(s).toLowerCase().replace(/[−–]/g, '-').replace(/[
 const spokenTok = (w) => { const n = norm(w); return GREEK[n] || n; };
 const UNIT = /^(ω|kω|v|kv|a|ka|w|kw|mw|var|kvar|va|kva|mva|hz|h|mh|f|µf|uf|s|ms|pu|%)$/;
 const LABEL_WORDS = new Set(['all', 'in', 'is', 'pu', 'per', 'unit', 'not', 'no', 'has', 'become', 'becomes', 'with', 'from', 'to', 'then', 'only', 'same']);
+const QUALIFIER = { wye: 'y', star: 'y', delta: 'δ' }; // spoken qualifier → the label that marks its group
 const SKIP = new Set(['a', 'the', 'is', 'in', 'of', 'to', 'and', 'it', 'at', 'on', 'by', 'or', 'as']);
 
 // what kind of component a label names (from its own text)
@@ -164,9 +165,17 @@ export function figureTargets(svgs, words, j, seen = {}) {
       const named = l.runs.filter((r) => !UNIT.test(r.tok)).length === 1; // "−j20 Ω" is one name and its unit
       out.push({ svg, label: l, unit, runs: named ? null : runs, parts: named ? partsNear(svg, l, kindWord) : [] });
     }
-    // a singular name ("the impedance", "the current") is one of them at a time, left to right; plurals light all
+    // a name with a qualifier that is drawn ("the wye impedance": the Y label) is the group around that label
     const alias = ALIAS[w.replace(/s$/, '')];
-    if (alias && !plural) {
+    const mineAll = out.filter((t) => t.svg === svg && t.label);
+    const qual = alias && mineAll.length > 1 && labels.find((l) => !mineAll.some((t) => t.label === l) && l.toks.includes(QUALIFIER[prev] || prev));
+    if (qual) {
+      const qr = qual.el.getBoundingClientRect(), dist = (t) => gap(qr, t.label.el.getBoundingClientRect());
+      const near = Math.min(...mineAll.map(dist));
+      for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].label && dist(out[k]) > 1.6 * near + 8) out.splice(k, 1);
+    }
+    // a singular name ("the impedance", "the current") is one of them at a time, left to right; plurals light all
+    else if (alias && !plural) {
       const mine = out.filter((t) => t.svg === svg && t.label);
       if (mine.length > 1) {
         const keep = nth(order(mine, (t) => t.label.el.getBoundingClientRect()), `alias:${alias}`);
