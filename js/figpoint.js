@@ -148,7 +148,7 @@ export function figureTargets(svgs, words, j, seen = {}) {
     const { labels, parts } = indexOf(svg);
     const plural = /s$/.test(w) && !/ss$/.test(w);
     // "a source, an inductor … another inductor": one at a time, left to right
-    const nth = (list) => { if (plural || list.length < 2) return list; const k = (seen[kindWord] = (seen[kindWord] ?? -1) + 1); return [list[k % list.length]]; };
+    const nth = (list, key = kindWord) => { if (plural || list.length < 2) return list; const k = (seen[key] = (seen[key] ?? -1) + 1); return [list[k % list.length]]; };
     const order = (list, box) => list.map((x) => ({ x, r: box(x) })).sort((a, b) => a.r.left - b.r.left || a.r.top - b.r.top).map((e) => e.x);
     if (kindWord === 'source') { out.push({ svg, parts: nth(order(parts.filter((p) => p.kind === 'source'), (p) => p.el.getBoundingClientRect())) }); continue; }
     if (kindWord) {
@@ -163,6 +163,15 @@ export function figureTargets(svgs, words, j, seen = {}) {
       // a one-name label (Z1, −j20 Ω) belongs to a drawn part; a formula label only lights the term
       const named = l.runs.filter((r) => !UNIT.test(r.tok)).length === 1; // "−j20 Ω" is one name and its unit
       out.push({ svg, label: l, unit, runs: named ? null : runs, parts: named ? partsNear(svg, l, kindWord) : [] });
+    }
+    // a singular name ("the impedance", "the current") is one of them at a time, left to right; plurals light all
+    const alias = ALIAS[w.replace(/s$/, '')];
+    if (alias && !plural) {
+      const mine = out.filter((t) => t.svg === svg && t.label);
+      if (mine.length > 1) {
+        const keep = nth(order(mine, (t) => t.label.el.getBoundingClientRect()), `alias:${alias}`);
+        for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].label && !keep.includes(out[k])) out.splice(k, 1);
+      }
     }
     // a number said without a unit ("node 1") is the bare label 1, not the 1 Ω beside it
     if (/^\d/.test(w) && !UNIT_WORD[next.replace(/-.*/, '')] && out.some((t) => t.svg === svg && t.label && !t.unit)) for (let k = out.length - 1; k >= 0; k--) if (out[k].svg === svg && out[k].unit) out.splice(k, 1);

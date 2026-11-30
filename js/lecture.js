@@ -293,7 +293,7 @@ export function mountLecture(container, lesson, ctx) {
   // glyphs in the formula that a spoken word names
   // what words[j] names in the formula: whole symbols only ("V a" is V_a; letters spoken one by one belong
   // together: "r m s" is V_rms, "Z 1" is Z_1; a bare "V" is a plain V, never V_a)
-  function glyphsAt(ws, j) {
+  function glyphsAt(ws, j, seen = {}) {
     const named = letterRun(ws, j), wants = named ? null : wantOf(ws[j]);
     const run = named && named + primesSaid(ws, j); // "X d dash" is X_d′, "X d double dash" X_d″
     if (!run && !wants) return [];
@@ -302,8 +302,19 @@ export function mountLecture(container, lesson, ctx) {
     const syms = symbolsIn(scope), w = ws[j].replace(/[,.;:!?]$/, ''), prev = ws[j - 1] || '', next = (ws[j + 1] || '').replace(/[,.;:!?]$/, '');
     // "j 30" is the j standing right before the 30, not every j in the formula
     const num = w === 'j' && /^\d/.test(next) ? next : /^\d/.test(w) && prev === 'j' ? w : null;
-    if (num) return syms.flatMap((sym, k) => (sym.name === 'j' && syms[k + 1]?.name === num ? [...sym.els, ...syms[k + 1].els] : []));
-    return syms.filter((sym) => namesSymbol(sym, run, wants)).flatMap((sym) => sym.els);
+    if (num) {
+      const pairs = syms.flatMap((sym, k) => (sym.name === 'j' && syms[k + 1]?.name === num ? [[...sym.els, ...syms[k + 1].els]] : []));
+      if (pairs.length < 2) return pairs.flat();
+      // "j 20" said twice: the first, then the next (both words of one mention light the same pair)
+      const key = `#j${num}`, k = w === 'j' || !seen[`${key}@${j - 1}`] ? (seen[key] = (seen[key] ?? -1) + 1) : seen[key];
+      seen[`${key}@${j}`] = true;
+      return pairs[k % pairs.length];
+    }
+    const hit = syms.filter((sym) => namesSymbol(sym, run, wants));
+    // a number said again and again walks through its copies left to right ("20 ohms, j 20 and 20 ohms");
+    // a named symbol lights everywhere ("take V 2 out of every term")
+    if (/^\d/.test(w) && hit.length > 1) { const k = (seen[`#${w}`] = (seen[`#${w}`] ?? -1) + 1); return hit[k % hit.length].els; }
+    return hit.flatMap((sym) => sym.els);
   }
   // the symbols of a formula: each base glyph with the subscript attached to it (read from the layout:
   // KaTeX hangs sub/superscripts in an .msupsub next to the base; a subscript sits lower than its base)
@@ -366,7 +377,7 @@ export function mountLecture(container, lesson, ctx) {
         k = j;
         onWord?.(j);
         karaoke(text, j);
-        const g = glyphsAt(ws, j);
+        const g = glyphsAt(ws, j, figSeen);
         // the drawings on the board light up too: the label the voice names and the part it belongs to
         const f = figureTargets(figuresOnBoard(), ws, j, figSeen);
         if (g.length || f.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); if (f.length) unlightFig = lightFigure(f); }
@@ -589,7 +600,7 @@ export function mountLecture(container, lesson, ctx) {
   // for checks (tests and sweeps): what each word of a line would light on the board as it stands
   root.highlightsFor = (text) => {
     const ws = text.split(/\s+/).filter(Boolean), seen = {};
-    return ws.map((w, j) => [w, glyphsAt(ws, j).map((e) => e.textContent).join(''), figureTargets(figuresOnBoard(), ws, j, seen).map((t) => (t.label ? t.label.el.textContent : t.parts?.length ? `${t.parts.length} part(s)` : '')).join('|')]);
+    return ws.map((w, j) => [w, glyphsAt(ws, j, seen).map((e) => e.textContent).join(''), figureTargets(figuresOnBoard(), ws, j, seen).map((t) => (t.label ? t.label.el.textContent : t.parts?.length ? `${t.parts.length} part(s)` : '')).join('|')]);
   };
   return { destroy };
 }
