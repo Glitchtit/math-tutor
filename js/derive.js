@@ -204,25 +204,21 @@ export function renderDerive(b) {
         newL.style.transition = '';
         return;
       }
-      const c = inner.getBoundingClientRect();
       const fs = getComputedStyle(oldL.querySelector('.katex') || oldL).fontSize;
       newL.style.transition = 'none'; newL.style.opacity = 0;
       const groups = []; // one group per moving term (a term copied to several targets moves as one)
       for (const mv of S.moves) {
         const e = oldL.querySelector(`[data-t="${CSS.escape(mv.id)}"]`);
         if (!e) continue;
-        const a = e.getBoundingClientRect();
         const g = { id: mv.id, e, clones: [], targets: [] };
         for (const tid of mv.targets) {
           const t = newL.querySelector(`[data-t="${CSS.escape(tid)}"]`);
           if (!t) continue;
-          const z = t.getBoundingClientRect();
           const w = h('div', { class: 'katex derive-clone' });
           w.style.fontSize = fs;
-          w.style.left = `${a.left - c.left}px`; w.style.top = `${a.top - c.top}px`;
           w.appendChild(e.cloneNode(true));
           g.targets.push(t);
-          g.clones.push([w, a, z]);
+          g.clones.push([w, t]);
         }
         if (g.clones.length) groups.push(g);
       }
@@ -242,7 +238,10 @@ export function renderDerive(b) {
       for (const g of groups) {
         S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
         S.svg.querySelectorAll(`[data-mv="${CSS.escape(g.id)}"]`).forEach((x) => x.classList.add('active'));
-        for (const [w, a, z] of g.clones) {
+        for (const [w, t] of g.clones) {
+          // measure box, term and slot in the same frame: the lecture scrolls and lines reflow while a step plays
+          const c = inner.getBoundingClientRect(), a = g.e.getBoundingClientRect(), z = t.getBoundingClientRect();
+          w.style.left = `${a.left - c.left}px`; w.style.top = `${a.top - c.top}px`;
           inner.appendChild(w);
           // the copied term can sit offset inside its wrapper (KaTeX vertical alignment), so pin the term itself, not the wrapper
           const o = w.firstChild.getBoundingClientRect(), ox = o.left - a.left, oy = o.top - a.top;
