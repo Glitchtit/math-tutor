@@ -21,6 +21,7 @@ export function mountLecture(container, lesson, ctx) {
   let token = 0;        // bumped on every pause/jump; stale async work checks it and stops
   const audio = new Audio(); // one element reused for every line: iOS only lets a gesture-started element play
   let audioOn = false;
+  let resumeAt = null;  // { src, t }: where a pause cut a line off, so play continues mid-sentence
   const ids = new Map(); // spoken text → tts id, filled at mount so a click can start audio synchronously
   const idOf = async (text) => { if (!ids.has(text)) { const { tts, ttsVoice } = await health(); if (tts && ttsVoice) ids.set(text, await ttsId(ttsVoice, text)); } return ids.get(text); };
   (async () => { for (const b of beats) { await idOf(b.say); for (const m of Object.values(b.moves || {})) await idOf(m); } })();
@@ -142,7 +143,8 @@ export function mountLecture(container, lesson, ctx) {
 
   function stopAudio() { audioOn = false; audio.pause(); }
   // called synchronously from a click so the browser counts the element as user-started
-  function unlockAudio(i) { const id = ids.get(beats[i]?.say); if (sound && id) { audio.src = `/api/tts/${id}`; audio.play().catch(() => {}); } }
+  // (re-setting the same src would rewind it, so a paused line is left where it stopped)
+  function unlockAudio(i) { const id = ids.get(beats[i]?.say); if (sound && id) { const url = `/api/tts/${id}`; if (!audio.src.endsWith(url)) audio.src = url; audio.play().catch(() => {}); } }
 
   // speak one line (TTS, or a timed caption without audio); prefetch = lines likely needed next
   async function speakText(text, my, prefetch = []) {
@@ -153,7 +155,8 @@ export function mountLecture(container, lesson, ctx) {
         if (my !== token) return;
         const url = `/api/tts/${id}`;
         if (!audio.src.endsWith(url)) audio.src = url;
-        audio.currentTime = 0;
+        audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
+        resumeAt = null;
         audio.playbackRate = speed;
         audioOn = true;
         const ended = new Promise((r) => { audio.onended = () => r(true); audio.onerror = () => r(false); });
@@ -255,11 +258,12 @@ export function mountLecture(container, lesson, ctx) {
     if (applied >= beats.length && pos >= beats.length - 1 && !playing) { go(0, true); return; }
     playFrom(pos);
   }
-  function pause() { token++; playing = false; stopAudio(); ui(); }
+  function pause() { token++; playing = false; if (audioOn && !audio.ended) resumeAt = { src: audio.src, t: audio.currentTime }; stopAudio(); ui(); }
 
   // jump to beat i: rebuild the board up to it without sound, then play (or show) it
   function go(i, autoplay = playing) {
     token++;
+    resumeAt = null;
     stopAudio();
     if (i < applied) {
       board.innerHTML = ''; applied = 0; lastSteps = lastWidget = null; items.length = 0;
