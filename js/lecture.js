@@ -406,10 +406,11 @@ export function mountLecture(container, lesson, ctx) {
       const t = now(), ts = times();
       let j = -1; while (j + 1 < ts.length && ts[j + 1] <= t) j++;
       if (j !== k && j >= 0) {
+        const from = k; // cues of every word since the last one handled fire (measured word times can jump ahead)
         k = j;
         onWord?.(j);
         karaoke(text, j);
-        const fire = cues.filter((c) => c.at === j);
+        const fire = cues.filter((c) => c.at > from && c.at <= j);
         if (fire.length) {
           const keep = new Set();
           for (const spec of fire.flatMap((c) => c.targets)) {
