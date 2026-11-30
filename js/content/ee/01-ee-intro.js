@@ -1,14 +1,13 @@
-// Electrical engineering course — orientation module. Assignment-driven modules will be added
-// when the course assignments are available (see CONTENT.md).
+// Electrical engineering course (EE.EES.300) — orientation module.
 
 export default {
   id: 'ee-intro',
   number: 1,
-  part: 'ee-dc',
+  part: 'ee-circuits',
   title: 'Orientation: the mathematics of circuits',
   summary: 'How the calculus modules map onto circuit analysis: Ohm and Kirchhoff, RC/RL transients as first-order ODEs, AC signals as rotating phasors.',
-  intro: String.raw`<p>This course will be built around your electrical engineering assignments, which are added as they arrive. Until then, this orientation module shows how the tools from the calculus course carry over: Kirchhoff's laws give algebraic and differential equations, capacitor and inductor transients are the first- and second-order ODEs of modules 15–17, and AC analysis replaces those ODEs by complex-number algebra with phasors.</p>
-<p><b>Planned outline:</b> charge, current, voltage and power · Ohm's law, KVL, KCL · series/parallel networks, voltage and current dividers · node and mesh analysis (linear systems, <code>A\b</code> in MATLAB) · Thévenin and Norton equivalents · capacitors and inductors · RC and RL step response · RLC circuits · sinusoids and phasors · impedance · AC power.</p>`,
+  intro: String.raw`<p>This course follows EE.EES.300 <i>Fundamentals of Electrical and Power Engineering</i>: lectures 1–6 and exercises 1–6. This orientation module warms up with the three laws everything else rests on — Ohm, KVL and KCL — and the voltage divider.</p>
+<p><b>Outline:</b> phasors and impedance · network reduction, Thévenin and Norton · AC power · three-phase systems and per-unit values · transformers · nodal analysis and load flow · synchronous machines · symmetrical components and sequence networks · distribution networks and fault currents · transfer functions and step responses · feedback and PID control.</p>`,
   lessons: [
     {
       id: 'kirchhoff',

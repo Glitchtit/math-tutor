@@ -24,6 +24,17 @@ import c20 from './calculus/20-alternating.js';
 import c21 from './calculus/21-power-series.js';
 import c22 from './calculus/22-taylor.js';
 import ee01 from './ee/01-ee-intro.js';
+import ee02 from './ee/02-phasors.js';
+import ee03 from './ee/03-thevenin.js';
+import ee04 from './ee/04-ac-power.js';
+import ee05 from './ee/05-three-phase.js';
+import ee06 from './ee/06-transformer.js';
+import ee07 from './ee/07-nodal.js';
+import ee08 from './ee/08-sync-machine.js';
+import ee09 from './ee/09-symmetrical.js';
+import ee10 from './ee/10-distribution.js';
+import ee11 from './ee/11-transfer.js';
+import ee12 from './ee/12-control.js';
 import pe00 from './pe/00-exam.js';
 import pe01 from './pe/01-fundamentals.js';
 import pe02 from './pe/02-components.js';
@@ -44,9 +55,9 @@ export const COURSES = [
   {
     id: 'ee',
     title: 'Electrical Engineering',
-    subtitle: 'Circuits, transients and AC analysis',
-    description: 'Circuit laws, resistive networks, RC/RL/RLC transients and sinusoidal steady state with phasors — built on the calculus and ODE modules, with MATLAB for every computation. Assignments for this course are being added.',
-    tutorScope: 'introductory electrical engineering (circuit laws, resistive networks, capacitors and inductors, first and second order transients, phasors and AC power), using calculus, complex numbers and MATLAB',
+    subtitle: 'EE.EES.300 Fundamentals of Electrical and Power Engineering',
+    description: 'AC circuits and power, three-phase systems and per-unit values, transformers, nodal analysis, synchronous machines, symmetrical components and faults, distribution networks, transfer functions and feedback control — following lectures 1–6 and exercises 1–6, every derivation shown step by step and then applied with numbers.',
+    tutorScope: 'the course EE.EES.300 Fundamentals of Electrical and Power Engineering (Tampere University): phasors and impedance, Thevenin/Norton, AC power (P, Q, S, power factor, S = VI*), three-phase systems, per-unit values and change of base, transformer equivalent circuits from rating-plate values, nodal admittance matrix and iterative load flow, synchronous machines, symmetrical components and sequence networks, single-line-to-ground and three-phase faults, radial distribution voltage drop and backward/forward sweep, Laplace transfer functions, first- and second-order step responses, damping factor and quality factor, feedback and PID control',
   },
   {
     id: 'pe',
@@ -64,17 +75,18 @@ export const PARTS = [
   { course: 'calculus', id: 'techniques', title: 'Integration techniques', desc: 'Integration by parts, inverse substitutions, partial fractions and improper integrals.', hw: 'HW2' },
   { course: 'calculus', id: 'odes', title: 'Differential equations', desc: 'Slope fields, separable and linear equations, models, and second-order linear ODEs.', hw: 'HW3–HW4' },
   { course: 'calculus', id: 'series', title: 'Sequences & series', desc: 'Convergence of sequences and series, power series and Taylor polynomials.', hw: 'HW5–HW6' },
-  { course: 'ee', id: 'ee-dc', title: 'DC circuits', desc: 'Charge, current, voltage, power; Ohm, Kirchhoff; resistive networks.', hw: '' },
-  { course: 'ee', id: 'ee-transients', title: 'Energy storage & transients', desc: 'Capacitors, inductors, RC/RL/RLC step responses.', hw: '' },
+  { course: 'ee', id: 'ee-circuits', title: 'AC circuits & power', desc: 'Lecture 1 · Exercises 1–2: phasors and impedance, network reduction, Thévenin and Norton, AC power.', hw: '' },
+  { course: 'ee', id: 'ee-grid', title: 'The power system', desc: 'Lectures 2–3 · Exercises 2–3: three-phase systems, per-unit values, transformers, nodal analysis, synchronous machines.', hw: '' },
+  { course: 'ee', id: 'ee-faults', title: 'Unbalance, distribution & faults', desc: 'Lectures 4–5 · Exercises 4–5: symmetrical components, sequence networks, voltage drop, radial load flow and fault currents.', hw: '' },
+  { course: 'ee', id: 'ee-dynamics', title: 'Dynamics & control', desc: 'Lecture 6 · Exercise 6: transfer functions, step responses, second-order systems, feedback and PID control.', hw: '' },
   { course: 'pe', id: 'pe-prep', title: 'Exam prep', desc: 'Exam format, negative marking, the formula sheet and the math toolkit.', hw: '' },
   { course: 'pe', id: 'pe-basics', title: 'Lectures 1–2', desc: 'Fundamentals, circuit laws and components, RC/RL transients, KCL/KVL and bridges.', hw: '' },
   { course: 'pe', id: 'pe-devices', title: 'Lectures 3–4', desc: 'Power semiconductors and DC-DC converters.', hw: '' },
   { course: 'pe', id: 'pe-practice', title: 'Practice', desc: 'Mini Exam 1 practice: problems, blanks, drawing, theory and quiz.', hw: '' },
-  { course: 'ee', id: 'ee-ac', title: 'AC circuits', desc: 'Sinusoids, complex numbers, phasors, impedance and AC power.', hw: '' },
 ];
 
 const calculus = [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22].map((m) => ({ ...m, course: 'calculus' }));
-const ee = [ee01].map((m) => ({ ...m, course: 'ee' }));
+const ee = [ee01, ee02, ee03, ee04, ee05, ee06, ee07, ee08, ee09, ee10, ee11, ee12].map((m) => ({ ...m, course: 'ee' }));
 
 const pe = [pe00, pe01, pe02, pe03, pe04, pe05, pe06, pe07].map((m) => ({ ...m, course: 'pe' }));
 
