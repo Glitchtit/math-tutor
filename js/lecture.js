@@ -82,21 +82,26 @@ export function mountLecture(container, lesson, ctx) {
       if (EXERCISE.has(block.type)) el.addEventListener('block:done', () => { el.dataset.done = '1'; }, { once: true });
       if (OPEN_ENDED.has(block.type)) el.appendChild(h('div', { class: 'row lec-continue' }, h('button', { class: 'btn btn-small', type: 'button', onclick: (e) => { e.currentTarget.disabled = true; el.dispatchEvent(new CustomEvent('block:done', { bubbles: true })); } }, 'Continue the lecture ▶')));
     }
-    if (beat.step !== undefined && lastSteps) { if (narrate) { await new Promise((r) => requestAnimationFrame(r)); focusBeat(i, !lastSteps.querySelector('.blk-derive')); const cur = lastSteps.querySelector('.derive-steps > li:last-child'); if (cur) scrollTo(cur); await narrate.beforeStep(); } await advance(lastSteps, beat.step, silent, narrate?.onMove); }
+    if (beat.step !== undefined && lastSteps) { if (narrate) { await new Promise((r) => requestAnimationFrame(r)); focusBeat(i); } await advance(lastSteps, beat.step, silent, narrate?.onMove, narrate?.beforeStep); }
     else if (narrate) await narrate.beforeStep();
     if (beat.set && lastWidget) await setSliders(lastWidget, beat.set, silent);
     else if (!silent && block?.type === 'widget') await autoAnimate(items[i]);
   }
 
-  async function advance(el, step, silent, onMove = null) {
+  // line = the beat's narration: spoken once the step it describes is on screen, before it animates
+  async function advance(el, step, silent, onMove = null, line = null) {
+    let said = false;
+    const speak = async () => { if (!said) { said = true; await line?.(); } };
     const d = el.querySelector('.blk-derive');
     if (d?.lecture) {
       // step 0 is on screen as soon as the block lands; in a live beat play its animation once too
-      if (!silent && !d.dataset.firstPlayed) { d.dataset.firstPlayed = '1'; await d.lecture.playFirst(onMove, scrollTo); }
+      if (!silent && !d.dataset.firstPlayed) { d.dataset.firstPlayed = '1'; await speak(); await d.lecture.playFirst(onMove, scrollTo); }
       if (silent) { d.dataset.firstPlayed = '1'; d.lecture.revealTo(step); }
-      else while (d.lecture.shown() <= step) { const before = d.lecture.shown(); await d.lecture.next(onMove, scrollTo); if (d.lecture.shown() === before) break; }
+      else while (d.lecture.shown() <= step) { const before = d.lecture.shown(); await d.lecture.next(onMove, scrollTo, speak); if (d.lecture.shown() === before) break; }
+      await speak(); // nothing new was revealed: still say the line
       return;
     }
+    await speak();
     const list = el.querySelector('.steps-list');
     while (list && list.children.length <= step) { const b = el.querySelector('.steps-controls .btn'); if (!b) break; b.click(); }
     if (!silent && list?.lastElementChild) scrollTo(list.lastElementChild);
@@ -176,7 +181,8 @@ export function mountLecture(container, lesson, ctx) {
     const el = items[i] || items.slice(0, i + 1).reverse().find(Boolean);
     if (!el) return;
     el.classList.add('lec-current');
-    if (scroll) scrollTo(el);
+    // a beat that put nothing new on the board keeps the view (re-aiming at a tall derivation jumps to its top)
+    if (scroll && items[i]) scrollTo(el);
   }
 
   // keep what is being talked about between the sticky top bar and the sticky dock;
