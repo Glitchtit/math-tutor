@@ -708,12 +708,12 @@ details.refresher summary { color: var(--accent); }
 .lec-title { font-family: var(--hand); font-weight: 700; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; text-align: center; color: var(--chalk); padding: 4px 0 2px; }
 .lec-board .blk-board { padding: 6px 4px; border: 0; background: none; text-align: center; }
 .lec-board .board-title { font-family: var(--hand); font-size: 1.65rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--accent); margin-bottom: 2px; }
-.lec-board .board-tex { font-size: clamp(1.25rem, 2.6vw, 1.75rem); }
+.lec-board .board-tex { font-size: clamp(1.4rem, 3.2vw, 2.3rem); }
 .lec-board .board-html { font-family: var(--hand); font-size: 1.7rem; line-height: 1.3; }
 .lec-board .board-html .katex { font-size: .8em; }
 .lec-board .board-added { margin-top: 6px; }
 .lec-board .blk-derive { background: none; border: 0; }
-.lec-board .derive-line .katex-display > .katex { font-size: 1.3em; }
+.lec-board .derive-line .katex-display > .katex { font-size: 1.6em; }
 .lec-board .derive-step { background: none; border: 0; border-top: 1px dashed color-mix(in srgb, var(--chalk) 18%, transparent); border-radius: 0; padding: 12px 4px 14px; }
 .lec-board .derive-step:first-child { border-top: 0; }
 .lec-board .derive-why { opacity: .8; }
@@ -723,6 +723,9 @@ details.refresher summary { color: var(--accent); }
 /* figures on the board: labels in the lecturer's hand */
 .lec-board .pefig text { font-family: var(--hand); font-size: 17px; }
 .lec-board .pefig .svgtxt, .lec-board .pefig .svgtxt-i, .lec-board .pefig .sch-m { font-size: 15px; }
+/* one focus, like a video frame: the voice says what the prose would (Read mode keeps it) */
+.lec-board .derive-why, .lec-board figure figcaption, .lec-board .derive-chip, .lec-board .derive-num { display: none; }
+.lec-board .derive-head { justify-content: center; }
 /* the lecture drives the derivation: its own buttons stay in Read mode */
 .lec-board .derive-controls, .lec-board .derive-play { display: none; }
 .lec-board .derive-title { font-family: var(--hand); font-size: 1.5rem; color: var(--accent); }
