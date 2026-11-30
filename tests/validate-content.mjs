@@ -297,6 +297,13 @@ export function validateLecture(l, where, issues) {
     if (typeof beat.say !== 'string' || !beat.say.trim()) issues.push(`${w}: needs "say" (the spoken line)`);
     else if (/[$\\{}]/.test(beat.say)) issues.push(`${w}: "say" is spoken aloud — write maths in words, no $, \\, { or }: "${beat.say.slice(0, 60)}"`);
     if (/\b(imagine|picture (a|an|this|it|the))\b/i.test(beat.say || '')) issues.push(`${w}: "say" asks the student to picture something — show it on the board (and animate motion) instead: "${beat.say.slice(0, 60)}"`);
+    { // the voice must name the Greek letter the board shows (φ is "phi", not "theta")
+      const shownHere = typeof beat.show === 'object' ? JSON.stringify(beat.show) : '';
+      const has = (g) => new RegExp(`\\\\(var)?${g}(?![a-z])`).test(shownHere) || (g === 'phi' && /[φϕ]/.test(shownHere)) || (g === 'theta' && /θ/.test(shownHere));
+      const VARS = ['alpha', 'beta', 'gamma', 'theta', 'lambda', 'tau', 'phi', 'psi'];
+      const said = VARS.filter((g) => new RegExp(`\\b${g}\\b`, 'i').test(beat.say || ''));
+      if (shownHere && VARS.some(has)) for (const g of said) if (!has(g)) issues.push(`${w}: "say" names ${g}, but the board shows ${VARS.filter(has).join(', ')}`);
+    }
     let b = null;
     if (typeof beat.show === 'number') {
       b = blocks[beat.show];
