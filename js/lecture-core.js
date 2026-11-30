@@ -112,3 +112,26 @@ export function writeSchedule(at, ts, dur, step = 0.1) {
 // A slower tempo without slowing the voice down: each line plays whole at its natural rate (pausing a
 // recording mid-line clips or repeats sounds: "seconds-s"), and the extra time is a pause after it.
 export const tempoPause = (duration, speed) => (speed < 1 ? Math.max(0, duration) * (1 / speed - 1) : 0);
+
+// Letters (and digits) spoken one by one form one name: the run of single-character words around
+// word j, run together ("r m s" → "rms", "V m" → "Vm", "Z 1" → "Z1"); null for a word on its own.
+// A run ends at punctuation ("…the r m s, …") and never takes in the article "a".
+export function letterRun(words, j) {
+  const one = (k) => { const w = words[k]; return w !== undefined && /^[A-Za-z0-9][,.;:!?]?$/.test(w) && w[0] !== 'a' ? w[0] : null; };
+  const ends = (k) => /[,.;:!?]$/.test(words[k] || '');
+  if (!one(j)) return null;
+  let a = j, b = j;
+  while (one(a - 1) && !ends(a - 1)) a--;
+  while (!ends(b) && one(b + 1)) b++;
+  return b > a ? words.slice(a, b + 1).map((w) => w[0]).join('') : null;
+}
+// [start, end) of every run of glyph texts that spells name (ignoring case)
+export function findRuns(texts, name) {
+  const want = name.toLowerCase(), out = [];
+  for (let i = 0; i < texts.length; i++) {
+    let acc = '', k = i;
+    while (k < texts.length && acc.length < want.length && want.startsWith(acc + texts[k].toLowerCase())) acc += texts[k++].toLowerCase();
+    if (acc === want) { out.push([i, k]); i = k - 1; }
+  }
+  return out;
+}

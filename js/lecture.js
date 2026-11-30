@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause, letterRun, findRuns } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure } from './figpoint.js';
 
@@ -296,6 +296,18 @@ export function mountLecture(container, lesson, ctx) {
     if (!scope) return [];
     return leaves(scope).filter((e) => want.includes(e.textContent) && !e.closest('.derive-clone, .derive-why, .derive-head'));
   }
+  // what words[j] names in the formula: letters spoken one by one belong together ("r m s" is the rms of
+  // V_rms, "V m" is V_m, "Z 1" is Z_1), so every word of such a run lights the whole name; else glyphsFor
+  function glyphsAt(ws, j) {
+    const run = letterRun(ws, j);
+    if (run) {
+      const scope = mathScope();
+      const ls = scope ? leaves(scope).filter((e) => !e.closest('.derive-clone, .derive-why, .derive-head')) : [];
+      const hit = findRuns(ls.map((e) => e.textContent), run).flatMap(([a, b]) => ls.slice(a, b));
+      if (hit.length) return hit;
+    }
+    return glyphsFor(ws[j]);
+  }
   // index of the first word of a move's line that names its term (the slide starts there), else 0
   function namingWord(text, id) {
     const term = mathScope()?.querySelector(`.derive-line.old [data-t="${CSS.escape(id)}"]`);
@@ -337,7 +349,7 @@ export function mountLecture(container, lesson, ctx) {
         k = j;
         onWord?.(j);
         karaoke(text, j);
-        const g = glyphsFor(ws[j]);
+        const g = glyphsAt(ws, j);
         // the drawings on the board light up too: the label the voice names and the part it belongs to
         const f = figureTargets(figuresOnBoard(), ws, j, figSeen);
         if (g.length || f.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); if (f.length) unlightFig = lightFigure(f); }

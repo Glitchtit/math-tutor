@@ -198,3 +198,15 @@ test('tempoPause: a slower tempo is a pause after the line, never a stretched or
   assert.equal(tempoPause(4, 1), 0);
   assert.equal(tempoPause(4, 1.5), 0); // faster: the voice itself plays faster (pitch kept)
 });
+
+test('letterRun/findRuns: letters spoken one by one light the whole name', async () => {
+  const { letterRun, findRuns } = await import('../js/lecture-core.js');
+  const ws = 'The phasor keeps exactly two numbers: the r m s value'.split(' ');
+  assert.equal(letterRun(ws, 7), 'rms'); assert.equal(letterRun(ws, 9), 'rms');
+  assert.equal(letterRun('Insert V m over root 2'.split(' '), 1), 'Vm');
+  assert.equal(letterRun('the angle, theta'.split(' '), 0), null);
+  assert.equal(letterRun('a b'.split(' '), 1), null); // never starts from the article
+  assert.equal(letterRun('Z 1, and Z 2'.split(' '), 0), 'Z1'); // stops at the comma
+  // V = V_rms∠θ = V_rms cos θ: both rms subscripts, not every s
+  assert.deepEqual(findRuns(['V', '=', 'V', 'r', 'm', 's', '∠', 'θ', '=', 'V', 'r', 'm', 's', 'cos', 'θ'], 'rms'), [[3, 6], [10, 13]]);
+});
