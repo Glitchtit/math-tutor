@@ -226,6 +226,15 @@ voice is talking about, by meaning: most lines need 0–4 cues, many none. `npm 
 scripted line exists and every phrase is in it; a changed line loses its cues until they are rewritten.
 Board text (`board.html`, inline `text.html`) must stay under 200 characters.
 
+The same lists also pre-time the board (timing cues form their own chain, in order among themselves; only on
+a beat's `say` line): `['phrase', '@write']` starts writing the beat's ink, `'@write:2'` starts its 2nd part
+(parts in order: a board's title, formula, note; a derivation's title, given, first line; a `write` line),
+`'@done:2'` has part 2 finished by the phrase (`'@done'` alone is a deadline for all the ink), and `'@draw'`
+starts drawing the beat's figure (hidden until then). Unscripted parts are written at a natural hand
+(~8 glyphs a second) one after another from the start of the line. Write each thing while the voice says
+it, and never light a symbol before it is written. Pausing freezes the whole board (strokes, figures,
+sliding terms, highlight clocks) and play resumes it where it stopped.
+
 The beat ends when the line has been spoken (and its derive step animated), then the next starts.
 A beat that shows a `guided` or `quiz` waits until the student has finished it; `blanks`, `reveal`,
 `examquiz` and `answer` have no natural end, so they get a "Continue the lecture" button and the lecture waits for it. **Every `guided` and

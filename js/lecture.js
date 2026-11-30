@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid, sentencesOf, resolveCues, parseTarget } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid, sentencesOf, resolveCues, parseTarget, inkSchedule } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure, figureByLabel } from './figpoint.js';
 import CUES from './content/cues.js';
@@ -146,7 +146,7 @@ export function mountLecture(container, lesson, ctx) {
   // (el.writer, driven by speakText), figures draw their lines on, graphs are traced left to right
   // returns the parts to hand-write
   function prepareInk(el, block, beat) {
-    if (block.type === 'board') return [el.querySelector('.blk-board')];
+    if (block.type === 'board') return [...el.querySelector('.blk-board').children]; // title, formula, note: timed one by one
     if (block.type === 'derive') {
       const d = el.querySelector('.blk-derive'), first = d.querySelector('.derive-step');
       const lines = [...first.querySelectorAll('.derive-line')].filter((l) => !l.hidden);
@@ -155,9 +155,19 @@ export function mountLecture(container, lesson, ctx) {
       if (beat.step !== undefined && lines.length > 1) { lines[1].style.opacity = 0; first.querySelector('.derive-inner').classList.add('await-play'); }
       return [d.querySelector('.derive-title'), d.querySelector('.derive-given'), ...write].filter(Boolean);
     }
-    if (block.type === 'figure') drawSvg(el.querySelector('svg'));
+    if (block.type === 'figure') {
+      const svg = el.querySelector('svg');
+      // a scripted '@draw' starts the drawing at its phrase; until then the figure is not there yet
+      if (cueList(beat.say).some(([, t]) => [].concat(t).includes('@draw')) && svg) { svg.style.visibility = 'hidden'; svg.dataset.waitDraw = '1'; } else drawSvg(svg);
+    }
     else if (block.type === 'widget') traceWidget(el);
     return [];
+  }
+
+  const cueList = (text) => CUES[`${ctx.module}/${lesson.id}`]?.[text] || [];
+  // reveal a figure waiting for its '@draw' cue (animate = draw it on; else just show it: the line ended first)
+  function releaseDraw(animate) {
+    for (const svg of board.querySelectorAll('svg[data-wait-draw]')) { delete svg.dataset.waitDraw; svg.style.visibility = ''; if (animate) drawSvg(svg); }
   }
 
   // `write`: one more line on the newest board of this section (a new board if there is none)
@@ -386,7 +396,8 @@ export function mountLecture(container, lesson, ctx) {
     if (h) h.until = Math.max(h.until, now + ms); else holds.set(key, { until: now + ms, off: on() });
   }
   function releaseExcept(keep) { const end = performance.now() + FADE_MS; for (const [k, h] of holds) if (!keep.has(k)) h.until = Math.min(h.until, end); }
-  function sweepHolds() { const now = performance.now(); for (const [k, h] of holds) if (h.until <= now) { h.off?.(); holds.delete(k); } }
+  let frozenAt = null; // while paused, highlights keep their place: their clocks resume where they stopped
+  function sweepHolds() { if (frozenAt !== null) return; const now = performance.now(); for (const [k, h] of holds) if (h.until <= now) { h.off?.(); holds.delete(k); } }
   function clearHolds() { for (const h of holds.values()) h.off?.(); holds.clear(); }
   const holdTimer = setInterval(sweepHolds, 80);
 
@@ -394,12 +405,12 @@ export function mountLecture(container, lesson, ctx) {
     const ws = text.split(/\s+/).filter(Boolean);
     let k = -1, raf = 0;
     // what lights up is pre-scripted (js/content/cues.js): each cue fires at its phrase
-    const cues = resolveCues(text, CUES[`${ctx.module}/${lesson.id}`]?.[text] || []);
+    const cues = resolveCues(text, cueList(text));
     // writer: a prepared hand-writing (or a function returning it once its block has landed)
     let drive = null, driving = null;
     const driveOf = () => {
       const W = typeof writer === 'function' ? writer() : writer;
-      if (W !== driving) { driving = W; drive = W ? driveWriter(W, ws) : null; }
+      if (W !== driving) { driving = W; drive = W ? driveWriter(W, ws, cues) : null; }
       return drive;
     };
     const tick = () => {
@@ -414,6 +425,8 @@ export function mountLecture(container, lesson, ctx) {
         if (fire.length) {
           const keep = new Set();
           for (const spec of fire.flatMap((c) => c.targets)) {
+            if (spec === '@draw') { releaseDraw(true); continue; }
+            if (spec.startsWith('@')) continue; // writing times: the writer reads them
             const tg = parseTarget(spec);
             if (tg.fig) for (const f of figureByLabel(figuresOnBoard(), tg.label, tg.nth, focusFigures())) { const key = f.label?.el || f.parts?.[0]?.el || f.parts?.[0] || f; keep.add(key); hold(key, () => lightFigure([f])); }
             else for (const e of symbolEls(tg)) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
@@ -505,19 +518,25 @@ export function mountLecture(container, lesson, ctx) {
     await flushOf(writer);
   }
   // the line is over: whatever is still unwritten is written now (also a writer the voice never got to)
-  const flushOf = (writer) => { const W = typeof writer === 'function' ? writer() : writer; return W?.flush ? W.flush() : W?.playAll?.(0.6); };
+  const flushOf = (writer) => { releaseDraw(false); const W = typeof writer === 'function' ? writer() : writer; return W?.flush ? W.flush() : W?.playAll?.(0.6); };
 
   // pace a writer by the voice: a glyph is written when the voice names it (f, omega, 2, …), and the
   // rest keeps a steady hand so that everything is on the board by three quarters of the line
-  function driveWriter(W, ws) {
+  // the writing follows the script: '@write[:k]' / '@done[:k]' cues give the times, else a natural hand (inkSchedule)
+  function driveWriter(W, ws, cues = []) {
     if (!W.n) return null;
-    const at = new Array(W.n).fill(-1); // a fixed, steady hand: the board is pre-planned, it does not chase the voice
+    const parts = W.parts?.length ? W.parts : [W.n];
     let last = 0;
     W.next ||= 0; // a paused line goes on writing where it stopped
     W.flush = async () => { const runs = []; while (W.next < W.n) { runs.push(W.play(W.next++)); await new Promise((r) => setTimeout(r, 25)); } await Promise.all(runs); await W.settled?.(); W.cleanup?.(); };
     return (t, ts) => {
       const dur = (ts[ts.length - 1] || 1) + 0.5;
-      const T = writeSchedule(at, ts, dur);
+      const timing = { write: {}, done: {} };
+      for (const c of cues) if (c.at >= 0) for (const spec of c.targets) {
+        const m = /^@(write|done)(?::(\d+))?$/.exec(spec);
+        if (m) timing[m[1]][m[2] ? Number(m[2]) : m[1] === 'write' ? 1 : 0] = ts[c.at] ?? 0;
+      }
+      const T = inkSchedule(parts, timing, dur);
       let target = 0;
       while (target < W.n && T[target] <= t) target++;
       // one glyph per ~45 ms at most, so a jump forward still looks written
@@ -629,15 +648,32 @@ export function mountLecture(container, lesson, ctx) {
 
   function play() {
     root.querySelector('.lec-resume')?.remove();
+    thawBoard();
     unlockAudio(applied >= beats.length && !playing ? 0 : pos);
     if (applied >= beats.length && pos >= beats.length - 1 && !playing) { go(0, true); return; }
     playFrom(pos);
   }
-  function pause() { token++; playing = false; if (audioOn && !audio.ended) resumeAt = { src: audio.src, t: audio.currentTime }; stopAudio(); ui(); }
+  // pause freezes the whole board with the voice: every running animation (hand-writing strokes, figures
+  // drawing, terms sliding, circles, fades) and the highlight clocks; play resumes them where they stopped
+  let frozen = [];
+  function freezeBoard() {
+    frozen = root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+    frozen.forEach((a) => a.pause());
+    root.classList.add('lec-paused'); // derivation steps and hand-writing wait at this gate before starting anything new
+    if (frozenAt === null) frozenAt = performance.now();
+  }
+  function thawBoard() {
+    frozen.forEach((a) => { try { a.play(); } catch { /* element gone */ } });
+    frozen = [];
+    root.classList.remove('lec-paused');
+    if (frozenAt !== null) { const d = performance.now() - frozenAt; for (const h of holds.values()) h.until += d; frozenAt = null; }
+  }
+  function pause() { token++; playing = false; if (audioOn && !audio.ended) resumeAt = { src: audio.src, t: audio.currentTime }; stopAudio(); freezeBoard(); ui(); }
 
   // jump to beat i: rebuild the board up to it without sound, then play (or show) it
   function go(i, autoplay = playing) {
     token++;
+    frozen = []; frozenAt = null; root.classList.remove('lec-paused'); // a jump rebuilds the board: nothing to resume
     clearHolds();
     root.querySelector('.lec-resume')?.remove();
     resumeAt = null;
@@ -666,6 +702,7 @@ export function mountLecture(container, lesson, ctx) {
   ui();
   // for checks: the scripted cues of a line that find nothing on the board as it stands now
   root.checkCues = (text) => resolveCues(text, CUES[`${ctx.module}/${lesson.id}`]?.[text] || []).flatMap((c) => c.targets.filter((spec) => {
+    if (spec.startsWith('@')) return false;
     const tg = parseTarget(spec);
     return !(tg.fig ? figureByLabel(figuresOnBoard(), tg.label, tg.nth, focusFigures()).length : symbolEls(tg).length);
   }));

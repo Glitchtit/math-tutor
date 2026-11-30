@@ -68,7 +68,8 @@ export function prepareWrite(roots, { skip = null, words = false } = {}) {
   roots = (Array.isArray(roots) ? roots : [roots]).filter(Boolean);
   if (words) roots.forEach(wrapWords);
   const items = roots.flatMap((r) => collect(r, skip).map((it) => ({ ...it, root: r })));
-  const noop = { n: 0, chars: [], play: () => Promise.resolve(), playAll: () => Promise.resolve(), finish() {} };
+  const parts = roots.map((r) => items.filter((it) => it.root === r).length); // glyphs per root (title, formula, note…)
+  const noop = { n: 0, parts: [], chars: [], play: () => Promise.resolve(), playAll: () => Promise.resolve(), finish() {} };
   if (!items.length || reducedMotion()) return { ...noop, n: items.length, chars: items.map((it) => (it.glyph ? it.el.textContent : '')) };
   // baselines: a zero-height inline-block sits on the baseline of its line (one layout pass for all)
   const marks = items.map((it) => {
@@ -140,6 +141,7 @@ export function prepareWrite(roots, { skip = null, words = false } = {}) {
     const gap = items.length > 1 ? total / items.length : 0;
     const runs = [];
     for (let i = 0; i < items.length; i++) {
+      while (roots[0]?.closest?.('.lec-paused')) await new Promise((r) => setTimeout(r, 100)); // the lecture is paused
       runs.push(play(i));
       if (gap && i < items.length - 1) await new Promise((r) => setTimeout(r, gap));
     }
@@ -158,7 +160,7 @@ export function prepareWrite(roots, { skip = null, words = false } = {}) {
     items.forEach((it, i) => { if (!started.has(i)) { started.add(i); it.el.classList.remove('w-hide', 'w-clip'); } });
   }
   const settled = () => Promise.all(runs.values()); // every glyph started so far has finished
-  return { n: items.length, chars: items.map((it) => (it.glyph ? it.el.textContent : '')), play, playAll, finish, cleanup, settled };
+  return { n: items.length, parts, chars: items.map((it) => (it.glyph ? it.el.textContent : '')), play, playAll, finish, cleanup, settled };
 }
 
 // Write `roots` now and resolve when done.

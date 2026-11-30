@@ -12,6 +12,8 @@ const GAP_MS = 350; // pause between terms so the eye can follow one move at a t
 const SVG = 'http://www.w3.org/2000/svg';
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// a paused lecture holds the derivation: nothing new starts until it plays again
+const held = async (el) => { while (el?.closest?.('.lec-paused')) await wait(100); };
 
 export function texDerive(src, display = true) {
   if (!window.katex) return String(src);
@@ -72,7 +74,7 @@ export function renderDerive(b) {
     const newTags = [...newL.querySelectorAll('[data-t]')];
     const p = plan(oldTags.map((t) => t.dataset.t), newTags.map((t) => t.dataset.t), st.map || {}, tagParents(st.from));
     // in substitution/evaluation steps a vanishing term was replaced or computed, not cancelled: fade it instead of striking it out
-    const evaluated = ['calc', 'calculus', 'sub', 'check'].includes(kind);
+    const evaluated = ['calc', 'calculus', 'sub', 'check', 'result'].includes(kind); // a result restates: nothing is cancelled
     for (const id of p.cancelled) oldL.querySelector(`[data-t="${CSS.escape(id)}"]`)?.classList.add(evaluated ? 'faded' : 'gone');
     const S = { st, li, inner, oldL, newL, svg, moves: p.moves, play };
     play.onclick = () => playStep(S);
@@ -246,9 +248,11 @@ export function renderDerive(b) {
       newL.style.transition = 'none'; newL.style.opacity = 1;
       await writeIn(newL, { skip: '.pending' });
       for (const g of groups) {
+        await held(inner);
         // wait for the voice to name the term before measuring: the view can scroll meanwhile
         const talk = onMove?.(g.id);
         await talk?.start;
+        await held(inner);
         S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
         const mine = [...S.svg.querySelectorAll(`[data-mv="${CSS.escape(g.id)}"]`)];
         mine.forEach((x) => x.classList.add('active'));
@@ -273,6 +277,7 @@ export function renderDerive(b) {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         g.clones.forEach(([w]) => { w.style.transform = w.dataset.tr; });
         await Promise.all([wait(SLIDE_MS + 50), talk?.done]);
+        await held(inner);
         uncircle();
         g.clones.forEach(([w], j) => {
           const t = g.targets[j];
@@ -284,6 +289,7 @@ export function renderDerive(b) {
       }
       S.svg.querySelectorAll('.active').forEach((x) => x.classList.remove('active'));
       S.svg.querySelectorAll('.undrawn').forEach((x) => x.classList.remove('undrawn'));
+      await held(inner);
       if (fresh.length) {
         // results of the step (terms from nowhere) are written last
         fresh.forEach((x) => x.classList.remove('pending'));

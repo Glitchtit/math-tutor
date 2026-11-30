@@ -155,16 +155,41 @@ export function namesSymbol(sym, run, wants) {
 // punctuation) found in order, each after the previous one. Returns [{ at: word index, targets: [...] }];
 // a phrase that is not in the line is returned with at: -1 (the validator reports it).
 const bare = (w) => String(w).toLowerCase().replace(/[^a-z0-9α-ωάέήίόύώϕ′'.-]/gi, '').replace(/[.]+$/, '');
+// Timing cues ('@write', '@done', '@draw', …) form their own chain, so they need not be ordered among the highlights.
 export function resolveCues(text, cues = []) {
   const ws = String(text).split(/\s+/).filter(Boolean).map(bare);
-  let from = 0;
+  const from = { hl: 0, at: 0 };
   return cues.map(([phrase, target]) => {
+    const chain = [].concat(target).every((t) => String(t).startsWith('@')) ? 'at' : 'hl';
     const ps = String(phrase).split(/\s+/).filter(Boolean).map(bare);
     let at = -1;
-    for (let i = from; i + ps.length <= ws.length; i++) if (ps.every((p, k) => ws[i + k] === p)) { at = i; break; }
-    if (at >= 0) from = at + 1;
+    for (let i = from[chain]; i + ps.length <= ws.length; i++) if (ps.every((p, k) => ws[i + k] === p)) { at = i; break; }
+    if (at >= 0) from[chain] = at + 1;
     return { at, targets: [].concat(target) };
   });
+}
+
+// When each glyph of the ink a beat writes is put down: the ink comes in parts (a board's title, formula and
+// note; a derivation's title, given and first line) of sizes `parts`. Scripted cue times (s into the line):
+// write[k] / done[k] start / finish part k (1-based; write[1] also covers an unnumbered '@write', done[0] an
+// unnumbered '@done' = all ink done by then). Unscripted, each part is written at a natural hand (~8 glyphs a
+// second) right after the one before, from the start of the line; nothing later than 92 % of the line.
+export function inkSchedule(parts, { write = {}, done = {} } = {}, dur = 10, hand = 0.12) {
+  const total = parts.reduce((a, b) => a + b, 0), T = [];
+  let t = write[1] ?? 0;
+  const spans = parts.map((n, i) => {
+    const k = i + 1, start = write[k] ?? t, end = done[k] ?? start + n * hand;
+    t = end;
+    return [start, end];
+  });
+  // an overall deadline squeezes the unscripted parts so the ink is up by then
+  const last = done[0];
+  if (last !== undefined && t > last) {
+    const s0 = spans[0][0], k = (last - s0) / Math.max(1e-6, t - s0);
+    for (const sp of spans) { sp[0] = s0 + (sp[0] - s0) * k; sp[1] = s0 + (sp[1] - s0) * k; }
+  }
+  parts.forEach((n, i) => { const [a, b] = spans[i]; for (let g = 0; g < n; g++) T.push(Math.min(a + (n > 1 ? (g / n) * (b - a) : 0), 0.92 * dur)); });
+  return total ? T : [];
 }
 
 // A cue target: { fig: true, label, nth } for 'fig:Z1#2', or { names: ['j', '20'], nth } for 'j 20#1'.

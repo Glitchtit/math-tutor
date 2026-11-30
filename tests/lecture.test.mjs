@@ -297,3 +297,19 @@ test('validateCues: scripted lines must be lecture lines, and phrases must be in
   assert.equal(validateCues({ 'm/l': { 'Not a line.': [] } }, mods).length, 1);
   assert.equal(validateCues({ 'x/y': {} }, mods).length, 1);
 });
+
+test('inkSchedule: board parts are written when the script says, else at a natural hand one after another', async () => {
+  const { inkSchedule, resolveCues } = await import('../js/lecture-core.js');
+  // unscripted: title (5 glyphs) then formula (10) at 0.12 s a glyph from the start
+  const T = inkSchedule([5, 10], {}, 20);
+  assert.equal(T.length, 15); assert.equal(T[0], 0); assert.ok(Math.abs(T[5] - 0.6) < 1e-9);
+  // scripted: the formula starts at 4 s and is done by 6 s
+  const S = inkSchedule([5, 10], { write: { 2: 4 }, done: { 2: 6 } }, 20);
+  assert.ok(Math.abs(S[5] - 4) < 1e-9 && S[14] < 6);
+  // an overall deadline squeezes everything to fit
+  const D = inkSchedule([5, 10], { done: { 0: 1 } }, 20);
+  assert.ok(D[14] < 1);
+  // timing cues are their own chain: their order does not depend on the highlights
+  const r = resolveCues('First the time scale. The frequency f is 1 over T.', [['frequency', 'f'], ['First', '@write'], ['over T', '@done']]);
+  assert.deepEqual(r.map((c) => c.at), [5, 0, 9]);
+});

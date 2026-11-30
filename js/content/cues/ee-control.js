@@ -1,6 +1,16 @@
 // Pre-scripted lecture highlights for ee-control (format: js/content/cues.js).
 export default {
  "ee-control/closed-loop": {
+  "A converter on its own drifts: the input voltage changes, the load changes, components age. A controller watches the output and corrects it. This lesson shows what closing the loop does, and what a simple P controller cannot do.": [
+   [
+    "what closing the loop does",
+    "@write:2"
+   ],
+   [
+    "cannot do",
+    "@done:2"
+   ]
+  ],
   "Here is the loop. The error is the reference minus the measured output. The controller C turns the error into a command, and the system G turns the command into the output.": [
    [
     "The error",
@@ -25,6 +35,10 @@ export default {
    [
     "system G",
     "fig:G(s)"
+   ],
+   [
+    "Here is the loop",
+    "@draw"
    ]
   ],
   "This is the step response with a P controller on the system 2 over s plus 1. With K p equal to 1 the output settles at only two thirds of the reference.": [
@@ -72,6 +86,14 @@ export default {
      "Y",
      "Yref"
     ]
+   ],
+   [
+    "The product",
+    "@write:2"
+   ],
+   [
+    "is the output",
+    "@done:2"
    ]
   ],
   "Let us derive it. The output is the error times C G, and the error is the reference minus the output. Substitute.": [
@@ -94,6 +116,18 @@ export default {
    [
     "minus the output",
     "Y#2"
+   ],
+   [
+    "derive it",
+    "@done:1"
+   ],
+   [
+    "The output",
+    "@write:2"
+   ],
+   [
+    "reference minus",
+    "@done:2"
    ]
   ],
   "Multiply C G into the bracket.": [
@@ -134,6 +168,14 @@ export default {
    [
     "When C G is large",
     "CG"
+   ],
+   [
+    "When C G",
+    "@write"
+   ],
+   [
+    "the output follows",
+    "@done:1"
    ]
   ],
   "With numbers: K p is 4 and G is 2 over s plus 1. Substitute both.": [
@@ -144,6 +186,14 @@ export default {
    [
     "G is 2",
     "2"
+   ],
+   [
+    "K p is 4",
+    "@done:1"
+   ],
+   [
+    "Substitute both",
+    "@done"
    ]
   ],
   "4 times 2 is 8.": [
@@ -186,12 +236,32 @@ export default {
    [
     "s times Y of s",
     "s Y"
+   ],
+   [
+    "final value theorem",
+    "@write"
+   ],
+   [
+    "theorem",
+    "@done:1"
+   ],
+   [
+    "times Y of s",
+    "@done:2"
    ]
   ],
   "Apply it. For a unit step reference, Y of s is G c l of s, times 1 over s.": [
    [
     "G c l",
     "Gcl"
+   ],
+   [
+    "For a",
+    "@done:1"
+   ],
+   [
+    "l of s",
+    "@done:2"
    ]
   ],
   "The s and the 1 over s cancel. What is left is G c l at s equal to zero: the D C gain.": [
@@ -244,6 +314,18 @@ export default {
    [
     "plant gain is 2",
     "2"
+   ],
+   [
+    "what K p",
+    "@done:1"
+   ],
+   [
+    "error when",
+    "@done:2"
+   ],
+   [
+    "gain is 2",
+    "@done"
    ]
   ],
   "Multiply both sides by 1 plus 2 K p, to get K p out of the denominator.": [
@@ -278,14 +360,36 @@ export default {
    [
     "the error",
     "e"
+   ],
+   [
+    "the closed loop",
+    "@done:1"
+   ],
+   [
+    "K p K",
+    "@done:2"
    ]
   ]
  },
  "ee-control/pid": {
+  "The P controller left an error that no amount of gain could remove. One extra term fixes that: the integrator. Add a derivative term too, and you have the PID controller, the workhorse of industry.": [
+   [
+    "left an error",
+    "@done:1"
+   ],
+   [
+    "the integrator",
+    "@done:2"
+   ]
+  ],
   "With K p equal to 1, P alone stops at one half. PI climbs all the way to the reference.": [
    [
     "K p",
     "Kp"
+   ],
+   [
+    "PI climbs",
+    "@done:1"
    ]
   ],
   "Raise K p to 8. P gets closer, but the gap is still there. PI is faster and still exact.": [
@@ -306,6 +410,14 @@ export default {
    [
     "K d s",
     "Kd"
+   ],
+   [
+    "controller adds",
+    "@done:1"
+   ],
+   [
+    "K i over s",
+    "@done:2"
    ]
   ],
   "P acts on the error now. I acts on its accumulated area and removes the steady-state error. D acts on its rate of change: it reacts fast and damps.": [
@@ -338,6 +450,14 @@ export default {
    [
     "the output is",
     "Y#2"
+   ],
+   [
+    "Start from",
+    "@done:1"
+   ],
+   [
+    "times the reference",
+    "@done:2"
    ]
   ],
   "Take out the common factor Y ref.": [
@@ -391,6 +511,18 @@ export default {
    [
     "G equal to",
     "G"
+   ],
+   [
+    "K p 2",
+    "@done:1"
+   ],
+   [
+    "and G",
+    "@done:2"
+   ],
+   [
+    "plus 1",
+    "@done:3"
    ]
   ],
   "Without the integrator, the same K p would leave 1 over 1 plus 4: a 20 percent error.": [
@@ -417,6 +549,18 @@ export default {
    [
     "T u",
     "Tu"
+   ],
+   [
+    "Ziegler and Nichols",
+    "@write:1"
+   ],
+   [
+    "Nichols proposed",
+    "@done:1"
+   ],
+   [
+    "Note that gain",
+    "@done:2"
    ]
   ],
   "Then K p is 0.6 K u, K i is 1.2 K u over T u, and K d is 0.075 K u T u. Tyreus and Luyben use smaller numbers, for a calmer loop.": [
@@ -431,12 +575,32 @@ export default {
    [
     "K d is",
     "Kd"
+   ],
+   [
+    "0.075",
+    "@done:1"
+   ],
+   [
+    "Tyreus and Luyben",
+    "@write:2"
+   ],
+   [
+    "calmer loop",
+    "@done:2"
    ]
   ],
   "Example: K u is 40 and T u is half a second. K p is 0.6 times 40.": [
    [
     "K p is",
     "Kp"
+   ],
+   [
+    "K p is",
+    "@done:1"
+   ],
+   [
+    "times 40",
+    "@done:2"
    ]
   ],
   "K i is 1.2 K u over T u.": [
@@ -501,7 +665,7 @@ export default {
   ],
   "To sum up: the integrator removes the steady-state error, and Ziegler Nichols turns one experiment into three gains.": [
    [
-    "the integrator",
+    "integrator removes",
     "Ki"
    ],
    [
@@ -511,10 +675,28 @@ export default {
      "Ki",
      "Kd"
     ]
+   ],
+   [
+    "up",
+    "@done:1"
+   ],
+   [
+    "three gains",
+    "@done:2"
    ]
   ]
  },
  "ee-control/margins": {
+  "More gain makes a loop faster and more accurate, until it starts to oscillate. Gain margin and phase margin tell you how far you are from that edge.": [
+   [
+    "Gain margin",
+    "@write:2"
+   ],
+   [
+    "that edge",
+    "@done:2"
+   ]
+  ],
   "It crosses minus 180 degrees at the dashed line: omega equals the square root of 3, about 1.73 radians per second. The phase does not depend on K.": [
    [
     "omega equals",
@@ -523,6 +705,14 @@ export default {
    [
     "about 1.73",
     "1.73"
+   ],
+   [
+    "crosses minus 180",
+    "@write"
+   ],
+   [
+    "The phase",
+    "@done:1"
    ]
   ],
   "Now the magnitude in decibels. With K equal to 4, it is well below 0 decibels at the dashed line. That gap is the gain margin, about 6 decibels.": [
@@ -547,12 +737,50 @@ export default {
    [
     "L equals minus 1",
     "L"
+   ],
+   [
+    "L equals minus 1",
+    "@write:2"
+   ],
+   [
+    "together",
+    "@done:2"
+   ],
+   [
+    "Gain margin is measured",
+    "@write:3"
+   ],
+   [
+    "gain crossover",
+    "@done:3"
+   ]
+  ],
+  "One prerequisite: the size of 1 plus j omega is the square root of 1 plus omega squared, and its angle is arc tan omega. Raise it to the power 3, and the size is cubed while the angle triples.": [
+   [
+    "1 plus j omega",
+    "@write:2"
+   ],
+   [
+    "Raise it",
+    "@done:2"
+   ],
+   [
+    "angle triples",
+    "@done:3"
    ]
   ],
   "Let us derive the margins. First put s equal to j omega.": [
    [
     "put s",
     "s"
+   ],
+   [
+    "First put",
+    "@done:1"
+   ],
+   [
+    "j omega",
+    "@done:2"
    ]
   ],
   "The phase crossover: set the phase equal to minus 180 degrees.": [
@@ -597,6 +825,14 @@ export default {
    [
     "about 6 decibels",
     "6.02"
+   ],
+   [
+    "20 log",
+    "@done:2"
+   ],
+   [
+    "is about",
+    "@done:3"
    ]
   ],
   "4 to the power 2 over 3 is about 2.52.": [
@@ -627,6 +863,14 @@ export default {
    [
     "switching frequency",
     "fsw"
+   ],
+   [
+    "an integrator",
+    "@write:3"
+   ],
+   [
+    "switching frequency",
+    "@done:3"
    ]
   ],
   "And the sensitivity function, 1 over 1 plus C G, says what feedback does to disturbances. Below 1 it reduces them; above 1 it amplifies them.": [
@@ -641,6 +885,10 @@ export default {
    [
     "amplifies them",
     "amplifies"
+   ],
+   [
+    "amplifies them",
+    "@done:1"
    ]
   ],
   "Right: 1 over 1 minus 0.5 is 2. Feedback doubles that disturbance.": [
@@ -661,6 +909,14 @@ export default {
    [
     "sensitivity",
     "S"
+   ],
+   [
+    "read the",
+    "@done:1"
+   ],
+   [
+    "the sensitivity",
+    "@done:2"
    ]
   ]
  }

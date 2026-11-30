@@ -416,6 +416,7 @@ export function validateCues(cues, modules) {
       resolveCues(text, list).forEach((c, k) => {
         if (c.at < 0) issues.push(`cues ${key}: phrase "${list[k][0]}" is not in the line (in order): "${text.slice(0, 70)}"`);
         if (!c.targets.length || c.targets.some((t) => typeof t !== 'string' || !t.trim())) issues.push(`cues ${key}: cue "${list[k][0]}" needs a target`);
+        for (const t of c.targets) if (typeof t === 'string' && t.startsWith('@') && !/^@(write|done)(:\d+)?$|^@draw$/.test(t)) issues.push(`cues ${key}: unknown timing cue "${t}" (use @write, @write:2, @done, @done:2, @draw)`);
       });
     }
   }

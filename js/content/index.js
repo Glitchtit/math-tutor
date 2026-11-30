@@ -23,6 +23,7 @@ import c19 from './calculus/19-series.js';
 import c20 from './calculus/20-alternating.js';
 import c21 from './calculus/21-power-series.js';
 import c22 from './calculus/22-taylor.js';
+import ee00 from './ee/00-foundations.js';
 import ee01 from './ee/01-ee-intro.js';
 import ee02 from './ee/02-phasors.js';
 import ee03 from './ee/03-thevenin.js';
@@ -75,6 +76,7 @@ export const PARTS = [
   { course: 'calculus', id: 'techniques', title: 'Integration techniques', desc: 'Integration by parts, inverse substitutions, partial fractions and improper integrals.', hw: 'HW2' },
   { course: 'calculus', id: 'odes', title: 'Differential equations', desc: 'Slope fields, separable and linear equations, models, and second-order linear ODEs.', hw: 'HW3–HW4' },
   { course: 'calculus', id: 'series', title: 'Sequences & series', desc: 'Convergence of sequences and series, power series and Taylor polynomials.', hw: 'HW5–HW6' },
+  { course: 'ee', id: 'ee-start', title: 'Before you start', desc: 'Chapter 0: units and rearranging formulas, sine and cosine, complex numbers, linear systems, derivatives and integrals, logarithms and decibels.', hw: '' },
   { course: 'ee', id: 'ee-circuits', title: 'AC circuits & power', desc: 'Lecture 1 · Exercises 1–2: phasors and impedance, network reduction, Thévenin and Norton, AC power.', hw: '' },
   { course: 'ee', id: 'ee-grid', title: 'The power system', desc: 'Lectures 2–3 · Exercises 2–3: three-phase systems, per-unit values, transformers, nodal analysis, synchronous machines.', hw: '' },
   { course: 'ee', id: 'ee-faults', title: 'Unbalance, distribution & faults', desc: 'Lectures 4–5 · Exercises 4–5: symmetrical components, sequence networks, voltage drop, radial load flow and fault currents.', hw: '' },
@@ -86,7 +88,7 @@ export const PARTS = [
 ];
 
 const calculus = [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22].map((m) => ({ ...m, course: 'calculus' }));
-const ee = [ee01, ee02, ee03, ee04, ee05, ee06, ee07, ee08, ee09, ee10, ee11, ee12].map((m) => ({ ...m, course: 'ee' }));
+const ee = [ee00, ee01, ee02, ee03, ee04, ee05, ee06, ee07, ee08, ee09, ee10, ee11, ee12].map((m) => ({ ...m, course: 'ee' }));
 
 const pe = [pe00, pe01, pe02, pe03, pe04, pe05, pe06, pe07].map((m) => ({ ...m, course: 'pe' }));
 
