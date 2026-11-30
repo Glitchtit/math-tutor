@@ -12,7 +12,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from './js/content/index.js';
-import { ttsId, lectureLines } from './js/lecture-core.js';
+import { ttsId, lectureLines, spoken } from './js/lecture-core.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const PORT = Number(process.env.PORT || 8080);
@@ -58,7 +58,7 @@ async function synthesize(id, text) {
   const auth = await googleAuth();
   const r = await fetch(`${TTS_UPSTREAM}/v1/text:synthesize${auth.query}`, {
     method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers },
-    body: JSON.stringify({ input: { text }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3' } }),
+    body: JSON.stringify({ input: { text: spoken(text) }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3' } }),
     signal: AbortSignal.timeout(TTS_TIMEOUT),
   });
   if (!r.ok) throw new Error(`Google TTS ${r.status}: ${(await r.text()).slice(0, 300)}`);
