@@ -256,3 +256,13 @@ test('primesSaid: "X d dash" names X_d′, a separate symbol from X_d', async ()
   assert.ok(namesSymbol(Xd, letterRun(ws, 0) + primesSaid(ws, 0), null) && !namesSymbol(Xd1, letterRun(ws, 0) + primesSaid(ws, 0), null));
   assert.ok(namesSymbol(Xd1, letterRun(ws, 5) + primesSaid(ws, 5), null));
 });
+
+test('sentencesOf: a slow tempo speaks a line sentence by sentence; decimals stay whole', async () => {
+  const { sentencesOf, lectureLines } = await import('../js/lecture-core.js');
+  assert.deepEqual(sentencesOf('The good news: in the frequency domain, all the D C rules still hold. You just use complex impedances instead of resistances.'),
+    ['The good news: in the frequency domain, all the D C rules still hold.', 'You just use complex impedances instead of resistances.']);
+  assert.deepEqual(sentencesOf('So V is 110 plus j 190.5 volts. 311 divided by 1.414 is 219.9.'), ['So V is 110 plus j 190.5 volts.', '311 divided by 1.414 is 219.9.']);
+  assert.deepEqual(sentencesOf('One sentence only.'), ['One sentence only.']);
+  // the sentences of a line are speakable lines too (the server only synthesizes lecture text)
+  assert.deepEqual(lectureLines([{ lessons: [{ lecture: [{ say: 'A b. C d.' }] }] }]), ['A b. C d.', 'A b.', 'C d.']);
+});

@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid, sentencesOf } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure } from './figpoint.js';
 
@@ -24,16 +24,10 @@ export function mountLecture(container, lesson, ctx) {
   const audio = new Audio(); // one element reused for every line: iOS only lets a gesture-started element play
   let audioOn = false;
   let resumeAt = null;  // { src, t }: where a pause cut a line off, so play continues mid-sentence
-  let resumeFrac = null; // how far into the line (0..1) to start the next play: a tempo switch mid-sentence
-  let nowText = null;    // the line the voice is speaking
   const ids = new Map(); // spoken text → tts id, filled at mount so a click can start audio synchronously
   const idOf = async (text) => { if (!ids.has(text)) { const { tts, ttsVoice } = await health(); if (tts && ttsVoice) ids.set(text, await ttsId(ttsVoice, text)); } return ids.get(text); };
   (async () => { for (const b of beats) { await idOf(b.say); for (const m of Object.values(b.moves || {})) await idOf(m); } })();
   let speed = Math.min(2, Math.max(0.5, +store.get('lecture:speed', 1) || 1));
-  // below 1× the voice itself speaks slower (Google's speaking rate, 0.5–0.9: natural speech, not stretched);
-  // above 1× the 1× voice plays faster with its pitch kept
-  const ttsRate = () => (speed < 1 ? Math.max(0.5, Math.round(speed * 10) / 10) : 1);
-  const ttsUrl = (id, ext = '') => `/api/tts/${id}${ext}${ttsRate() < 1 ? `?r=${ttsRate()}` : ''}`;
   let sound = store.get('lecture:sound', true);
   let lastSteps = null; // latest derive/steps element on the board
   let lastWidget = null;
@@ -52,22 +46,10 @@ export function mountLecture(container, lesson, ctx) {
   const speedVal = h('span', { class: 'lec-speed-val' });
   const speedIn = h('input', { type: 'range', min: 0.5, max: 2, step: 0.05, value: speed, 'aria-label': 'Narration speed' });
   // speed changes the tempo, never the voice: below 1× the voice keeps its natural rate and the lecture
-  // pauses longer between lines; above 1× it plays faster with its pitch kept
+  // pauses between sentences and lines (each sentence its own clip); above 1× it plays faster, pitch kept
   const voiceRate = () => Math.max(1, speed);
   audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;
   speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = voiceRate(); setWriteSpeed(speed); ui(); });
-  // a slower tempo is its own recording: when the slider is let go mid-sentence, the line switches to it
-  // at the same point (faster tempos already apply at once through the playback rate)
-  speedIn.addEventListener('change', () => {
-    const playingRate = Number(new URL(audio.src || location.href, location.href).searchParams.get('r')) || 1;
-    if (!playing || !audioOn || audio.paused || playingRate === ttsRate()) return;
-    const frac = audio.duration ? audio.currentTime / audio.duration : 0;
-    pause();
-    resumeAt = null;
-    resumeFrac = nowText === beats[pos]?.say ? frac : 0;
-    unlockAudio(pos);
-    playFrom(pos);
-  });
   setWriteSpeed(speed);
   document.fonts?.load?.('700 24px Caveat').catch(() => {}); // the board hand: loaded before the first word is written
   const speedBtn = h('label', { class: 'lec-speed', title: 'Narration speed' }, h('span', { class: 'muted small' }, 'Speed'), speedIn, speedVal);
@@ -288,7 +270,7 @@ export function mountLecture(container, lesson, ctx) {
   function unlockAudio(i) {
     const id = ids.get(beats[i]?.say);
     if (!sound || !id) return;
-    const url = ttsUrl(id);
+    const url = `/api/tts/${id}`;
     if (!audio.src.endsWith(url)) audio.src = url;
     unlockPending = true; audio.muted = true;
     audio.play().then(() => { if (unlockPending) audio.pause(); }).catch(() => {}).finally(() => { unlockPending = false; audio.muted = false; });
@@ -440,43 +422,60 @@ export function mountLecture(container, lesson, ctx) {
     const { tts } = await health();
     if (sound && tts) {
       try {
-        const id = await idOf(text);
+        // a slow tempo plays a line sentence by sentence with silence between and after: the voice itself is
+        // never stretched, cut or given markup to misread (Google's slower voices sound slow-motion or ramble)
+        const parts = speed < 1 ? sentencesOf(text) : [text];
+        const pids = await Promise.all(parts.map(idOf));
         if (my !== token) return;
-        const url = ttsUrl(id);
-        if (!audio.src.endsWith(url)) audio.src = url;
-        if (resumeFrac !== null) {
-          // continue the line at the same point in the other tempo's recording
-          if (audio.readyState < 1) await new Promise((r) => audio.addEventListener('loadedmetadata', r, { once: true }));
-          audio.currentTime = resumeFrac * (audio.duration || 0);
-          resumeFrac = null;
-        } else audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
-        nowText = text;
+        const words = (t) => t.split(/\s+/).filter(Boolean).length;
+        const durs = parts.map((p) => readingMs(p) / 1000); // each becomes the real length once loaded
+        const measured = parts.map(() => null);
+        // measured word times arrive a moment later (or never): estimate until then
+        pids.forEach((pid, i) => fetch(`/api/tts/${pid}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === words(parts[i])) measured[i] = j.times; }).catch(() => {}));
+        // a paused line goes on in the sentence and at the point where it stopped
+        const from = resumeAt ? pids.findIndex((pid) => resumeAt.src.endsWith(`/api/tts/${pid}`)) : -1;
+        const fromT = from >= 0 ? resumeAt.t : 0;
         resumeAt = null;
-        audio.playbackRate = voiceRate();
-        unlockPending = false; audio.muted = false; // the real line: never cut by the unlock
-        audioOn = true;
-        const ended = new Promise((r) => { audio.onended = () => r(true); audio.onerror = () => r(false); });
-        // a stalled server never blocks the lecture: give up after 20 s and use the caption timing
-        const started = await Promise.race([audio.play().then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
-        if (started) {
-          prefetch.forEach(async (t) => fetch(ttsUrl(await idOf(t))).catch(() => {}));
-          // measured word times arrive a moment later (or never): estimate until then
-          let measured = null;
-          fetch(ttsUrl(id, '.json')).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
-          const est = () => estimateTimes(text, audio.duration || readingMs(text) / 1000);
-          const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord, writer);
-          const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
-          unfollow();
-          // a slow tempo: the line was spoken whole at its natural rate, the extra time is a pause after it
-          // and a slow tempo also breathes between lines: the in-line pauses plus this one make the line take
-          // about its natural length (from its word count) divided by the speed
-          if (ok && my === token && speed < 1) await sleep(Math.max(0, readingMs(text) / speed - (audio.duration || 0) * 1000), my);
-          if (ok) { await flushOf(writer); return; }
-        }
+        let k = Math.max(0, from), base = 0, clipOn = false; // clip playing; voice time of the clips before it
+        const offsets = () => durs.map((_, i) => durs.slice(0, i).reduce((a, b) => a + b, 0));
+        base = offsets()[k];
+        const times = () => { const o = offsets(); return parts.flatMap((p, i) => (measured[i] || estimateTimes(p, durs[i])).map((t) => t + o[i])); };
+        // the voice clock: it stands still in the silences, so the writing and the highlights wait too
+        const now = () => base + (clipOn ? audio.currentTime : 0);
+        let unfollow = null;
+        try {
+          for (; k < parts.length; k++) {
+            const url = `/api/tts/${pids[k]}`;
+            if (!audio.src.endsWith(url)) audio.src = url;
+            audio.currentTime = k === from ? fromT : 0;
+            audio.playbackRate = voiceRate();
+            unlockPending = false; audio.muted = false; // the real line: never cut by the unlock
+            audioOn = true;
+            const ended = new Promise((r) => { audio.onended = () => r(true); audio.onerror = () => r(false); });
+            // a stalled server never blocks the lecture: give up after 20 s and use the caption timing
+            const started = await Promise.race([audio.play().then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
+            if (!started) throw new Error('audio did not start');
+            if (audio.duration) durs[k] = audio.duration;
+            clipOn = true;
+            if (!unfollow) {
+              prefetch.forEach(async (t) => fetch(`/api/tts/${await idOf(t)}`).catch(() => {}));
+              unfollow = followWords(text, now, times, onWord, writer);
+            }
+            const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
+            if (my !== token) return;
+            if (!ok) throw new Error('audio failed');
+            clipOn = false;
+            base += durs[k] = audio.duration || durs[k];
+            // silence after the sentence (and after the line): together the line takes its length divided by the speed
+            if (speed < 1) await sleep(durs[k] * (1 / speed - 1) * 1000, my);
+            if (my !== token) return;
+          }
+        } finally { unfollow?.(); }
+        await flushOf(writer);
+        return;
       } catch (e) { console.warn('lecture audio failed, using captions', e); }
       if (my !== token) return;
     }
-    resumeFrac = null; // captions only: nothing to seek
     const t0 = Date.now(), times = estimateTimes(text, readingMs(text) / 1000);
     const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times, onWord, writer);
     await sleep(readingMs(text) / speed, my);

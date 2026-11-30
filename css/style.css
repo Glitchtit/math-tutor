@@ -687,7 +687,7 @@ details.refresher summary { color: var(--accent); }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] .lecture { --board-bg: #fbfaf6; --board-grid: rgba(40, 70, 120, .07); --chalk: #1d232c; --hl: #c2410c; --mark: #ea580c; --board-shade: rgba(60, 50, 20, .06); } }
 /* the board: graph paper the lecturer writes on; a new section wipes it (old sections fold away) */
 .lec-board { display: flex; flex-direction: column; gap: 18px; min-height: 56vh; padding: 22px clamp(12px, 3vw, 34px) 30px; border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); color: var(--chalk);
-  background: linear-gradient(var(--board-grid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--board-grid) 1px, transparent 1px) 0 0 / 28px 28px, var(--board-bg); box-shadow: inset 0 0 80px var(--board-shade); }
+  background: linear-gradient(var(--board-grid) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, var(--board-grid) 1px, transparent 1px) 0 0 / 28px 28px, var(--board-bg); }
 .lec-item { position: relative; border-radius: var(--radius); transition: opacity .4s, box-shadow .3s; }
 .lec-item.lec-old { display: none; }
 .lec-board.show-old .lec-item.lec-old { display: block; opacity: .5; }
@@ -697,7 +697,7 @@ details.refresher summary { color: var(--accent); }
 .lec-item.lec-current { box-shadow: none; opacity: 1; }
 .lec-item[data-kind="quiz"].lec-current, .lec-item[data-kind="guided"].lec-current { box-shadow: 0 0 0 2px var(--accent-soft); }
 /* the symbol the voice is saying right now: it lifts and glows, like a pointer tapping it */
-.lec-hl { display: inline-block; color: var(--hl) !important; transform: scale(1.15); text-shadow: 0 0 10px color-mix(in srgb, var(--hl) 45%, transparent); transition: transform .18s ease-out, color .18s; }
+.lec-hl { display: inline-block; color: var(--hl) !important; transform: scale(1.15); will-change: transform; transition: transform .18s ease-out, color .18s; }
 .lec-new { animation: lec-in .45s ease-out both; }
 @keyframes lec-in { from { opacity: 0; } to { opacity: 1; } }
 .lec-erase { animation: lec-erase .5s ease-in both; }
@@ -735,7 +735,7 @@ details.refresher summary { color: var(--accent); }
 .lec-board .derive-controls, .lec-board .derive-play { display: none; }
 .lec-board .derive-title { font-family: var(--hand); font-size: 1.5rem; color: var(--accent); }
 /* graphs on the board: no card, the board shows through, thick glowing curves */
-.lec-board { --plot-bg: transparent; --plot-grid: color-mix(in srgb, var(--chalk) 7%, transparent); --plot-glow: 16; --plot-line: 1.7; }
+.lec-board { --plot-bg: transparent; --plot-grid: color-mix(in srgb, var(--chalk) 7%, transparent); --plot-glow: 8; --plot-line: 1.7; }
 :root[data-theme="light"] .lec-board { --plot-glow: 0; --plot-line: 1.4; }
 .lec-board .widget { background: none; border-color: transparent; box-shadow: none; }
 .lec-board .widget-title { font-family: var(--hand); font-size: 1.45rem; font-weight: 700; color: var(--accent); text-align: center; }
@@ -747,15 +747,15 @@ body.lec-theater { overflow: hidden; }
 .lecture:fullscreen .board-tex, .lecture.is-full .board-tex { font-size: clamp(1.5rem, 3.2vw, 2.4rem); }
 .lecture:fullscreen .lec-caption, .lecture.is-full .lec-caption { font-size: 1.35rem; text-align: center; }
 /* a drawing the voice points at (js/figpoint.js): its label and its part light up */
-.lec-board svg .fig-lit { fill: var(--hl) !important; filter: drop-shadow(0 0 5px var(--hl)); transition: fill .15s; }
-.lec-board svg .fig-mark { fill: color-mix(in srgb, var(--hl) 35%, transparent) !important; stroke: var(--hl) !important; stroke-width: 1px; filter: drop-shadow(0 0 4px var(--hl)); pointer-events: none; transition: opacity .3s; }
-.lec-board svg .fig-hl { fill: none !important; stroke: var(--hl) !important; stroke-width: 3.6px; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--hl)); pointer-events: none; transition: opacity .3s; }
+.lec-board svg .fig-lit { fill: var(--hl) !important; transition: fill .15s; }
+.lec-board svg .fig-mark { fill: color-mix(in srgb, var(--hl) 35%, transparent) !important; stroke: var(--hl) !important; stroke-width: 1px; pointer-events: none; transition: opacity .3s; }
+.lec-board svg .fig-hl { fill: none !important; stroke: var(--hl) !important; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: opacity .3s; }
 /* hand-writing ink (js/write.js) */
 .w-hide { visibility: hidden; }
 .w-clip { clip-path: inset(0 100% 0 0); }
-.w-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; visibility: visible; } /* visible even inside a glyph still hidden for writing */
+.w-ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; visibility: visible; will-change: transform; } /* its own layer: the pen's repaints stay off the board */ /* visible even inside a glyph still hidden for writing */
 .w-ink text { paint-order: stroke; stroke-linejoin: round; stroke-linecap: round; }
-.w-pen { fill: var(--chalk, var(--text)); opacity: 0; filter: drop-shadow(0 0 4px var(--accent)); }
+.w-pen { fill: var(--chalk, var(--text)); opacity: 0; }
 .w-circle { fill: none; stroke: var(--mark, var(--term-7)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: .95; }
 .lec-dock { position: sticky; bottom: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .lec-caption { font-size: 1.08rem; line-height: 1.45; min-height: 2.9em; font-weight: 500; }

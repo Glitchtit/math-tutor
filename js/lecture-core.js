@@ -10,9 +10,15 @@ export async function ttsId(voice, text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// The sentences of a spoken line (a slow tempo plays them one by one with silence between, so the voice
+// itself is never stretched or cut). A full stop only ends a sentence before a space and a capital or digit,
+// so "0.5" and "314.16" stay whole.
+export const sentencesOf = (text) => String(text).split(/(?<=[.?!])\s+(?=[A-Z0-9])/).map((x) => x.trim()).filter(Boolean);
+
 export function lectureLines(modules) {
   const lines = new Set();
-  for (const m of modules) for (const l of m.lessons || []) for (const b of l.lecture || []) { if (b.say) lines.add(b.say); for (const m of Object.values(b.moves || {})) lines.add(m); }
+  const add = (t) => { lines.add(t); const ss = sentencesOf(t); if (ss.length > 1) ss.forEach((x) => lines.add(x)); };
+  for (const m of modules) for (const l of m.lessons || []) for (const b of l.lecture || []) { if (b.say) add(b.say); for (const m of Object.values(b.moves || {})) add(m); }
   return [...lines];
 }
 
