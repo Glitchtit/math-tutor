@@ -144,7 +144,12 @@ test('writeSchedule: glyphs are written as the voice names them, board words as 
   assert.deepEqual(at, [2, 3, 6, -1, 8, 10]);
   const ts = words.map((_, i) => i); // word k starts at k s
   const T = writeSchedule(at, ts, 12);
-  assert.deepEqual(T.map((x) => Math.round(x * 10) / 10), [1.9, 2.9, 5.9, 6, 7.9, 9.9]); // "=" follows f; nothing runs ahead of its word
+  // "Time scale" as it is said; nothing later than a steady hand (all up by 0.75 × 12 s); never later than its word
+  assert.deepEqual(T.map((x) => Math.round(x * 10) / 10), [0, 1.5, 3, 4.5, 6, 7.5]);
+  at.forEach((w, g) => { if (w >= 0) assert.ok(T[g] <= ts[w]); });
+  // a word named at the very end does not hold the board back
+  const late = writeSchedule([-1, -1, -1, -1, 9], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 10);
+  assert.ok(late[3] < 5 && late[4] <= 7.5);
   // nothing named: a steady hand, done by three quarters of the line
   const S = writeSchedule([-1, -1, -1, -1], [0, 1, 2], 4);
   assert.ok(S.every((x, k) => k === 0 || x > S[k - 1]) && S[3] <= 3);
@@ -272,4 +277,23 @@ test('namesSymbol: "omega" names ω, never the ohm sign Ω', async () => {
   assert.ok(namesSymbol({ name: 'ω', sub: '' }, null, ['ω']));
   assert.ok(!namesSymbol({ name: 'Ω', sub: '' }, null, ['ω']));
   assert.ok(namesSymbol({ name: 'V', sub: '' }, null, ['v'])); // Latin letters: case folded
+});
+
+test('resolveCues/parseTarget: pre-scripted highlights fire at their phrase, in order', async () => {
+  const { resolveCues, parseTarget } = await import('../js/lecture-core.js');
+  const line = 'V b is a squared times V a, V c is a times V a, and the three sum to zero.';
+  const r = resolveCues(line, [['V b', 'Vb'], ['V a', 'Va'], ['V c', 'Vc'], ['V a', 'Va'], ['nowhere', 'x']]);
+  assert.deepEqual(r.map((c) => c.at), [0, 6, 8, 13, -1]); // the second "V a" is the later one
+  assert.deepEqual(parseTarget('fig:−j20Ω#2'), { fig: true, label: '−j20Ω', nth: 2 });
+  assert.deepEqual(parseTarget('j 20'), { names: ['j', '20'], nth: null });
+  assert.deepEqual(parseTarget('Vrms'), { names: ['Vrms'], nth: null });
+});
+
+test('validateCues: scripted lines must be lecture lines, and phrases must be in them in order', async () => {
+  const { validateCues } = await import('./validate-content.mjs');
+  const mods = [{ id: 'm', lessons: [{ id: 'l', lecture: [{ say: 'V b is a squared times V a.' }] }] }];
+  assert.deepEqual(validateCues({ 'm/l': { 'V b is a squared times V a.': [['V b', 'Vb'], ['V a', 'Va']] } }, mods), []);
+  assert.equal(validateCues({ 'm/l': { 'V b is a squared times V a.': [['V a', 'Va'], ['V b', 'Vb']] } }, mods).length, 1); // out of order
+  assert.equal(validateCues({ 'm/l': { 'Not a line.': [] } }, mods).length, 1);
+  assert.equal(validateCues({ 'x/y': {} }, mods).length, 1);
 });

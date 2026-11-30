@@ -1,0 +1,103 @@
+// Pre-scripted lecture highlights for ee-transfer (format: js/content/cues.js).
+export default {
+  'ee-transfer/rc-step': {
+    'Here is the circuit from exercise 6.1. A source, then the capacitor C with its small series resistance r C, then a load resistor R 1. The output is the voltage across R 1.': [
+      ['A source', 'fig:source#1'], ['the capacitor C', 'fig:C'], ['resistance r C', 'fig:rC'], ['load resistor R 1', 'fig:R1'], ['The output', 'fig:uo']],
+    'Make the capacitor bigger. The decay gets slower: the time constant grows with C.': [['the capacitor', 'fig:C']],
+    'A bigger R 1 does the same. The time constant is R 1 plus r C, times C. The dashed line marks it.': [
+      ['A bigger R 1', 'fig:R1'], ['The time constant', 'τ']],
+    'Why does it fall to zero? A capacitor blocks D C. Once it has charged up, no current flows, so there is no voltage across R 1.': [
+      ['A capacitor', 'fig:C'], ['no current', 'i'], ['no voltage', 'uo']],
+    'The recipe has three steps. Write the transfer function with impedances. Multiply by U over s for a step. Transform back with the table.': [
+      ['the transfer function', 'G'], ['U over s', 'U']],
+    'In the s domain a resistor stays R, an inductor becomes s L, and a capacitor becomes 1 over s C. After that, the usual circuit rules apply.': [
+      ['stays R', 'R'], ['becomes s L', 'L'], ['1 over s C', 'C']],
+    'These are the transform pairs you need. A step of size U becomes U over s, and 1 over s plus a becomes e to the minus a t.': [
+      ['size U', 'U'], ['e to the minus a t', 'e']],
+    'Start with the voltage divider. The output takes R 1 over the total series impedance: R 1, plus r C, plus 1 over s C.': [
+      ['takes R 1', 'R1#1'], ['total series impedance', 'Ztotal'], ['impedance: R 1', 'R1#2'], ['plus r C', 'rC'], ['1 over s C', 'C']],
+    'That product is the time constant, tau. Give it its name. This is the transfer function.': [['tau', 'τ']],
+    'Now apply the step. Its transform is U over s, so multiply by U over s.': [['U over s', 'U']],
+    'Now read the table backwards. 1 over s plus a is e to the minus a t, here with a equal to 1 over tau.': [['1 over tau', 'τ']],
+    'So the output starts at R 1 over R 1 plus r C, times U, and decays with the time constant R 1 plus r C, times C.': [
+      ['the output starts', 'uo 0'], ['the time constant', 'τ']],
+    'Now with numbers: U is 12 volts, r C is 0.2 ohms, R 1 is 4.8 ohms, and C is 2 millifarads. First the time constant.': [['First the time constant', 'τ']],
+    '4.8 plus 0.2 is 5 ohms, and 5 times 0.002 is 0.01 seconds: 10 milliseconds.': [['10 milliseconds', '10']],
+    '4.8 over 5 is 0.96, and 0.96 times 12 is 11.52 volts.': [['11.52 volts', '11.52']],
+    'Put both into the result: u o of t is 11.52, times e to the minus t over 0.01 seconds, which is e to the minus 100 t.': [['u o of t', 'uo t']],
+    'After one time constant, 10 milliseconds, the exponential is e to the minus 1, about 0.368. The output is down to about 4.24 volts.': [
+      ['about 0.368', '0.368'], ['about 4.24', '4.24']],
+    'Check with the initial value theorem: s times U o of s, as s goes to infinity, gives 11.52 volts. The same start value.': [
+      ['11.52 volts', '11.52'], ['same start value', '✓']],
+    'A pole in the left half plane, with a negative real part, gives a decaying exponential. A pole in the right half plane grows: the system is unstable.': [
+      ['decaying exponential', 'decays'], ['grows', 'grows']],
+  },
+  'ee-transfer/second-order': {
+    'Circuits with both an inductor and a capacitor are second order. Their step responses can overshoot and ring. Three numbers tell you exactly how: omega n, zeta and Q.': [
+      ['omega n', 'ωn'], ['zeta', 'ζ'], ['Q', 'Q']],
+    'Here is the step response of a second-order system with omega n equal to 1 radian per second. The slider sets the damping factor zeta, now 0.3.': [['damping factor zeta', 'ζ']],
+    'Raise zeta to 0.7. Much less overshoot, and the ringing is almost gone.': [['Raise zeta', 'ζ']],
+    'The standard form: s squared, plus 2 zeta omega n times s, plus omega n squared. The same polynomial is also written with omega n over Q as the middle coefficient.': [
+      ['2 zeta omega n', '2 ζ ωn'], ['over Q', 'Q']],
+    'Its roots are minus zeta omega n, plus or minus omega n times the square root of zeta squared minus 1.': [
+      ['minus zeta omega n', 'ζ ωn'], ['zeta squared minus 1', 'ζ 1']],
+    'Zeta sorts every second-order system into five cases. Between 0 and 1 the roots are complex: underdamped, ringing at the damped frequency omega d.': [
+      ['damped frequency omega d', 'ωd']],
+    'Given a denominator s squared plus a 1 s plus a 0, how do we read off the numbers? Compare it term by term with the standard form. First the constant terms.': [
+      ['a 1 s', 'a1'], ['a 0', 'a0']],
+    'Take the square root of both sides. Omega n is the square root of a 0.': [['Omega n is', 'ωn']],
+    'Divide both sides by 2 omega n, to leave zeta alone.': [['zeta alone', 'ζ']],
+    'Insert omega n equals the square root of a 0.': [['Insert omega n', 'ωn']],
+    'Now the quality factor. Both standard forms have the same middle coefficient, so omega n over Q equals 2 zeta omega n.': [['quality factor', 'Q']],
+    'Here are all of them, plus the damped frequency omega d: omega n times the square root of 1 minus zeta squared.': [['damped frequency omega d', 'ωd']],
+    '4 million goes under the square root: omega n is 2000 radians per second.': [['omega n is 2000', '2000']],
+    'Zeta is a 1 over 2 omega n.': [['Zeta is', 'ζ']],
+    '1200 over 4000 is 0.3.': [['is 0.3', '0.3']],
+    'Q is 1 over 2 zeta.': [['Q is', 'Q']],
+    'Zeta becomes 0.3, so Q is 1 over 0.6, about 1.67.': [['about 1.67', '1.67']],
+    'Now the damped frequency.': [['damped frequency', 'ωd']],
+    '1 minus 0.09 is 0.91. Its square root, times 2000, is about 1908 radians per second.': [['about 1908', '1908']],
+    'Zeta lies between 0 and 1, so the system is underdamped. The poles are minus 600, plus or minus j 1908: it is resonant.': [
+      ['underdamped', 'underdamped'], ['minus 600', '600'], ['j 1908', 'j 1908']],
+    'Check: s plus 600, squared, plus 1908 squared, multiplies back out to the given denominator.': [['the given denominator', '✓']],
+    'Omega n is 1000 radians per second, zeta 0.2 and Q 2.5: underdamped, and resonant.': [['Omega n', 'ωn'], ['zeta 0.2', 'ζ'], ['Q 2.5', 'Q']],
+    'One more tool: the Bode diagram. Here is its first half for a single left half plane pole with its corner at 1 radian per second: the size of G in decibels, 20 log 10 of the size, against frequency on a log scale.': [
+      ['the size of G', 'G']],
+    'At the corner, the dashed vertical line, the curve is 3 decibels down. After that it falls by 20 decibels per decade, along the sloping asymptote.': [
+      ['3 decibels down', '3'], ['20 decibels per decade', '20']],
+    'A zero does the opposite: 3 decibels up at its corner, then 20 decibels per decade upwards. And in decibels, poles and zeros simply add up.': [
+      ['3 decibels up', '3'], ['20 decibels per decade', '20']],
+    'To sum up: compare the denominator with the standard form, read omega n, zeta and Q, and let zeta tell you the case.': [
+      ['omega n', 'ωn'], ['zeta', 'ζ'], ['Q', 'Q']],
+  },
+  'ee-transfer/lc-step': {
+    'This is the circuit of exercise 6.2. The capacitor C with its resistance r C is in series, and the output is taken across the inductor L with its resistance r L.': [
+      ['The capacitor C', 'fig:C'], ['resistance r C', 'fig:rC'], ['the output', 'fig:uo'], ['the inductor L', 'fig:L'], ['resistance r L', 'fig:rL']],
+    'Make the series resistances bigger. The envelope shrinks faster: resistance damps the oscillation.': [['series resistances', ['fig:rC', 'fig:rL']]],
+    'Take the resistances to zero. Nothing damps it, and the circuit rings forever. That is the oscillatory case.': [['the resistances', ['fig:rC', 'fig:rL']]],
+    'Some resistance back, and a bigger inductor. The ringing slows down, because the resonant frequency is 1 over the square root of L C.': [['a bigger inductor', 'fig:L']],
+    'Here is where we are heading: a cosine inside an envelope, with time constant 2 L over r L plus r C.': [['time constant', 'τ']],
+    'Start with the voltage divider again. The output takes the inductor branch, r L plus s L, over the whole series impedance.': [
+      ['the inductor branch', 'Zout'], ['whole series impedance', 'Ztotal']],
+    'Apply the step: multiply by U over s.': [['U over s', 'U']],
+    'Give the coefficients names. The middle one is 2 alpha, so alpha is r L plus r C, over 2 L. The last one is omega 0 squared, 1 over L C.': [
+      ['2 alpha', 'α'], ['omega 0 squared', 'ω0']],
+    'Call omega 0 squared minus alpha squared, omega d squared. Omega d is the damped frequency.': [['omega d squared', 'ωd']],
+    'In our circuit r L equals r C, so r L over L is exactly alpha.': [['exactly alpha', 'α']],
+    'So the output starts at U, rings at omega d, and decays with time constant tau, 1 over alpha, which is 2 L over r L plus r C.': [
+      ['starts at U', 'U'], ['rings at omega d', 'ωd'], ['time constant tau', 'τ']],
+    'Now numbers: L is 100 microhenries, C is 400 microfarads, both resistances are 20 milliohms, and U is 12 volts. First alpha.': [['First alpha', 'α']],
+    '0.04 over 2 times 10 to the minus 4 is 200 per second. The time constant is 1 over 200: 5 milliseconds.': [['200 per second', '200'], ['5 milliseconds', '5']],
+    'Next omega 0 squared, 1 over L C.': [['omega 0 squared', 'ω0']],
+    'C becomes 4 times 10 to the minus 4 farads. The result is 2.5 times 10 to the 7.': [['result is 2.5', '2.5']],
+    'Omega d is the square root of 2.5 times 10 to the 7, minus 200 squared: about 4996 radians per second. Almost exactly omega 0, which is 5000.': [
+      ['Omega d is', 'ωd'], ['about 4996', '4996']],
+    'So u o of t is 12, times e to the minus 200 t, times cos 4996 t. That is a ringing at about 795 hertz.': [['u o of t', 'uo t'], ['795 hertz', '795']],
+    'Check at t equals 0: e to the 0 times cos 0 is 1, so the output starts at 12 volts. Right: at the first instant the capacitor acts as a short and the inductor as an open circuit.': [
+      ['starts at 12 volts', '12']],
+    'Alpha is 500 per second, so tau is 2 milliseconds, and omega d is about 9987 radians per second. Zeta is only 0.05: very lightly damped.': [['Alpha is', 'α']],
+    'Right. With no resistance alpha is zero, the poles sit on the imaginary axis, and the circuit oscillates forever at omega 0.': [['omega 0', 'ω0']],
+    'To sum up: the same three steps as before, plus completing the square. The answer is a cosine at omega d inside an envelope with time constant 2 L over r L plus r C.': [
+      ['omega d', 'ωd'], ['time constant', 'τ']],
+  },
+};

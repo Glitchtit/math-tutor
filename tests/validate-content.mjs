@@ -7,6 +7,7 @@
 import katex from '../vendor/katex/katex.mjs';
 import { MODULES, PARTS, COURSES } from '../js/content/index.js';
 import { REFERENCE } from '../js/content/reference.js';
+import CUES from '../js/content/cues.js';
 import { WIDGET_NAMES, PE_FIGURES } from '../js/widgets.js';
 import { compile } from '../js/matlab/compile.js';
 import { Matlab } from '../js/matlab/interp.js';
@@ -14,6 +15,7 @@ import { runMatlabChecks } from '../js/matlab/checks.js';
 import { checkPart, checkText } from '../js/check.js';
 import { parse } from '../js/matlab/parser.js';
 import { TAG_MACROS, KATEX_TRUST, KINDS, TAG_ID, tagIds, tagParents, resolveSteps, plan } from '../js/derive-core.js';
+import { resolveCues } from '../js/lecture-core.js';
 
 // expression-valued widget config keys and the variables they use
 const EXPR_KEYS = {
@@ -398,6 +400,28 @@ export function validateLecture(l, where, issues, strict = false) {
   });
 }
 
+// pre-scripted lecture highlights (js/content/cues.js): every scripted line is a line of that lecture, and
+// every cue's phrase is in it, in order (whether a target is on the board is checked in the browser)
+export function validateCues(cues, modules) {
+  const issues = [];
+  const lessons = new Map();
+  for (const m of modules) for (const l of m.lessons || []) if (l.lecture) lessons.set(`${m.id}/${l.id}`, l);
+  for (const [key, lines] of Object.entries(cues)) {
+    const l = lessons.get(key);
+    if (!l) { issues.push(`cues: "${key}" is not a lesson with a lecture`); continue; }
+    const spoken = new Set(l.lecture.flatMap((b) => [b.say, ...Object.values(b.moves || {})]));
+    for (const [text, list] of Object.entries(lines)) {
+      if (!spoken.has(text)) { issues.push(`cues ${key}: not a line of this lecture: "${text.slice(0, 70)}"`); continue; }
+      if (!Array.isArray(list)) { issues.push(`cues ${key}: cues of "${text.slice(0, 40)}" must be a list of [phrase, target]`); continue; }
+      resolveCues(text, list).forEach((c, k) => {
+        if (c.at < 0) issues.push(`cues ${key}: phrase "${list[k][0]}" is not in the line (in order): "${text.slice(0, 70)}"`);
+        if (!c.targets.length || c.targets.some((t) => typeof t !== 'string' || !t.trim())) issues.push(`cues ${key}: cue "${list[k][0]}" needs a target`);
+      });
+    }
+  }
+  return issues;
+}
+
 export function validateModule(m) {
   const issues = [];
   const w = `[${m.id}]`;
@@ -451,6 +475,7 @@ export function validateAll(filter = []) {
     issues.push(...validateModule(m));
   }
   if (!filter.length) validateBlocks(REFERENCE, '[reference]', issues);
+  if (!filter.length) issues.push(...validateCues(CUES, MODULES));
   return issues;
 }
 

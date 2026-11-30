@@ -227,3 +227,32 @@ export function lightFigure(targets) {
   }
   return () => undo.forEach((f) => f());
 }
+
+// A pre-scripted figure target ('fig:Z1', 'fig:−j20Ω', 'fig:source#1'): the label(s) with that name in the
+// figures on the board with the part drawn next to each, and the term marked inside formula labels;
+// 'source' is a source circle of the newest figure. nth: only the nth match in reading order.
+export function figureByLabel(svgs, label, nth = null, focus = svgs) {
+  // scripted labels match exactly, spaces aside (a hand-written cue says which: I1 is not i1)
+  const exact = (x) => String(x).replace(/\s+/g, '').replace(/[−–]/g, '-');
+  const want = norm(label), wantExact = exact(label), out = [];
+  const byPos = (a, b) => a.r.top - b.r.top || a.r.left - b.r.left;
+  if (want === 'source' || want === 'sources') {
+    for (const svg of focus) {
+      const circles = indexOf(svg).parts.filter((p) => p.kind === 'source').map((p) => ({ p, r: p.el.getBoundingClientRect() })).sort(byPos);
+      circles.forEach(({ p }) => out.push({ svg, parts: [p] }));
+    }
+  } else {
+    for (const svg of svgs) {
+      const found = [];
+      for (const l of indexOf(svg).labels) {
+        if (exact(l.el.textContent) === wantExact) found.push({ t: { svg, label: l, runs: null, parts: partsNear(svg, l) }, r: l.el.getBoundingClientRect() });
+        else {
+          const runs = l.runs.filter((x) => exact(l.el.textContent.slice(x.start, x.end)) === wantExact);
+          if (runs.length && l.runs.length > 1) found.push({ t: { svg, label: l, runs, parts: [] }, r: l.el.getBoundingClientRect() });
+        }
+      }
+      found.sort(byPos).forEach((f) => out.push(f.t));
+    }
+  }
+  return nth ? out.slice(nth - 1, nth) : out;
+}

@@ -209,18 +209,21 @@ lecture: [
 `board` block (inline): `tex` (one display formula) and/or `html` (a few words), optional `title`.
 
 **How the board plays (js/write.js).** The lecture is a hand-written video: board formulas and notes are
-written glyph by glyph in time with the voice (a glyph is written when the voice names its symbol, and
-the rest keeps a steady hand so everything is up by three quarters of the line), titles and notes are in
-the lecturer's handwriting, derivation lines are written by hand around the gaps their moving terms slide
-into, each moving term is circled and its arrow drawn on while `moves` narrates it, SVG figures draw
-their lines on, graphs are traced left to right, and a `clear` wipes the board. Drawings are pointed at too (js/figpoint.js): when the voice says a figure
-label ("Z 1", "I g", "V g 2"), that label lights up with the part drawn next to it (a label at a dim
-grouping bar lights the whole group under the bar), a term inside a formula label is marked, and
-"capacitor", "inductor", "resistor" and "source" light those components. So in a figure, label each part
-the way the voice will say it (`Z1`, `I_g`, `−jX_C`, a dim bar under a group named `Z1`), and in `say`
-name the part ("Z 1 and the capacitor") rather than "this one". So write the spoken line
-in the order the board reads ("f equals 1 over T"), and let every beat put something new in front of
-the student.
+written glyph by glyph at a steady, pre-planned pace (the board is up by three quarters of the line),
+titles and notes are in the lecturer's handwriting, derivation lines are written by hand around the gaps
+their moving terms slide into, each moving term is circled and its arrow drawn on while `moves` narrates
+it, SVG figures draw their lines on, graphs are traced left to right, and a `clear` wipes the board (after a
+short breath). Let every beat put something new in front of the student.
+
+### Lecture cues (pre-scripted highlights)
+
+What lights up while the voice speaks is pre-scripted, never guessed from the words: `js/content/cues.js`
+(one file per module in `js/content/cues/`) maps `'module/lesson'` → spoken line → `[[phrase, target], …]`.
+When the voice reaches the phrase (words of the line, in order), the target lights: a formula symbol by its
+whole name (`'Va'`, `'Vrms'`, `'ω'`, `'Va#2'` for one copy, `'j 20'` for consecutive symbols), or a drawing
+label `'fig:Z1'` with the part drawn beside it (`'fig:source#1'` for a source circle). Point only at what the
+voice is talking about, by meaning: most lines need 0–4 cues, many none. `npm test` checks that every
+scripted line exists and every phrase is in it; a changed line loses its cues until they are rewritten.
 Board text (`board.html`, inline `text.html`) must stay under 200 characters.
 
 The beat ends when the line has been spoken (and its derive step animated), then the next starts.

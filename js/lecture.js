@@ -4,9 +4,10 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid, sentencesOf } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, letterRun, namesSymbol, primesSaid, sentencesOf, resolveCues, parseTarget } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
-import { figureTargets, lightFigure } from './figpoint.js';
+import { figureTargets, lightFigure, figureByLabel } from './figpoint.js';
+import CUES from './content/cues.js';
 
 let healthP = null;
 const health = () => (healthP ||= fetch('/api/health').then((r) => r.json()).catch(() => { healthP = null; return {}; }));
@@ -124,6 +125,8 @@ export function mountLecture(container, lesson, ctx) {
   // a new section: the old board is wiped away (it stays reachable under "Earlier boards")
   async function eraseBoard() {
     const old = [...board.querySelectorAll('.lec-item:not(.lec-old)')];
+    // a breath first: the finished board stays up a moment before it is wiped
+    if (old.length) await new Promise((r) => setTimeout(r, 900 / Math.max(1, speed)));
     if (old.length && !reducedMotion()) {
       old.forEach((el) => el.classList.add('lec-erase'));
       await new Promise((r) => setTimeout(r, 450 / speed));
@@ -322,6 +325,16 @@ export function mountLecture(container, lesson, ctx) {
     if (/^\d/.test(w) && hit.length > 1) { const k = (seen[`#${w}`] = (seen[`#${w}`] ?? -1) + 1); return hit[k % hit.length].els; }
     return hit.flatMap((sym) => sym.els);
   }
+  // the glyphs of a scripted formula target: every copy of the named symbol (or of a run of consecutive
+  // symbols, 'j 20') in the formula being talked about; nth: only that copy, in reading order
+  function symbolEls({ names, nth }) {
+    const scope = mathScope();
+    if (!scope) return [];
+    const syms = symbolsIn(scope), same = (sym, n) => sym.name === n; // a scripted name matches exactly (Y23 is not y23)
+    const hits = [];
+    for (let i = 0; i + names.length <= syms.length; i++) if (names.every((n, q) => same(syms[i + q], n))) hits.push(names.flatMap((_, q) => syms[i + q].els));
+    return (nth ? hits.slice(nth - 1, nth) : hits).flat();
+  }
   // the symbols of a formula: each base glyph with the subscript attached to it (read from the layout:
   // KaTeX hangs sub/superscripts in an .msupsub next to the base; a subscript sits lower than its base)
   function symbolsIn(scope) {
@@ -380,7 +393,8 @@ export function mountLecture(container, lesson, ctx) {
   function followWords(text, now, times, onWord = null, writer = null) {
     const ws = text.split(/\s+/).filter(Boolean);
     let k = -1, raf = 0;
-    const figSeen = {}; // "an inductor … another inductor": which one of each kind this line has reached
+    // what lights up is pre-scripted (js/content/cues.js): each cue fires at its phrase
+    const cues = resolveCues(text, CUES[`${ctx.module}/${lesson.id}`]?.[text] || []);
     // writer: a prepared hand-writing (or a function returning it once its block has landed)
     let drive = null, driving = null;
     const driveOf = () => {
@@ -395,13 +409,14 @@ export function mountLecture(container, lesson, ctx) {
         k = j;
         onWord?.(j);
         karaoke(text, j);
-        const g = glyphsAt(ws, j, figSeen);
-        // the drawings on the board light up too: the label the voice names and the part it belongs to
-        const f = figureTargets(figuresOnBoard(), ws, j, figSeen, focusFigures());
-        if (g.length || f.length) {
+        const fire = cues.filter((c) => c.at === j);
+        if (fire.length) {
           const keep = new Set();
-          for (const e of g) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
-          for (const tg of f) { const key = tg.label?.el || tg.parts?.[0]?.el || tg.parts?.[0] || tg; keep.add(key); hold(key, () => lightFigure([tg])); }
+          for (const spec of fire.flatMap((c) => c.targets)) {
+            const tg = parseTarget(spec);
+            if (tg.fig) for (const f of figureByLabel(figuresOnBoard(), tg.label, tg.nth, focusFigures())) { const key = f.label?.el || f.parts?.[0]?.el || f.parts?.[0] || f; keep.add(key); hold(key, () => lightFigure([f])); }
+            else for (const e of symbolEls(tg)) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
+          }
           releaseExcept(keep);
         }
       }
@@ -495,7 +510,7 @@ export function mountLecture(container, lesson, ctx) {
   // rest keeps a steady hand so that everything is on the board by three quarters of the line
   function driveWriter(W, ws) {
     if (!W.n) return null;
-    const at = alignGlyphs(W.chars, ws.map(wantOf), ws); // glyph index → word index that names it (or -1)
+    const at = new Array(W.n).fill(-1); // a fixed, steady hand: the board is pre-planned, it does not chase the voice
     let last = 0;
     W.next ||= 0; // a paused line goes on writing where it stopped
     W.flush = async () => { const runs = []; while (W.next < W.n) { runs.push(W.play(W.next++)); await new Promise((r) => setTimeout(r, 25)); } await Promise.all(runs); await W.settled?.(); W.cleanup?.(); };
@@ -648,6 +663,39 @@ export function mountLecture(container, lesson, ctx) {
   function destroy() { theater(false); clearHolds(); clearInterval(holdTimer); follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
   window.addEventListener('hashchange', destroy);
   ui();
+  // for checks: the scripted cues of a line that find nothing on the board as it stands now
+  root.checkCues = (text) => resolveCues(text, CUES[`${ctx.module}/${lesson.id}`]?.[text] || []).flatMap((c) => c.targets.filter((spec) => {
+    const tg = parseTarget(spec);
+    return !(tg.fig ? figureByLabel(figuresOnBoard(), tg.label, tg.nth, focusFigures()).length : symbolEls(tg).length);
+  }));
+  // for drafting cue scripts: what is on the board now (symbol names, figure labels), and a first-draft cue list
+  // from the word matcher (a draft to be checked by hand: it guesses)
+  root.boardState = () => {
+    const scope = mathScope();
+    return {
+      symbols: scope ? [...new Set(symbolsIn(scope).map((sym) => sym.name))] : [],
+      figures: figuresOnBoard().map((svg) => [...svg.querySelectorAll('text')].map((t) => t.textContent.replace(/\s+/g, '')).filter(Boolean)),
+    };
+  };
+  root.planDraft = (text) => {
+    const ws = text.split(/\s+/).filter(Boolean), seen = {}, out = [];
+    let lastKey = '';
+    ws.forEach((w, j) => {
+      const run = letterRun(ws, j);
+      let a = j; if (run) while (a > 0 && letterRun(ws, a - 1) === run && j - a < run.length - 1) a--;
+      const phrase = run ? ws.slice(a, a + run.length).join(' ').replace(/[,.;:!?]/g, '') : w.replace(/[,.;:!?]$/, '');
+      const scope = mathScope(), syms = scope ? symbolsIn(scope) : [];
+      const lit = new Set(glyphsAt(ws, j, seen));
+      const names = [...new Set(syms.filter((sym) => sym.els.some((e) => lit.has(e))).map((sym) => sym.name))];
+      const figs = figureTargets(figuresOnBoard(), ws, j, seen, focusFigures()).map((t) => (t.label ? `fig:${t.label.el.textContent.replace(/\s+/g, '')}` : 'fig:source'));
+      const targets = [...names, ...new Set(figs)];
+      const key = phrase + targets.join();
+      if (targets.length && key !== lastKey && (!run || j === a)) out.push([phrase, targets.length === 1 ? targets[0] : targets]);
+      lastKey = key;
+    });
+    return out;
+  };
+
   // for checks (tests and sweeps): what each word of a line would light on the board as it stands
   root.highlightsFor = (text) => {
     const ws = text.split(/\s+/).filter(Boolean), seen = {};

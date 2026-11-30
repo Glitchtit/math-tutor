@@ -91,12 +91,14 @@ export function alignGlyphs(chars, wants, words = []) {
   return at;
 }
 
-// When (s into the line) each glyph is written: a named glyph as its word is spoken, the glyphs
-// before the first named one just ahead of it, the others right after the glyph before them
-// (step s apart). With nothing named, a steady hand done by three quarters of the line.
+// When (s into the line) each glyph is written: a named glyph as its word is spoken, the glyphs before the
+// first named one just ahead of it, the others right after the glyph before them (step s apart) — but never
+// later than a steady hand that has the whole board up by three quarters of the line, so a word named late
+// ("…connect a load here?") never holds the board back.
 // at: alignGlyphs result, ts: word start times, dur: line length (s).
 export function writeSchedule(at, ts, dur, step = 0.1) {
   const n = at.length, T = new Array(n);
+  const steady = (g) => (g / Math.max(1, n)) * 0.75 * dur;
   const named = [];
   for (let g = 0; g < n; g++) if (at[g] >= 0 && ts[at[g]] !== undefined) named.push(g);
   if (!named.length) {
@@ -112,7 +114,7 @@ export function writeSchedule(at, ts, dur, step = 0.1) {
     const a = named[k], b = named[k + 1] ?? n;
     for (let g = a + 1; g < b; g++) T[g] = b < n ? Math.min(T[a] + (g - a) * step, T[b]) : T[a] + (g - a) * step;
   }
-  return T.map((x) => Math.min(x, 0.92 * dur));
+  return T.map((x, g) => Math.min(x, steady(g), 0.92 * dur));
 }
 
 
@@ -147,4 +149,27 @@ export function namesSymbol(sym, run, wants) {
   const n = fold(sym.name);
   if (run) return n === fold(run) || (sym.sub && sym.sub.length > 1 && fold(sym.sub) === fold(run));
   return !!wants && !sym.sub && wants.some((w) => fold(w) === n);
+}
+
+// Where each pre-scripted cue fires: its phrase (a run of words of the line, compared without case and
+// punctuation) found in order, each after the previous one. Returns [{ at: word index, targets: [...] }];
+// a phrase that is not in the line is returned with at: -1 (the validator reports it).
+const bare = (w) => String(w).toLowerCase().replace(/[^a-z0-9α-ωάέήίόύώϕ′'.-]/gi, '').replace(/[.]+$/, '');
+export function resolveCues(text, cues = []) {
+  const ws = String(text).split(/\s+/).filter(Boolean).map(bare);
+  let from = 0;
+  return cues.map(([phrase, target]) => {
+    const ps = String(phrase).split(/\s+/).filter(Boolean).map(bare);
+    let at = -1;
+    for (let i = from; i + ps.length <= ws.length; i++) if (ps.every((p, k) => ws[i + k] === p)) { at = i; break; }
+    if (at >= 0) from = at + 1;
+    return { at, targets: [].concat(target) };
+  });
+}
+
+// A cue target: { fig: true, label, nth } for 'fig:Z1#2', or { names: ['j', '20'], nth } for 'j 20#1'.
+export function parseTarget(spec) {
+  const m = /^(fig:)?(.*?)(?:#(\d+))?$/.exec(String(spec).trim());
+  const nth = m[3] ? Number(m[3]) : null;
+  return m[1] ? { fig: true, label: m[2], nth } : { names: m[2].split(/\s+/).filter(Boolean), nth };
 }
