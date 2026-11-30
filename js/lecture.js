@@ -27,7 +27,11 @@ export function mountLecture(container, lesson, ctx) {
   const ids = new Map(); // spoken text → tts id, filled at mount so a click can start audio synchronously
   const idOf = async (text) => { if (!ids.has(text)) { const { tts, ttsVoice } = await health(); if (tts && ttsVoice) ids.set(text, await ttsId(ttsVoice, text)); } return ids.get(text); };
   (async () => { for (const b of beats) { await idOf(b.say); for (const m of Object.values(b.moves || {})) await idOf(m); } })();
-  let speed = Math.min(2, Math.max(0.75, +store.get('lecture:speed', 1) || 1));
+  let speed = Math.min(2, Math.max(0.5, +store.get('lecture:speed', 1) || 1));
+  // below 1× the voice itself speaks slower (Google's speaking rate, 0.5–0.9: natural speech, not stretched);
+  // above 1× the 1× voice plays faster with its pitch kept
+  const ttsRate = () => (speed < 1 ? Math.max(0.5, Math.round(speed * 10) / 10) : 1);
+  const ttsUrl = (id, ext = '') => `/api/tts/${id}${ext}${ttsRate() < 1 ? `?r=${ttsRate()}` : ''}`;
   let sound = store.get('lecture:sound', true);
   let lastSteps = null; // latest derive/steps element on the board
   let lastWidget = null;
@@ -44,7 +48,7 @@ export function mountLecture(container, lesson, ctx) {
   const btn = (label, title, onclick) => h('button', { class: 'btn btn-small btn-ghost', type: 'button', title, 'aria-label': title, onclick }, label);
   const playBtn = h('button', { class: 'btn btn-small btn-primary lec-play', type: 'button', onclick: () => (playing ? pause() : play()) }, '▶ Start lecture');
   const speedVal = h('span', { class: 'lec-speed-val' });
-  const speedIn = h('input', { type: 'range', min: 0.75, max: 2, step: 0.05, value: speed, 'aria-label': 'Narration speed' });
+  const speedIn = h('input', { type: 'range', min: 0.5, max: 2, step: 0.05, value: speed, 'aria-label': 'Narration speed' });
   // speed changes the tempo, never the voice: below 1× the voice keeps its natural rate and the lecture
   // pauses longer between lines; above 1× it plays faster with its pitch kept
   const voiceRate = () => Math.max(1, speed);
@@ -114,6 +118,7 @@ export function mountLecture(container, lesson, ctx) {
     }
     if (beat.write) { const parts = writeOnBoard(beat, i, silent); if (!silent) ink.push(...parts); }
     writers[i] = ink.length ? prepareWrite(ink, { words: true }) : null;
+    if (!silent && items[i]) focusBeat(i); // after a wipe the item exists only now: mark it current here
     if (beat.step !== undefined && lastSteps) { if (narrate) { await new Promise((r) => requestAnimationFrame(r)); focusBeat(i); } await advance(lastSteps, beat.step, silent, narrate?.onMove, narrate?.beforeStep); }
     else if (narrate) await narrate.beforeStep();
     if (beat.set && lastWidget) await setSliders(lastWidget, beat.set, silent);
@@ -269,7 +274,7 @@ export function mountLecture(container, lesson, ctx) {
   function unlockAudio(i) {
     const id = ids.get(beats[i]?.say);
     if (!sound || !id) return;
-    const url = `/api/tts/${id}`;
+    const url = ttsUrl(id);
     if (!audio.src.endsWith(url)) audio.src = url;
     unlockPending = true; audio.muted = true;
     audio.play().then(() => { if (unlockPending) audio.pause(); }).catch(() => {}).finally(() => { unlockPending = false; audio.muted = false; });
@@ -279,7 +284,8 @@ export function mountLecture(container, lesson, ctx) {
 
   // the formula being talked about: the newest step of a derivation, else the current board item
   function mathScope() {
-    const el = board.querySelector('.lec-current');
+    // (no item marked current: the newest item on the board is what is being talked about)
+    const el = board.querySelector('.lec-current') || [...board.querySelectorAll('.lec-item:not(.lec-old)')].pop();
     return el?.querySelector('.derive-step:last-child') || el;
   }
   const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'ϕφ', psi: 'ψ', omega: 'ω', Omega: 'Ω' };
@@ -358,9 +364,22 @@ export function mountLecture(container, lesson, ctx) {
     return { reached, done };
   }
   // light up what the voice names while it says it; times(): start of each word, now(): seconds into the line
+  // what is lit up, held steadily: each lit thing stays at least HOLD_MS (naming it again extends it, it is
+  // never re-drawn), and when the voice moves on to something else it fades out shortly after, across line breaks
+  const holds = new Map(); // key → { until, off }
+  const HOLD_MS = 1200, FADE_MS = 350;
+  function hold(key, on) {
+    const now = performance.now(), ms = HOLD_MS / Math.min(1, speed), h = holds.get(key);
+    if (h) h.until = Math.max(h.until, now + ms); else holds.set(key, { until: now + ms, off: on() });
+  }
+  function releaseExcept(keep) { const end = performance.now() + FADE_MS; for (const [k, h] of holds) if (!keep.has(k)) h.until = Math.min(h.until, end); }
+  function sweepHolds() { const now = performance.now(); for (const [k, h] of holds) if (h.until <= now) { h.off?.(); holds.delete(k); } }
+  function clearHolds() { for (const h of holds.values()) h.off?.(); holds.clear(); }
+  const holdTimer = setInterval(sweepHolds, 80);
+
   function followWords(text, now, times, onWord = null, writer = null) {
     const ws = text.split(/\s+/).filter(Boolean);
-    let k = -1, lit = [], litAt = 0, raf = 0, unlightFig = null;
+    let k = -1, raf = 0;
     const figSeen = {}; // "an inductor … another inductor": which one of each kind this line has reached
     // writer: a prepared hand-writing (or a function returning it once its block has landed)
     let drive = null, driving = null;
@@ -369,7 +388,6 @@ export function mountLecture(container, lesson, ctx) {
       if (W !== driving) { driving = W; drive = W ? driveWriter(W, ws) : null; }
       return drive;
     };
-    const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; unlightFig?.(); unlightFig = null; };
     const tick = () => {
       const t = now(), ts = times();
       let j = -1; while (j + 1 < ts.length && ts[j + 1] <= t) j++;
@@ -380,14 +398,18 @@ export function mountLecture(container, lesson, ctx) {
         const g = glyphsAt(ws, j, figSeen);
         // the drawings on the board light up too: the label the voice names and the part it belongs to
         const f = figureTargets(figuresOnBoard(), ws, j, figSeen);
-        if (g.length || f.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); if (f.length) unlightFig = lightFigure(f); }
+        if (g.length || f.length) {
+          const keep = new Set();
+          for (const e of g) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
+          for (const tg of f) { const key = tg.label?.el || tg.parts?.[0]?.el || tg.parts?.[0] || tg; keep.add(key); hold(key, () => lightFigure([tg])); }
+          releaseExcept(keep);
+        }
       }
-      if ((lit.length || unlightFig) && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
       driveOf()?.(t, ts);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); clear(); };
+    return () => { cancelAnimationFrame(raf); }; // what is lit fades on its own (holds), also across the line break
   }
 
   // the caption follows the voice word by word: said words stay, the current one lights up, the rest wait
@@ -406,7 +428,7 @@ export function mountLecture(container, lesson, ctx) {
       try {
         const id = await idOf(text);
         if (my !== token) return;
-        const url = `/api/tts/${id}`;
+        const url = ttsUrl(id);
         if (!audio.src.endsWith(url)) audio.src = url;
         audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
         resumeAt = null;
@@ -417,16 +439,17 @@ export function mountLecture(container, lesson, ctx) {
         // a stalled server never blocks the lecture: give up after 20 s and use the caption timing
         const started = await Promise.race([audio.play().then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
         if (started) {
-          prefetch.forEach(async (t) => fetch(`/api/tts/${await idOf(t)}`).catch(() => {}));
+          prefetch.forEach(async (t) => fetch(ttsUrl(await idOf(t))).catch(() => {}));
           // measured word times arrive a moment later (or never): estimate until then
           let measured = null;
-          fetch(`/api/tts/${id}.json`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
+          fetch(ttsUrl(id, '.json')).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.times?.length === text.split(/\s+/).filter(Boolean).length) measured = j.times; }).catch(() => {});
           const est = () => estimateTimes(text, audio.duration || readingMs(text) / 1000);
           const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord, writer);
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
           unfollow();
           // a slow tempo: the line was spoken whole at its natural rate, the extra time is a pause after it
-          if (ok && my === token) await sleep(tempoPause(audio.duration || 0, speed) * 1000, my);
+          // and a slow tempo also breathes between lines: a pause sized from the line's length at 1×
+          if (ok && my === token) await sleep(tempoPause((audio.duration || 0) * ttsRate(), speed) * 1000, my);
           if (ok) { await flushOf(writer); return; }
         }
       } catch (e) { console.warn('lecture audio failed, using captions', e); }
@@ -572,6 +595,7 @@ export function mountLecture(container, lesson, ctx) {
   // jump to beat i: rebuild the board up to it without sound, then play (or show) it
   function go(i, autoplay = playing) {
     token++;
+    clearHolds();
     root.querySelector('.lec-resume')?.remove();
     resumeAt = null;
     stopAudio();
@@ -594,7 +618,7 @@ export function mountLecture(container, lesson, ctx) {
     if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); } else if (e.key === 'ArrowRight') nextBtn.click(); else if (e.key === 'ArrowLeft') prevBtn.click(); else if (e.key === 'f' || e.key === 'F') fullBtn.click();
   };
   window.addEventListener('keydown', onKey);
-  function destroy() { theater(false); follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
+  function destroy() { theater(false); clearHolds(); clearInterval(holdTimer); follow?.disconnect(); token++; playing = false; stopAudio(); window.removeEventListener('keydown', onKey); window.removeEventListener('hashchange', destroy); }
   window.addEventListener('hashchange', destroy);
   ui();
   // for checks (tests and sweeps): what each word of a line would light on the board as it stands

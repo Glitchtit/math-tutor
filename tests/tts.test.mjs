@@ -87,6 +87,16 @@ test('TTS route: allow-list, upstream call, disk cache, dedupe', { skip: !line &
     const h = await (await fetch(`${app.base}/api/health`)).json();
     assert.equal(h.tts, true); assert.equal(h.ttsVoice, VOICE);
   });
+  await t.test('a slower speaking rate is its own synthesis (speakingRate sent to Google), cached apart; unlisted rates are refused', async () => {
+    const before = up.bodies.length;
+    const r = await fetch(`${app.base}/api/tts/${id}?r=0.7`);
+    assert.equal(r.status, 200);
+    const sent = up.bodies.slice(before).find((b) => b.body.audioConfig);
+    assert.equal(sent.body.audioConfig.speakingRate, 0.7);
+    assert.equal((await fetch(`${app.base}/api/tts/${id}?r=0.33`)).status, 404);
+    assert.equal((await fetch(`${app.base}/api/tts/${id}?r=0.7`)).status, 200);
+    assert.equal(up.bodies.slice(before).filter((b) => b.body.audioConfig).length, 1); // second request from the cache
+  });
 });
 
 test('TTS route without credentials → 503', { skip: !line && 'no lecture lines yet' }, async (t) => {
