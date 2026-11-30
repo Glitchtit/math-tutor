@@ -24,6 +24,8 @@ export function mountLecture(container, lesson, ctx) {
   const audio = new Audio(); // one element reused for every line: iOS only lets a gesture-started element play
   let audioOn = false;
   let resumeAt = null;  // { src, t }: where a pause cut a line off, so play continues mid-sentence
+  let resumeFrac = null; // how far into the line (0..1) to start the next play: a tempo switch mid-sentence
+  let nowText = null;    // the line the voice is speaking
   const ids = new Map(); // spoken text → tts id, filled at mount so a click can start audio synchronously
   const idOf = async (text) => { if (!ids.has(text)) { const { tts, ttsVoice } = await health(); if (tts && ttsVoice) ids.set(text, await ttsId(ttsVoice, text)); } return ids.get(text); };
   (async () => { for (const b of beats) { await idOf(b.say); for (const m of Object.values(b.moves || {})) await idOf(m); } })();
@@ -54,6 +56,18 @@ export function mountLecture(container, lesson, ctx) {
   const voiceRate = () => Math.max(1, speed);
   audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;
   speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = voiceRate(); setWriteSpeed(speed); ui(); });
+  // a slower tempo is its own recording: when the slider is let go mid-sentence, the line switches to it
+  // at the same point (faster tempos already apply at once through the playback rate)
+  speedIn.addEventListener('change', () => {
+    const playingRate = Number(new URL(audio.src || location.href, location.href).searchParams.get('r')) || 1;
+    if (!playing || !audioOn || audio.paused || playingRate === ttsRate()) return;
+    const frac = audio.duration ? audio.currentTime / audio.duration : 0;
+    pause();
+    resumeAt = null;
+    resumeFrac = nowText === beats[pos]?.say ? frac : 0;
+    unlockAudio(pos);
+    playFrom(pos);
+  });
   setWriteSpeed(speed);
   document.fonts?.load?.('700 24px Caveat').catch(() => {}); // the board hand: loaded before the first word is written
   const speedBtn = h('label', { class: 'lec-speed', title: 'Narration speed' }, h('span', { class: 'muted small' }, 'Speed'), speedIn, speedVal);
@@ -430,7 +444,13 @@ export function mountLecture(container, lesson, ctx) {
         if (my !== token) return;
         const url = ttsUrl(id);
         if (!audio.src.endsWith(url)) audio.src = url;
-        audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
+        if (resumeFrac !== null) {
+          // continue the line at the same point in the other tempo's recording
+          if (audio.readyState < 1) await new Promise((r) => audio.addEventListener('loadedmetadata', r, { once: true }));
+          audio.currentTime = resumeFrac * (audio.duration || 0);
+          resumeFrac = null;
+        } else audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
+        nowText = text;
         resumeAt = null;
         audio.playbackRate = voiceRate();
         unlockPending = false; audio.muted = false; // the real line: never cut by the unlock
@@ -455,6 +475,7 @@ export function mountLecture(container, lesson, ctx) {
       } catch (e) { console.warn('lecture audio failed, using captions', e); }
       if (my !== token) return;
     }
+    resumeFrac = null; // captions only: nothing to seek
     const t0 = Date.now(), times = estimateTimes(text, readingMs(text) / 1000);
     const unfollow = followWords(text, () => ((Date.now() - t0) / 1000) * speed, () => times, onWord, writer);
     await sleep(readingMs(text) / speed, my);

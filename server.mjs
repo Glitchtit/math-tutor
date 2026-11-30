@@ -37,11 +37,18 @@ const TTS_CREDS_PATH = TTS_CREDS ? resolve(TTS_CREDS) : '';
 // only lines that exist in lecture content can be spoken, so the open port cannot run up the bill
 const TTS_LINES = new Map(await Promise.all(lectureLines(Object.values(MODULES)).map(async (t) => [await ttsId(TTS_VOICE, t), t])));
 const ttsInflight = new Map();
-// slower speaking rates (Google's speakingRate: natural speech, not stretched playback); only these, so the
-// open port cannot ask for unlimited variants. Rate 1 keeps the original file names.
+// slower tempos: the same natural voice with longer pauses at commas and full stops (Chirp 3 HD pause
+// markup), never a stretched voice (speakingRate sounds slow-motion). Only these, so the open port cannot
+// ask for unlimited variants. Tempo 1 keeps the original file names; "p" names the paused variants.
 const TTS_RATES = new Set([0.5, 0.6, 0.7, 0.8, 0.9]);
 const rateOf = (url) => { const r = url.searchParams.get('r'); return r === null ? 1 : TTS_RATES.has(Number(r)) ? Number(r) : null; };
-const keyOf = (id, rate) => (rate === 1 ? id : `${id}-r${Math.round(rate * 100)}`);
+const keyOf = (id, rate) => (rate === 1 ? id : `${id}-p${Math.round(rate * 100)}`);
+// pauses per tempo: after a comma/semicolon/colon, and after a sentence
+const PAUSES = { 0.9: ['', '[pause short]'], 0.8: ['[pause short]', '[pause]'], 0.7: ['[pause]', '[pause long]'], 0.6: ['[pause]', '[pause long] [pause]'], 0.5: ['[pause long]', '[pause long] [pause long]'] };
+export const pausedMarkup = (text, rate) => {
+  const [comma, stop] = PAUSES[rate];
+  return text.replace(/([,;:])(\s+)/g, (m, p, sp) => (comma ? `${p} ${comma}${sp}` : m)).replace(/([.?!])(\s+)(?=\S)/g, `$1 ${stop}$2`);
+};
 const wordsInflight = new Map();
 let gToken = null; // { token, exp }
 
@@ -67,7 +74,7 @@ async function synthesize(id, text, rate = 1) {
   const auth = await googleAuth();
   const r = await fetch(`${TTS_UPSTREAM}/v1/text:synthesize${auth.query}`, {
     method: 'POST', headers: { 'content-type': 'application/json', ...auth.headers },
-    body: JSON.stringify({ input: { text: spoken(text) }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: TTS_RATE, ...(rate === 1 ? {} : { speakingRate: rate }) } }),
+    body: JSON.stringify({ input: rate === 1 ? { text: spoken(text) } : { markup: pausedMarkup(spoken(text), rate) }, voice: { languageCode: TTS_VOICE.slice(0, 5), name: TTS_VOICE }, audioConfig: { audioEncoding: 'MP3', sampleRateHertz: TTS_RATE } }),
     signal: AbortSignal.timeout(TTS_TIMEOUT),
   });
   if (!r.ok) throw new Error(`Google TTS ${r.status}: ${(await r.text()).slice(0, 300)}`);
