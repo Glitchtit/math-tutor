@@ -726,6 +726,11 @@ details.refresher summary { color: var(--accent); }
 /* one focus, like a video frame: the voice says what the prose would (Read mode keeps it) */
 .lec-board .derive-why, .lec-board figure figcaption, .lec-board .derive-chip, .lec-board .derive-num { display: none; }
 .lec-board .derive-head { justify-content: center; }
+/* graphs on the board: the curve is the frame; the readout is said aloud, the legend is hand-written, the slider stays but quiet */
+.lec-board .widget-readout { display: none; }
+.lec-board .widget-legend { font-family: var(--hand); font-size: 1.25rem; justify-content: center; }
+.lec-board .widget [data-param] { opacity: .7; transition: opacity .2s; }
+.lec-board .widget [data-param]:hover, .lec-board .widget [data-param]:focus-within { opacity: 1; }
 /* the lecture drives the derivation: its own buttons stay in Read mode */
 .lec-board .derive-controls, .lec-board .derive-play { display: none; }
 .lec-board .derive-title { font-family: var(--hand); font-size: 1.5rem; color: var(--accent); }
