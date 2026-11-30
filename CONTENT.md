@@ -213,7 +213,12 @@ written glyph by glyph in time with the voice (a glyph is written when the voice
 the rest keeps a steady hand so everything is up by three quarters of the line), titles and notes are in
 the lecturer's handwriting, derivation lines are written by hand around the gaps their moving terms slide
 into, each moving term is circled and its arrow drawn on while `moves` narrates it, SVG figures draw
-their lines on, graphs are traced left to right, and a `clear` wipes the board. So write the spoken line
+their lines on, graphs are traced left to right, and a `clear` wipes the board. Drawings are pointed at too (js/figpoint.js): when the voice says a figure
+label ("Z 1", "I g", "V g 2"), that label lights up with the part drawn next to it (a label at a dim
+grouping bar lights the whole group under the bar), a term inside a formula label is marked, and
+"capacitor", "inductor", "resistor" and "source" light those components. So in a figure, label each part
+the way the voice will say it (`Z1`, `I_g`, `−jX_C`, a dim bar under a group named `Z1`), and in `say`
+name the part ("Z 1 and the capacitor") rather than "this one". So write the spoken line
 in the order the board reads ("f equals 1 over T"), and let every beat put something new in front of
 the student.
 Board text (`board.html`, inline `text.html`) must stay under 200 characters.

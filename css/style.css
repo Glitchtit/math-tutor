@@ -738,6 +738,10 @@ body.lec-theater { overflow: hidden; }
 .lecture:fullscreen .lec-board, .lecture.is-full .lec-board { flex: 1; min-height: 0; overflow-y: auto; }
 .lecture:fullscreen .board-tex, .lecture.is-full .board-tex { font-size: clamp(1.5rem, 3.2vw, 2.4rem); }
 .lecture:fullscreen .lec-caption, .lecture.is-full .lec-caption { font-size: 1.35rem; text-align: center; }
+/* a drawing the voice points at (js/figpoint.js): its label and its part light up */
+.lec-board svg .fig-lit { fill: var(--hl) !important; filter: drop-shadow(0 0 5px var(--hl)); transition: fill .15s; }
+.lec-board svg .fig-mark { fill: color-mix(in srgb, var(--hl) 35%, transparent) !important; stroke: var(--hl) !important; stroke-width: 1px; filter: drop-shadow(0 0 4px var(--hl)); pointer-events: none; transition: opacity .3s; }
+.lec-board svg .fig-hl { fill: none !important; stroke: var(--hl) !important; stroke-width: 3.6px; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--hl)); pointer-events: none; transition: opacity .3s; }
 /* hand-writing ink (js/write.js) */
 .w-hide { visibility: hidden; }
 .w-clip { clip-path: inset(0 100% 0 0); }

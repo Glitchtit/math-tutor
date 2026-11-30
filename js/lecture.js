@@ -6,6 +6,7 @@ import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
 import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
+import { figureTargets, lightFigure } from './figpoint.js';
 
 let healthP = null;
 const health = () => (healthP ||= fetch('/api/health').then((r) => r.json()).catch(() => { healthP = null; return {}; }));
@@ -260,6 +261,8 @@ export function mountLecture(container, lesson, ctx) {
   // (re-setting the same src would rewind it, so a paused line is left where it stopped)
   function unlockAudio(i) { const id = ids.get(beats[i]?.say); if (sound && id) { const url = `/api/tts/${id}`; if (!audio.src.endsWith(url)) audio.src = url; audio.play().catch(() => {}); } }
 
+  const figuresOnBoard = () => [...board.querySelectorAll('.lec-item:not(.lec-old) figure > svg, .lec-item:not(.lec-old) .pefig svg')].filter((s) => !s.closest('.katex'));
+
   // the formula being talked about: the newest step of a derivation, else the current board item
   function mathScope() {
     const el = board.querySelector('.lec-current');
@@ -303,7 +306,7 @@ export function mountLecture(container, lesson, ctx) {
   // light up what the voice names while it says it; times(): start of each word, now(): seconds into the line
   function followWords(text, now, times, onWord = null, writer = null) {
     const ws = text.split(/\s+/).filter(Boolean);
-    let k = -1, lit = [], litAt = 0, raf = 0;
+    let k = -1, lit = [], litAt = 0, raf = 0, unlightFig = null;
     // writer: a prepared hand-writing (or a function returning it once its block has landed)
     let drive = null, driving = null;
     const driveOf = () => {
@@ -311,7 +314,7 @@ export function mountLecture(container, lesson, ctx) {
       if (W !== driving) { driving = W; drive = W ? driveWriter(W, ws) : null; }
       return drive;
     };
-    const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; };
+    const clear = () => { lit.forEach((e) => e.classList.remove('lec-hl')); lit = []; unlightFig?.(); unlightFig = null; };
     const tick = () => {
       const t = now(), ts = times();
       let j = -1; while (j + 1 < ts.length && ts[j + 1] <= t) j++;
@@ -320,9 +323,11 @@ export function mountLecture(container, lesson, ctx) {
         onWord?.(j);
         karaoke(text, j);
         const g = glyphsFor(ws[j]);
-        if (g.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); }
+        // the drawings on the board light up too: the label the voice names and the part it belongs to
+        const f = figureTargets(figuresOnBoard(), ws, j);
+        if (g.length || f.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); if (f.length) unlightFig = lightFigure(f); }
       }
-      if (lit.length && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
+      if ((lit.length || unlightFig) && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
       driveOf()?.(t, ts);
       raf = requestAnimationFrame(tick);
     };

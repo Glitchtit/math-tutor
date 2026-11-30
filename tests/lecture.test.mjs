@@ -149,3 +149,11 @@ test('writeSchedule: glyphs are written as the voice names them, board words as 
   const S = writeSchedule([-1, -1, -1, -1], [0, 1, 2], 4);
   assert.ok(S.every((x, k) => k === 0 || x > S[k - 1]) && S[3] <= 3);
 });
+
+test('figpoint: a label names its component kind (so "the capacitor" finds −jX_C, −j20 Ω, C)', async () => {
+  const { kindOf } = await import('../js/figpoint.js');
+  for (const t of ['-j20', '-jxc', 'xc', 'c', 'c1', '50µf']) assert.equal(kindOf(t), 'capacitor', t);
+  for (const t of ['j20', 'jxl', 'xl', 'l', 'l2', '20mh']) assert.equal(kindOf(t), 'inductor', t);
+  for (const t of ['r', 'r1', '20ω', '5.5ω']) assert.equal(kindOf(t), 'resistor', t);
+  for (const t of ['z1', 'vg', 'a', '100∠0v']) assert.equal(kindOf(t), null, t);
+});

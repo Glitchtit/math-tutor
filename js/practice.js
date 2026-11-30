@@ -16,21 +16,25 @@ export function renderFigure(b) {
   return fig;
 }
 
-// "V_s", "X_{th}" in schematic labels: an italic letter with a real subscript
+// "V_s", "jX_C", "X_{th}", "Z1" in schematic labels: an italic letter with a real subscript
+// (j stays upright in front: jX_C; a lowercase letter + digits like j40 is a number, not a name)
+const LABEL_SUB = /(?<![A-Za-ik-z0-9])([A-Za-z])_(\{[^}]*\}|[A-Za-z0-9]+)|(?<![A-Za-z0-9])([A-Z])(\d{1,2})(?![A-Za-z0-9])/g;
 function subscriptLabels(root) {
   const NS = 'http://www.w3.org/2000/svg';
+  const span = (text, attrs) => { const e = document.createElementNS(NS, 'tspan'); e.textContent = text; for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   for (const t of root.querySelectorAll('text')) {
-    if (t.children.length || !/[A-Za-z]_/.test(t.textContent)) continue;
-    const parts = t.textContent.split(/(?<![A-Za-z])([A-Za-z])_(\{[^}]*\}|[A-Za-z0-9]+)/);
+    const src = t.textContent;
+    if (t.children.length || !src.match(LABEL_SUB)) continue;
     t.textContent = '';
-    for (let k = 0; k < parts.length; k++) {
-      if (k % 3 === 0) { if (parts[k]) t.appendChild(document.createTextNode(parts[k])); continue; }
-      const span = document.createElementNS(NS, 'tspan');
-      span.textContent = parts[k];
-      if (k % 3 === 1) span.setAttribute('font-style', 'italic');
-      else { span.textContent = parts[k].replace(/^\{|\}$/g, ''); span.setAttribute('baseline-shift', 'sub'); span.setAttribute('font-size', '72%'); }
-      t.appendChild(span);
+    let at = 0;
+    for (const m of src.matchAll(LABEL_SUB)) {
+      if (m.index > at) t.appendChild(document.createTextNode(src.slice(at, m.index)));
+      t.appendChild(span(m[1] || m[3], { 'font-style': 'italic' }));
+      // a modest drop (baseline-shift "sub" sinks far too low in a handwriting font), then back up
+      t.appendChild(span((m[2] || m[4]).replace(/^\{|\}$/g, ''), { 'baseline-shift': '-22%', 'font-size': '72%' }));
+      at = m.index + m[0].length;
     }
+    if (at < src.length) t.appendChild(document.createTextNode(src.slice(at)));
   }
 }
 
