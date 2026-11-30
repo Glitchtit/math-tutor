@@ -4,7 +4,7 @@
 
 import { h, store } from './util.js';
 import { renderBlock } from './blocks.js';
-import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule } from './lecture-core.js';
+import { ttsId, readingMs, boardBlock, estimateTimes, alignGlyphs, writeSchedule, tempoPause } from './lecture-core.js';
 import { prepareWrite, setWriteSpeed, drawSvg, circle } from './write.js';
 import { figureTargets, lightFigure } from './figpoint.js';
 
@@ -45,7 +45,11 @@ export function mountLecture(container, lesson, ctx) {
   const playBtn = h('button', { class: 'btn btn-small btn-primary lec-play', type: 'button', onclick: () => (playing ? pause() : play()) }, '▶ Start lecture');
   const speedVal = h('span', { class: 'lec-speed-val' });
   const speedIn = h('input', { type: 'range', min: 0.75, max: 2, step: 0.05, value: speed, 'aria-label': 'Narration speed' });
-  speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = speed; setWriteSpeed(speed); ui(); });
+  // speed changes the tempo, never the voice: below 1× the voice keeps its natural rate and the lecture
+  // pauses longer between lines; above 1× it plays faster with its pitch kept
+  const voiceRate = () => Math.max(1, speed);
+  audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;
+  speedIn.addEventListener('input', () => { speed = +speedIn.value; store.set('lecture:speed', speed); audio.playbackRate = voiceRate(); setWriteSpeed(speed); ui(); });
   setWriteSpeed(speed);
   document.fonts?.load?.('700 24px Caveat').catch(() => {}); // the board hand: loaded before the first word is written
   const speedBtn = h('label', { class: 'lec-speed', title: 'Narration speed' }, h('span', { class: 'muted small' }, 'Speed'), speedIn, speedVal);
@@ -259,7 +263,17 @@ export function mountLecture(container, lesson, ctx) {
   function stopAudio() { audioOn = false; audio.pause(); }
   // called synchronously from a click so the browser counts the element as user-started
   // (re-setting the same src would rewind it, so a paused line is left where it stopped)
-  function unlockAudio(i) { const id = ids.get(beats[i]?.say); if (sound && id) { const url = `/api/tts/${id}`; if (!audio.src.endsWith(url)) audio.src = url; audio.play().catch(() => {}); } }
+  // (muted and stopped at once: the line itself starts when its beat is ready, otherwise its first words
+  // play under the board change and are then cut off by the restart)
+  let unlockPending = false;
+  function unlockAudio(i) {
+    const id = ids.get(beats[i]?.say);
+    if (!sound || !id) return;
+    const url = `/api/tts/${id}`;
+    if (!audio.src.endsWith(url)) audio.src = url;
+    unlockPending = true; audio.muted = true;
+    audio.play().then(() => { if (unlockPending) audio.pause(); }).catch(() => {}).finally(() => { unlockPending = false; audio.muted = false; });
+  }
 
   const figuresOnBoard = () => [...board.querySelectorAll('.lec-item:not(.lec-old) figure > svg, .lec-item:not(.lec-old) .pefig svg')].filter((s) => !s.closest('.katex'));
 
@@ -307,6 +321,7 @@ export function mountLecture(container, lesson, ctx) {
   function followWords(text, now, times, onWord = null, writer = null) {
     const ws = text.split(/\s+/).filter(Boolean);
     let k = -1, lit = [], litAt = 0, raf = 0, unlightFig = null;
+    const figSeen = {}; // "an inductor … another inductor": which one of each kind this line has reached
     // writer: a prepared hand-writing (or a function returning it once its block has landed)
     let drive = null, driving = null;
     const driveOf = () => {
@@ -324,7 +339,7 @@ export function mountLecture(container, lesson, ctx) {
         karaoke(text, j);
         const g = glyphsFor(ws[j]);
         // the drawings on the board light up too: the label the voice names and the part it belongs to
-        const f = figureTargets(figuresOnBoard(), ws, j);
+        const f = figureTargets(figuresOnBoard(), ws, j, figSeen);
         if (g.length || f.length) { clear(); lit = g; litAt = t; g.forEach((e) => e.classList.add('lec-hl')); if (f.length) unlightFig = lightFigure(f); }
       }
       if ((lit.length || unlightFig) && t - litAt > 0.9) clear(); // a word with no symbol keeps the last one lit only briefly
@@ -355,7 +370,8 @@ export function mountLecture(container, lesson, ctx) {
         if (!audio.src.endsWith(url)) audio.src = url;
         audio.currentTime = resumeAt?.src === audio.src ? resumeAt.t : 0;
         resumeAt = null;
-        audio.playbackRate = speed;
+        audio.playbackRate = voiceRate();
+        unlockPending = false; audio.muted = false; // the real line: never cut by the unlock
         audioOn = true;
         const ended = new Promise((r) => { audio.onended = () => r(true); audio.onerror = () => r(false); });
         // a stalled server never blocks the lecture: give up after 20 s and use the caption timing
@@ -369,6 +385,8 @@ export function mountLecture(container, lesson, ctx) {
           const unfollow = followWords(text, () => audio.currentTime, () => measured || est(), onWord, writer);
           const ok = await Promise.race([ended, new Promise((r) => { const t = setInterval(() => { if (my !== token) { clearInterval(t); r(true); } }, 150); ended.then(() => clearInterval(t)); })]);
           unfollow();
+          // a slow tempo: the line was spoken whole at its natural rate, the extra time is a pause after it
+          if (ok && my === token) await sleep(tempoPause(audio.duration || 0, speed) * 1000, my);
           if (ok) { await flushOf(writer); return; }
         }
       } catch (e) { console.warn('lecture audio failed, using captions', e); }

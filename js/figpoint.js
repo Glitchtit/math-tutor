@@ -25,7 +25,8 @@ function indexOf(svg) {
     // each term of the label with its characters, so a formula label lights only the term spoken
     const runs = [...el.textContent.matchAll(/[^\s=,/|()+⇒⇔→∥‖]+/g)].map((m) => ({ tok: norm(m[0]), start: m.index, end: m.index + m[0].length })).filter((r) => r.tok);
     const toks = runs.map((r) => r.tok);
-    return { el, runs, toks, kinds: new Set(toks.map(kindOf).filter(Boolean)) };
+    // its kind from each term and from the whole label ("20 Ω" is a resistor though neither "20" nor "Ω" is)
+    return { el, runs, toks, kinds: new Set([...toks, norm(el.textContent)].map(kindOf).filter(Boolean)) };
   }).filter((l) => l.toks.length);
   const parts = [];
   for (const el of svg.querySelectorAll('rect, circle, ellipse, polygon')) if (!el.closest('defs, marker, clipPath, mask') && !el.matches('.fig-hl, .fig-mark')) parts.push({ el, kind: el.tagName === 'circle' && +el.getAttribute('r') >= 10 ? 'source' : 'shape' });
@@ -67,8 +68,9 @@ function partsNear(svg, label, kind = null) {
   const lr = label.el.getBoundingClientRect(), reach = Math.max(28, 2.6 * lr.height);
   // a label right at a grouping bar names the whole group: the bar and every part it spans
   for (const bar of indexOf(svg).bars) {
-    const br = rectOf(svg, bar);
-    if (gap(lr, br) > lr.height) continue;
+    if (label.kinds.size) break; // a component value (−j20 Ω) beside a bar is not the group's name
+    const br = rectOf(svg, bar), cx = (lr.left + lr.right) / 2;
+    if (gap(lr, br) > lr.height || cx < br.left || cx > br.right) continue;
     const above = (lr.top + lr.bottom) / 2 > br.top; // the label sits under the bar: the group is above it
     const group = indexOf(svg).parts.filter((part) => {
       const r = rectOf(svg, part), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
@@ -94,7 +96,7 @@ function partsNear(svg, label, kind = null) {
 const ALIAS = { generator: 'g', transformer: 't', motor: 'm', resistance: 'r', reactance: 'x', impedance: 'z', admittance: 'y', active: 'p', reactive: 'q', apparent: 's',
   current: 'i', voltage: 'v', factor: 'pf', output: 'y', reference: 'yref', error: 'e' };
 const ALIAS_TOKS = new Set(Object.values(ALIAS).filter((a) => a.length > 1)); // "pf" is not a subscripted "p"
-const value = (t) => { const m = /^-?j?(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[1] } : null; };
+const value = (t) => { const m = /^(-?)(j?)(\d+(?:\.\d+)?)(ω|kω|kv|v|a|ka|mva|kva|w|kw|mw|pu|%)?$/.exec(t); return m ? { v: +m[3], neg: !!m[1], j: !!m[2] } : null; };
 
 // does the label term t get named by words[j] (with its neighbours: "Z 1" is spoken as two words)?
 export function spokenMatches(t, words, j) {
@@ -108,21 +110,35 @@ export function spokenMatches(t, words, j) {
   if (a && (t === a || t === a + next || (t.startsWith(a) && t.length <= a.length + 2 && /^[a-z]+[a-z0-9]{0,2}$/.test(t) && ![...ALIAS_TOKS].some((x) => x !== a && x.startsWith(a) && t.startsWith(x))))) return true;
   // a value said aloud: "0.6 per unit" is the j0.60 on the diagram, "20 ohms" the 20 Ω
   const lv = value(t);
-  if (lv && /^\d+(\.\d+)?$/.test(w) && (w.includes('.') || +w >= 10) && Math.abs(lv.v - +w) < 1e-9) return true;
+  if (lv && /^\d+(\.\d+)?$/.test(w) && (w.includes('.') || +w >= 10) && Math.abs(lv.v - +w) < 1e-9) {
+    // "20 ohms" is the 20 Ω, not j20 Ω or −j20 Ω: those need "j 20" / "minus j 20" (a per-unit j0.60 is said "0.6")
+    const saidJ = prev === 'j', saidMinus = at(saidJ ? -2 : -1) === 'minus';
+    if (lv.neg !== saidMinus && !(lv.j && t.includes('.'))) return false;
+    if (lv.j && !saidJ && !t.includes('.')) return false;
+    return true;
+  }
   return false;
 }
 
 // what words[j] points at in the figures on the board
-export function figureTargets(svgs, words, j) {
+export function figureTargets(svgs, words, j, seen = {}) {
   const w = spokenTok(words[j] || ''), prev = spokenTok(words[j - 1] || ''), next = spokenTok(words[j + 1] || '');
   const out = [];
   if (!w || SKIP.has(w)) return out;
   const kindWord = /^capacit(ors?|ances?)$/.test(w) ? 'capacitor' : /^induct(ors?|ances?)$/.test(w) ? 'inductor' : /^resist(ors?|ances?)$/.test(w) ? 'resistor' : /^sources?$/.test(w) ? 'source' : null;
   for (const svg of svgs) {
     const { labels, parts } = indexOf(svg);
-    if (kindWord === 'source') { out.push({ svg, parts: parts.filter((p) => p.kind === 'source') }); continue; }
+    const plural = /s$/.test(w) && !/ss$/.test(w);
+    // "a source, an inductor … another inductor": one at a time, left to right
+    const nth = (list) => { if (plural || list.length < 2) return list; const k = (seen[kindWord] = (seen[kindWord] ?? -1) + 1); return [list[k % list.length]]; };
+    const order = (list, box) => list.map((x) => ({ x, r: box(x) })).sort((a, b) => a.r.left - b.r.left || a.r.top - b.r.top).map((e) => e.x);
+    if (kindWord === 'source') { out.push({ svg, parts: nth(order(parts.filter((p) => p.kind === 'source'), (p) => p.el.getBoundingClientRect())) }); continue; }
+    if (kindWord) {
+      for (const l of nth(order(labels.filter((l) => l.kinds.has(kindWord)), (l) => l.el.getBoundingClientRect()))) out.push({ svg, label: l, runs: null, parts: partsNear(svg, l, kindWord) });
+      continue;
+    }
     for (const l of labels) {
-      const said = (t) => (kindWord ? kindOf(t) === kindWord : spokenMatches(t, words, j));
+      const said = (t) => spokenMatches(t, words, j);
       const runs = l.runs.filter((r) => said(r.tok));
       if (!runs.length) continue;
       // a one-name label (Z1, −j20 Ω) belongs to a drawn part; a formula label only lights the term

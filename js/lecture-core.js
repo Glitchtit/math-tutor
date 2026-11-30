@@ -108,3 +108,7 @@ export function writeSchedule(at, ts, dur, step = 0.1) {
   }
   return T.map((x) => Math.min(x, 0.92 * dur));
 }
+
+// A slower tempo without slowing the voice down: each line plays whole at its natural rate (pausing a
+// recording mid-line clips or repeats sounds: "seconds-s"), and the extra time is a pause after it.
+export const tempoPause = (duration, speed) => (speed < 1 ? Math.max(0, duration) * (1 / speed - 1) : 0);

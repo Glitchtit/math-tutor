@@ -180,3 +180,21 @@ test('figpoint: multi-word labels and names that cover their subscripted forms',
   assert.ok(said('p1', 'its active power and', 1));
   assert.ok(!said('pf1', 'its active power and', 1)); // pf belongs to "power factor", not to P
 });
+
+test('figpoint: a spoken number names the plain value, not a j or minus-j value', async () => {
+  const { spokenMatches } = await import('../js/figpoint.js');
+  const said = (t, line, j) => spokenMatches(t, line.split(' '), j);
+  assert.ok(said('20ω', 'the 20 ohm resistor', 1));
+  assert.ok(!said('j20ω', 'the 20 ohm resistor', 1));
+  assert.ok(!said('-j20ω', 'the 20 ohm resistor', 1));
+  assert.ok(said('j20ω', 'the j 20 inductor', 2));
+  assert.ok(said('-j20ω', 'a minus j 20 capacitor', 3));
+  assert.ok(said('j0.60', 'Generator 2: 0.6 per unit.', 2)); // per unit: said without the j
+});
+
+test('tempoPause: a slower tempo is a pause after the line, never a stretched or cut voice', async () => {
+  const { tempoPause } = await import('../js/lecture-core.js');
+  assert.ok(Math.abs(tempoPause(4, 0.8) - 1) < 1e-9); // 0.8×: a 4 s line takes 5 s, the last second silent
+  assert.equal(tempoPause(4, 1), 0);
+  assert.equal(tempoPause(4, 1.5), 0); // faster: the voice itself plays faster (pitch kept)
+});
