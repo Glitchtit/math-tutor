@@ -34,7 +34,7 @@ void C;
 
 function frame(container, cfg) {
   const root = h('div', { class: 'widget' });
-  if (cfg.title) root.appendChild(h('div', { class: 'widget-title' }, cfg.title));
+  if (cfg.title) root.appendChild(renderMath(h('div', { class: 'widget-title' }), cfg.title));
   const stage = h('div', { class: 'widget-stage' });
   const controls = h('div', { class: 'widget-controls' });
   const readout = h('div', { class: 'widget-readout' });
