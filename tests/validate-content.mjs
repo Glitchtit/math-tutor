@@ -15,7 +15,7 @@ import { runMatlabChecks } from '../js/matlab/checks.js';
 import { checkPart, checkText } from '../js/check.js';
 import { parse } from '../js/matlab/parser.js';
 import { TAG_MACROS, KATEX_TRUST, KINDS, TAG_ID, tagIds, tagParents, resolveSteps, plan } from '../js/derive-core.js';
-import { resolveCues } from '../js/lecture-core.js';
+import { resolveCues, parseTarget } from '../js/lecture-core.js';
 
 // expression-valued widget config keys and the variables they use
 const EXPR_KEYS = {
@@ -400,8 +400,29 @@ export function validateLecture(l, where, issues, strict = false) {
   });
 }
 
+// what is on the board (glyphs run together) and which figure labels, while each line of a lecture is spoken
+const FIG_KINDS = new Set(['source', 'capacitor', 'inductor', 'resistor']);
+const figNorm = (s) => String(s).toLowerCase().replace(/[−–]/g, '-').replace(/[\s_{}°'’]/g, '');
+const symNorm = (s) => String(s).replace(/[^\p{L}\p{N}′″]/gu, '');
+// every formula and word in any other block (guided, steps, table, widget…)
+const anyText = (b) => (typeof b === 'string' ? (b.includes('$') || /<\w/.test(b) ? htmlText(b) : /[\\^_]/.test(b) ? glyphText(b) : b) : b && typeof b === 'object' ? Object.values(b).map(anyText).join('') : '');
+function scenesOf(l) {
+  const out = new Map();
+  let text = '', figs = '', unknownFigs = false;
+  for (const beat of l.lecture) {
+    const b = typeof beat.show === 'number' ? (l.blocks || [])[beat.show] : beat.show;
+    if (beat.clear) { text = ''; figs = ''; unknownFigs = false; }
+    text += b && !['board', 'derive'].includes(b.type) ? anyText(b) : boardText(b);
+    if (b?.type === 'figure') figs += figNorm(String(b.svg).replace(/<[^>]*>/g, ' ').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&'));
+    if (b && (b.type === 'widget' || (b.type === 'figure' && !b.svg))) unknownFigs = true;
+    if (beat.write !== undefined) text += boardText({ type: 'board', ...(typeof beat.write === 'string' ? { tex: beat.write } : beat.write) });
+    for (const line of [beat.say, ...Object.values(beat.moves || {})]) out.set(line, { text: symNorm(text), figs, unknownFigs });
+  }
+  return out;
+}
+
 // pre-scripted lecture highlights (js/content/cues.js): every scripted line is a line of that lecture, and
-// every cue's phrase is in it, in order (whether a target is on the board is checked in the browser)
+// every cue's phrase is in it, in order, and every target is on the board (roughly: its glyphs are in the section so far)
 export function validateCues(cues, modules) {
   const issues = [];
   const lessons = new Map();
@@ -410,6 +431,7 @@ export function validateCues(cues, modules) {
     const l = lessons.get(key);
     if (!l) { issues.push(`cues: "${key}" is not a lesson with a lecture`); continue; }
     const spoken = new Set(l.lecture.flatMap((b) => [b.say, ...Object.values(b.moves || {})]));
+    const scenes = scenesOf(l);
     for (const [text, list] of Object.entries(lines)) {
       if (!spoken.has(text)) { issues.push(`cues ${key}: not a line of this lecture: "${text.slice(0, 70)}"`); continue; }
       if (!Array.isArray(list)) { issues.push(`cues ${key}: cues of "${text.slice(0, 40)}" must be a list of [phrase, target]`); continue; }
@@ -417,6 +439,12 @@ export function validateCues(cues, modules) {
         if (c.at < 0) issues.push(`cues ${key}: phrase "${list[k][0]}" is not in the line (in order): "${text.slice(0, 70)}"`);
         if (!c.targets.length || c.targets.some((t) => typeof t !== 'string' || !t.trim())) issues.push(`cues ${key}: cue "${list[k][0]}" needs a target`);
         for (const t of c.targets) if (typeof t === 'string' && t.startsWith('@') && !/^@(write|done)(:\d+)?$|^@draw$/.test(t)) issues.push(`cues ${key}: unknown timing cue "${t}" (use @write, @write:2, @done, @done:2, @draw)`);
+        const sc = scenes.get(text);
+        for (const t of c.targets) if (sc && typeof t === 'string' && !t.startsWith('@')) {
+          const p = parseTarget(t);
+          if (p.fig) { if (!sc.unknownFigs && !FIG_KINDS.has(p.label) && !sc.figs.includes(figNorm(p.label))) issues.push(`cues ${key}: "${t}" is not a label of a figure on the board at "${text.slice(0, 50)}"`); }
+          else if (!sc.unknownFigs && !p.names.every((n) => sc.text.includes(symNorm(n)))) issues.push(`cues ${key}: "${t}" is not on the board at "${text.slice(0, 50)}" (glyphs run together, e.g. "Vs" for V_s)`);
+        }
       });
     }
   }
@@ -436,7 +464,9 @@ export function validateModule(m) {
       seen.add(kind + l.id);
       if (!/^[a-z0-9-]+$/.test(l.id)) issues.push(`${w}: id "${l.id}" should be lowercase-kebab`);
       validateBlocks(l.blocks, `${w} ${kind}/${l.id}`, issues);
-      if (l.lecture) validateLecture(l, `${w} ${kind}/${l.id}`, issues, m.course === 'ee');
+      const strict = ['ee', 'pe'].includes(m.course); // the video-lecture standard: every Learn lesson is a lecture
+      if (l.lecture) validateLecture(l, `${w} ${kind}/${l.id}`, issues, strict);
+      else if (strict && kind === 'learn') issues.push(`${w} learn/${l.id}: needs a lecture (every lesson of this course is a hand-drawn lecture)`);
     }
   }
   for (const a of m.assignments || []) {
@@ -476,7 +506,7 @@ export function validateAll(filter = []) {
     issues.push(...validateModule(m));
   }
   if (!filter.length) validateBlocks(REFERENCE, '[reference]', issues);
-  if (!filter.length) issues.push(...validateCues(CUES, MODULES));
+  issues.push(...validateCues(filter.length ? Object.fromEntries(Object.entries(CUES).filter(([k]) => filter.some((f) => k.split('/')[0].includes(f)))) : CUES, MODULES));
   return issues;
 }
 

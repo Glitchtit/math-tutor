@@ -223,7 +223,7 @@ When the voice reaches the phrase (words of the line, in order), the target ligh
 whole name (`'Va'`, `'Vrms'`, `'ω'`, `'Va#2'` for one copy, `'j 20'` for consecutive symbols), or a drawing
 label `'fig:Z1'` with the part drawn beside it (`'fig:source#1'` for a source circle). Point only at what the
 voice is talking about, by meaning: most lines need 0–4 cues, many none. `npm test` checks that every
-scripted line exists and every phrase is in it; a changed line loses its cues until they are rewritten.
+scripted line exists, every phrase is in it, and every target is on the board at that line (a symbol's glyphs are in the section so far, a `fig:` label is the text of a figure on the board; skipped while a widget is on the board); a changed line loses its cues until they are rewritten.
 Board text (`board.html`, inline `text.html`) must stay under 200 characters.
 
 The same lists also pre-time the board (timing cues form their own chain, in order among themselves; only on
@@ -258,7 +258,7 @@ the lesson has no exercise to stop on (they keep their own progress).
   "f of x", "the square root of x plus three", "e to the minus x", "the limit as x goes to zero",
   "d y by d x", "pi over four", "is greater than or equal to". Read Greek letters as words (theta).
   Numbers as digits are fine ("3", "0.5"). Avoid symbols TTS mangles (≥, →, ∞, /, ^): write the words.
-* **Quantities are named *and* spelled (EE).** A listener cannot see the board while it is read, so a bare
+* **Quantities are named *and* spelled (EE and PE).** A listener cannot see the board while it is read, so a bare
   run of letters and numbers ("E minus Z 1 I a 1 replaces V a 1") is noise; a name alone loses the link to
   the board. Say what each symbol *is*, then the symbol itself, every time:
   - "The pre-fault voltage E minus the positive-sequence impedance Z 1, times the positive-sequence
@@ -290,10 +290,12 @@ the lesson has no exercise to stop on (they keep their own progress).
 * **Close** with a one- or two-beat summary on a `board`: the recipe or the key formula.
 * Typical length: 15–40 beats, 3–8 minutes. Use `clear` between sections so the board stays readable.
 
-### The video-lecture standard (Electrical Engineering, enforced by the validator)
+### The video-lecture standard (Electrical Engineering and Power Electronics, enforced by the validator)
 
-The EE course is held to the standard of a good short maths explainer video: something is drawn or
-written while every line is spoken. `npm test` enforces, for every `ee` lecture:
+The EE and PE courses are held to the standard of a good short maths explainer video: something is drawn or
+written while every line is spoken. `npm test` enforces, for every `ee` and `pe` lesson:
+
+* **Every Learn lesson has a lecture.**
 
 * **No prose on the board.** A beat may not show a `callout`, `text` or `refresher`. Put the key
   formula (and at most a few words) on an inline `board`, or `write` it, and say the rest. The block

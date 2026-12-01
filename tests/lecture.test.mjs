@@ -291,11 +291,12 @@ test('resolveCues/parseTarget: pre-scripted highlights fire at their phrase, in 
 
 test('validateCues: scripted lines must be lecture lines, and phrases must be in them in order', async () => {
   const { validateCues } = await import('./validate-content.mjs');
-  const mods = [{ id: 'm', lessons: [{ id: 'l', lecture: [{ say: 'V b is a squared times V a.' }] }] }];
+  const mods = [{ id: 'm', lessons: [{ id: 'l', lecture: [{ say: 'V b is a squared times V a.', show: { type: 'board', tex: 'V_b = a^2 V_a' } }] }] }];
   assert.deepEqual(validateCues({ 'm/l': { 'V b is a squared times V a.': [['V b', 'Vb'], ['V a', 'Va']] } }, mods), []);
   assert.equal(validateCues({ 'm/l': { 'V b is a squared times V a.': [['V a', 'Va'], ['V b', 'Vb']] } }, mods).length, 1); // out of order
   assert.equal(validateCues({ 'm/l': { 'Not a line.': [] } }, mods).length, 1);
   assert.equal(validateCues({ 'x/y': {} }, mods).length, 1);
+  assert.equal(validateCues({ 'm/l': { 'V b is a squared times V a.': [['V b', 'Vc']] } }, mods).length, 1); // not on the board
 });
 
 test('inkSchedule: board parts are written when the script says, else at a natural hand one after another', async () => {
