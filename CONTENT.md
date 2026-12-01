@@ -258,19 +258,22 @@ the lesson has no exercise to stop on (they keep their own progress).
   "f of x", "the square root of x plus three", "e to the minus x", "the limit as x goes to zero",
   "d y by d x", "pi over four", "is greater than or equal to". Read Greek letters as words (theta).
   Numbers as digits are fine ("3", "0.5"). Avoid symbols TTS mangles (≥, →, ∞, /, ^): write the words.
-* **Quantities are named, not spelled (EE).** A listener cannot see the board while it is read, so a run
-  of letters and numbers ("E minus Z 1 I a 1 replaces V a 1") is noise. Say what each symbol *is*:
+* **Quantities are named *and* spelled (EE).** A listener cannot see the board while it is read, so a bare
+  run of letters and numbers ("E minus Z 1 I a 1 replaces V a 1") is noise; a name alone loses the link to
+  the board. Say what each symbol *is*, then the symbol itself, every time:
+  - "The pre-fault voltage E minus the positive-sequence impedance Z 1, times the positive-sequence
+    current I a 1, replaces the positive-sequence voltage V a 1." Not "E minus Z 1 I a 1 replaces V a 1",
+    and not names alone.
   - A formula is read as a full sentence: "The instantaneous current i is equal to the capacitance C,
-    times the derivative of the instantaneous voltage with respect to time." — not "i equals C times
-    d v over d t". "is equal to", "times", "divided by", "the derivative of … with respect to …",
-    "the square root of …".
-  - A subscripted quantity is its name and its index: "voltage 1" and "voltage 2" (not "V 1"),
-    "current 3", "resistor 2", "impedance 1", "the admittance between buses 1 and 2" (not "y 1 2"),
-    "the positive-sequence current of phase a" (not "I a 1"), "the rated power" (not "S N").
-  - The letter may follow the name the first time it matters, when the board shows it ("the
-    capacitance C"); after that the name alone.
-  - Values keep their units: "20 kilovolts", "5.4 ohms". Pure maths letters with no physical meaning
-    stay letters (x, y, a, b, the complex operator j: "x plus j y", "minus j 4 siemens").
+    times the derivative of the instantaneous voltage v with respect to time t." "is equal to", "times",
+    "divided by", "the derivative of … with respect to …", "the square root of …".
+  - A subscripted quantity is its name, its index and its symbol: "voltage 1, V 1", or shorter,
+    "the voltage V 1"; "resistor R 2", "the admittance y 1 2 between buses 1 and 2", "the rated power
+    S N". Symbols are spelled with spaces as they are read: "I a 1", "X d double dash", "omega n".
+  - Every mention gets both. Only a repeat inside the same sentence may use a pronoun or "that
+    admittance".
+  - Values keep their units: "the line resistance R, 5.4 ohms". Pure maths letters with no physical
+    meaning stay letters (x, y, a, b, the complex operator j: "x plus j y", "minus j 4 siemens").
   - Still one idea per beat: split a long formula over two sentences rather than cramming it.
 * **Open with why** (one or two beats: what problem this lesson solves, or where it is used later),
   then build the idea **visually first** (show the widget, move a slider with `set`, point at what
