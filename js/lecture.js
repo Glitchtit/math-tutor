@@ -429,7 +429,7 @@ export function mountLecture(container, lesson, ctx) {
             if (spec.startsWith('@')) continue; // writing times: the writer reads them
             const tg = parseTarget(spec);
             if (tg.fig) for (const f of figureByLabel(figuresOnBoard(), tg.label, tg.nth, focusFigures())) { const key = f.label?.el || f.parts?.[0]?.el || f.parts?.[0] || f; keep.add(key); hold(key, () => lightFigure([f])); }
-            else for (const e of symbolEls(tg)) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => e.classList.remove('lec-hl'); }); }
+            else for (const e of symbolEls(tg)) { keep.add(e); hold(e, () => { e.classList.add('lec-hl'); return () => { e.classList.replace('lec-hl', 'lec-hl-out'); setTimeout(() => e.classList.remove('lec-hl-out'), 220); }; }); } // eases back instead of snapping
           }
           releaseExcept(keep);
         }

@@ -698,6 +698,7 @@ details.refresher summary { color: var(--accent); }
 .lec-item[data-kind="quiz"].lec-current, .lec-item[data-kind="guided"].lec-current { box-shadow: 0 0 0 2px var(--accent-soft); }
 /* the symbol the voice is saying right now: it lifts and glows, like a pointer tapping it */
 .lec-hl { display: inline-block; color: var(--hl) !important; transform: scale(1.15); will-change: transform; transition: transform .18s ease-out, color .18s; }
+.lec-hl-out { display: inline-block; transition: transform .18s ease-out, color .18s; } /* on its way out: still a box, so the scale eases back */
 .lec-new { animation: lec-in .45s ease-out both; }
 @keyframes lec-in { from { opacity: 0; } to { opacity: 1; } }
 .lec-erase { animation: lec-erase .5s ease-in both; }
@@ -747,7 +748,8 @@ body.lec-theater { overflow: hidden; }
 .lecture:fullscreen .board-tex, .lecture.is-full .board-tex { font-size: clamp(1.5rem, 3.2vw, 2.4rem); }
 .lecture:fullscreen .lec-caption, .lecture.is-full .lec-caption { font-size: 1.35rem; text-align: center; }
 /* a drawing the voice points at (js/figpoint.js): its label and its part light up */
-.lec-board svg .fig-lit { fill: var(--hl) !important; transition: fill .15s; }
+.lec-board svg text { transition: fill .15s; } /* on the base, so a lit label also fades back out */
+.lec-board svg .fig-lit { fill: var(--hl) !important; }
 .lec-board svg .fig-mark { fill: color-mix(in srgb, var(--hl) 35%, transparent) !important; stroke: var(--hl) !important; stroke-width: 1px; pointer-events: none; transition: opacity .3s; }
 .lec-board svg .fig-hl { fill: none !important; stroke: var(--hl) !important; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: opacity .3s; }
 /* hand-writing ink (js/write.js) */

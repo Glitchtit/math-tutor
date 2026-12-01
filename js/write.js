@@ -89,7 +89,8 @@ export function prepareWrite(roots, { skip = null, words = false } = {}) {
     const it = items[i];
     if (!it || started.has(i)) return runs.get(i) || Promise.resolve();
     started.add(i);
-    const ms = (dur * 1000) / speed;
+    const len = it.glyph ? it.el.textContent.length : 1;
+    const ms = ((dur * 1000) / speed) * Math.min(2, 1 + (len - 1) * 0.2); // a run like "143.13" takes a little longer than one glyph
     let run;
     if (it.glyph && it.el.isConnected) {
       const ink = host(it.root);
@@ -99,15 +100,18 @@ export function prepareWrite(roots, { skip = null, words = false } = {}) {
       t.textContent = it.el.textContent;
       t.setAttribute('x', r.left - box.left);
       t.setAttribute('y', r.top + it.base - box.top);
-      t.setAttribute('style', `font-family:${cs.fontFamily};font-size:${fs}px;font-style:${cs.fontStyle};font-weight:${cs.fontWeight};fill:${cs.color};stroke:${cs.color};stroke-width:${Math.max(0.6, fs * 0.035)}px`);
+      t.setAttribute('style', `font-family:${cs.fontFamily};font-size:${fs}px;font-style:${cs.fontStyle};font-weight:${cs.fontWeight};fill:${cs.color};stroke:${cs.color};stroke-width:${Math.max(0.8, fs * 0.05)}px`);
       const L = fs * 3.2 * Math.max(1, it.el.textContent.length);
       t.style.strokeDasharray = `${L} ${L}`;
       ink.appendChild(t);
       movePen(ink, r.left - box.left + r.width * 0.5, r.top + it.base - box.top - fs * 0.35, ms);
+      // the outline fades as the fill lands (else the glyph flashes bold until the real one takes over);
+      // a run of several characters (KaTeX keeps "143.13" in one span) is also uncovered left to right, not popped in whole
+      const wipe = len > 1 ? [{ clipPath: 'inset(-30% 100% -30% -10%)' }, { clipPath: 'inset(-30% -10% -30% -10%)' }] : [{}, {}];
       const a = t.animate([
-        { strokeDashoffset: L, fillOpacity: 0 },
-        { strokeDashoffset: 0, fillOpacity: 0, offset: 0.65 },
-        { strokeDashoffset: 0, fillOpacity: 1 },
+        { strokeDashoffset: L, fillOpacity: 0, strokeOpacity: 1, ...wipe[0] },
+        { strokeDashoffset: 0, fillOpacity: 0, strokeOpacity: 1, offset: 0.55 },
+        { strokeDashoffset: 0, fillOpacity: 1, strokeOpacity: 0, ...wipe[1] },
       ], { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
       run = a.finished.catch(() => {}).then(() => { it.el.classList.remove('w-hide'); t.remove(); });
     } else {
