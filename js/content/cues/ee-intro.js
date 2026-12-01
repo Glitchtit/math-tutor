@@ -12,9 +12,9 @@ export default {
     'Let us put them together. Here a source voltage E drives two resistors, resistor R 1 and resistor R 2, in series, with one current i round the loop. We want that current i, and the voltage v 2 across resistor R 2.':
       [['source voltage E', 'fig:E'], ['resistor R 1', 'fig:R₁'], ['resistor R 2', 'fig:R₂'], ['current i', 'fig:i'], ['voltage v 2', 'fig:v₂'], ['Let us put', '@draw']],
     'K V L says the source voltage E is equal to the two voltage drops, v 1 and v 2, added together. Ohm writes each drop as its resistance, R 1 or R 2, times the current i, the same current in both, because the resistors are in series.':
-      [['added', ['v1', 'v2']], ['its resistance, R 1 or R 2', ['R1', 'R2']], ['the current i, the same current', 'i'], ['the two', '@done:1'], ['added', '@done:2']],
+      [['v 2', ['v1', 'v2']], ['its resistance, R 1 or R 2', ['R1', 'R2']], ['the current i, the same current', 'i'], ['the two', '@done:1'], ['added', '@done:2']],
     'Both terms on the right contain the current i. Take the current i out as a common factor.':
-      [['out as a common factor', 'i']],
+      [['i out', 'i']],
     'The second current i slides over and merges with the first one, outside a bracket holding resistor R 1 plus resistor R 2.':
       [['a bracket holding', ['R1', 'R2']]],
     'Divide both sides by resistor R 1 plus resistor R 2, the total resistance. That leaves the current i alone on the right.':
@@ -26,7 +26,7 @@ export default {
     'The current i crosses to the left side. So the current i is equal to the source voltage E, divided by resistor R 1 plus resistor R 2.':
       [['The current i crosses', 'i'], ['the source voltage E, divided by resistor R 1 plus resistor R 2', ['E', 'R1', 'R2']]],
     'Now the voltage v 2 across resistor R 2. Ohm says the voltage v 2 is resistor R 2 times the current i, and we know that current, so substitute it.':
-      [['the voltage v 2 across resistor R 2', 'v2'], ['resistor R 2 times the current i', 'R2 i'], ['we know that current', 'i#2']],
+      [['the voltage v 2 across resistor R 2', 'v2'], ['resistor R 2 times the current i', 'R2 i'], ['i', 'i#2']],
     'Tidy it up: the voltage v 2 is equal to resistor R 2, divided by resistor R 1 plus resistor R 2, times the source voltage E. This is the voltage divider.':
       [['voltage v 2', 'v2'], ['resistor R 2, divided', 'R2#1'], ['resistor R 1 plus resistor R 2', ['R1', 'R2#2']], ['times the source voltage', 'E']],
     'Resistor R 2 gets its share of the source voltage E: its own resistance R 2, divided by the total, R 1 plus R 2. The larger resistor takes the larger share.':
@@ -60,7 +60,7 @@ export default {
     'Here is a circuit with a capacitor in it: a source E, a switch, a resistor R and a capacitor C in series. Close the switch, and the capacitor voltage v does not jump. It creeps up. That creep is the solution of a differential equation, exactly the kind you met in module 15.':
       [['a source E', 'fig:E'], ['a switch', 'fig:t=0'], ['a resistor R', 'fig:R'], ['a capacitor C', 'fig:C'], ['the capacitor voltage v', 'fig:v'], ['Here is a circuit', '@draw']],
     'The capacitor law: the instantaneous current i is equal to the capacitance C, times the derivative of the instantaneous voltage v with respect to time t. A capacitor only passes a current i while its voltage v is changing.':
-      [['the instantaneous current', 'i'], ['the capacitance C', 'C'], ['the derivative of', ['d', 'v', 't']], ['law', '@write:2'], ['the derivative', '@done:2']],
+      [['the instantaneous current', 'i'], ['the capacitance C', 'C'], ['v', ['d', 'v', 't']], ['law', '@write:2'], ['the derivative', '@done:2']],
     'Now K V L round this loop. The resistor drop is the resistance R times the current i. With the capacitor law, that is R C, times the derivative of the capacitor voltage v with respect to time t. Add the capacitor voltage v, and together they equal the source voltage E. The capacitor starts empty, so the capacitor voltage v at time 0 is 0.':
       [['The resistor drop', 'fig:R'], ['that is R C', 'RC'], ['Add the capacitor voltage v', 'v#2'], ['the source voltage E', 'E'], ['the capacitor voltage v at time 0', 'v#3'], ['the resistance R times', '@write:2'], ['The capacitor starts', '@done:2']],
     'This is a separable first-order equation. Let us solve it one step at a time. First, subtract the capacitor voltage v from both sides.':

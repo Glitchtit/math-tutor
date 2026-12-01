@@ -44,13 +44,13 @@ export default {
     'And 230 drops into the place of the voltage V.':
       [['230 drops', '230']],
     '1150 divided by 230 is 5. A watt per volt is an ampere, so the heater draws 5 amps.':
-      [['1150 divided by 230', ['1150', '230']], ['is 5', '5']],
+      [['1150 divided by 230', ['1150', '230']], ['5 amps', '5']],
     'Check: 230 volts times 5 amps is 1150 watts, the rated power P.':
       [['230 volts times 5 amps', ['230', '5']], ['is 1150 watts', '1150'], ['the rated power', '✓']],
     'Your turn. The energy E is equal to the power P times the time t: rearrange it for the time t, then put in a 2 kilowatt heater that used 1.5 kilowatt hours.':
       [['The energy E', 'E'], ['for the time', 't'], ['a 2 kilowatt', '2'], ['1.5 kilowatt', '1.5']],
     'Right: 45 minutes. Now the harder one: the power P is equal to the voltage V squared, divided by the resistance R. We want the resistance R, but it sits under the fraction bar.':
-      [['the harder one', '@done:1'], ['the power P is equal', '@write:2'], ['We want the resistance', '@done:2'], ['under the fraction bar', 'R']],
+      [['R, but', 'R'], ['the harder one', '@done:1'], ['the power P is equal', '@write:2'], ['We want the resistance', '@done:2']],
     'The resistance R divides the voltage V squared, and dividing is undone by multiplying. So multiply both sides by the resistance R.':
       [['The resistance R divides', 'R']],
     'On the right, divided by the resistance R and then multiplied by the resistance R is 1. Only the voltage V squared is left.':
@@ -268,7 +268,7 @@ export default {
     'The top: multiply minus j 50 into the bracket. j 30 times minus j 50 is minus 1500 j squared, and that is plus 1500.':
       [['that is plus 1500', '1500']],
     'Multiply top and bottom by the conjugate of the bottom, 40 plus j 20. The bottom becomes 40 squared plus 20 squared, 2000: a real number.':
-      [['conjugate of the bottom', 'j 20'], ['real number', '2000']],
+      [['j 20', 'j 20'], ['2000', '2000']],
     'Multiply out the top, each term by each term, and j squared is minus 1 again. 100000 minus j 50000, divided by 2000, is 50 minus j 25 ohms. The polar check agrees.':
       [['50 minus j 25 ohms', 'j 25'], ['The polar check agrees', '✓']],
     'Your turn: a different coil Z 1 with a capacitor Z 2. Same recipe, one step at a time.':

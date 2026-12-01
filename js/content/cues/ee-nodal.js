@@ -10,9 +10,9 @@ export default {
     'Careful: invert the whole complex impedance, a plus j b. Multiply top and bottom by the conjugate, and the bottom becomes a squared plus b squared. And 1 over j is minus j.':
       [['the whole complex impedance', ['a', 'jb']], ['1 over j is minus j', 'j'], ['Careful', '@write'], ['Multiply top and bottom', '@done']],
     'So the resistor gives the admittance y 1 2, 1 over 0.2, which is 5 siemens. The reactor gives the admittance y 2 3, 1 over j 0.25, which is minus j 4 siemens. The capacitor gives the shunt admittance y 2 0, plus j 2 siemens.':
-      [['the resistor', 'y12'], ['5 siemens', '5'], ['The reactor', 'y23'], ['minus j 4', 'j 4'], ['The capacitor', 'y20'], ['plus j 2', 'j 2'], ['So the resistor', '@write'], ['plus j 2', '@done']],
+      [['y 1 2', 'y12'], ['5 siemens', '5'], ['y 2 3', 'y23'], ['minus j 4', 'j 4'], ['y 2 0', 'y20'], ['plus j 2', 'j 2'], ['So the resistor', '@write'], ['plus j 2', '@done']],
     'Now Kirchhoff’s current law at bus 2. Whatever a source injects into bus 2, the current I 2, must leave it through the three branches, as the branch currents I 2 1, I 2 0 and I 2 3.':
-      [['a source injects', 'I2'], ['the three branches', ['I21', 'I20', 'I23']], ['Whatever a source injects', '@write:2'], ['the three branches', '@done']],
+      [['I 2', 'I2'], ['I 2 0', ['I21', 'I20', 'I23']], ['Whatever a source injects', '@write:2'], ['the three branches', '@done']],
     'Write each branch current with Ohm’s law: its admittance, times the voltage V 2 here minus the voltage V 1 or V 3 at the far end. The shunt admittance y 2 0 goes to ground, where the voltage is zero.':
       [['The shunt admittance y 2 0 goes to ground', 'y20']],
     'The admittance y 1 2 between buses 1 and 2 multiplies both terms in its bracket: plus that admittance times the voltage V 2, and minus it times the voltage V 1.':
@@ -26,9 +26,9 @@ export default {
     'And so does the voltage V 2 from the branch to bus 3.':
       [['the branch to bus 3', 'y23']],
     'Now read off the factor in front of each voltage, V 1, V 2 and V 3. Those are the entries of row 2 of the Y bus: Y 2 1, Y 2 2 and Y 2 3.':
-      [['the entries of row 2', ['Y21', 'Y22', 'Y23']]],
+      [['Y 2 2', ['Y21', 'Y22', 'Y23']]],
     'Look at the pattern. On the diagonal, the entry Y 2 2 holds all the admittances that touch bus 2. Off the diagonal, the entries Y 2 1 and Y 2 3 hold minus the branch admittance to that neighbour.':
-      [['On the diagonal', 'Y22'], ['Off the diagonal', ['Y21', 'Y23']]],
+      [['Y 2 2', 'Y22'], ['Y 2 1', ['Y21', 'Y23']]],
     'Now with numbers. Put the three admittances into Y 2 2, the diagonal entry for bus 2.':
       [['Y 2 2, the diagonal entry for bus 2', 'Y22'], ['Now with numbers', '@write'], ['Put the three', ['@done:1', '@write:2']], ['the diagonal entry for bus 2', ['@done:2', '@write:3']]],
     'The admittance y 1 2 between buses 1 and 2 becomes 5.':
@@ -58,7 +58,7 @@ export default {
     'Long overhead lines also carry charging capacitance. The pi model splits it into two halves: half the charging susceptance B, j B over 2, at each end of the line.':
       [['j B over 2', 'fig:jB/2'], ['The pi model', '@draw']],
     'Take a line with series impedance z of j 0.125 per unit, and a half shunt j B over 2 of j 0.04 at each end. Rule one at bus 1 collects both into the diagonal entry Y 1 1.':
-      [['Rule one at bus 1', 'Y11'], ['Take a line', '@write'], ['at each end', ['@done:1', '@write:2']], ['collects both', '@done']],
+      [['Y 1 1', 'Y11'], ['Take a line', '@write'], ['at each end', ['@done:1', '@write:2']], ['collects both', '@done']],
     'Put in the values: the series admittance y 1 2 is 1 over j 0.125, which is minus j 8.':
       [['j 0.125', '0.125'], ['minus j 8', 'j 8']],
     'The series admittance y 1 2 becomes minus j 8.':
@@ -90,13 +90,13 @@ export default {
     'The nodal equations say the injected currents I are equal to the Y bus Y, times the node voltages V. Multiply both sides by the inverse of the Y bus Y, and you get the node voltages V: that inverse times the injected currents I. The inverse has its own name: the nodal impedance matrix, Z.':
       [['impedance matrix, Z', 'Z'], ['and you get the node voltages', '@write:2'], ['the nodal impedance matrix', '@done']],
     'Each entry of the nodal impedance matrix Z has a meaning. Inject one amp, the current I k, at bus k only; the entry Z i k, in row i, column k, is the voltage V i that appears at bus i. On the diagonal it is the driving point impedance Z i i, off the diagonal the transfer impedance Z i k.':
-      [['Inject one amp', 'Ik'], ['the entry Z i k', 'Zik'], ['the voltage V i', 'Vi'], ['On the diagonal', 'Zii'], ['appears at bus i', '@write:3'], ['the transfer impedance', '@done']],
+      [['I k', 'Ik'], ['the entry Z i k', 'Zik'], ['the voltage V i', 'Vi'], ['Z i i', 'Zii'], ['appears at bus i', '@write:3'], ['the transfer impedance', '@done']],
     'Notice that the Y bus has zeros, such as the entry Y 1 3, but the nodal impedance matrix Z is full, with Z 1 3 equal to minus j 0.5 ohms. A current injected anywhere changes the voltage everywhere.':
-      [['the Y bus has zeros', 'Y13'], ['Z is full', 'Z13'], ['Notice that', '@write'], ['A current injected', '@done']],
+      [['Y 1 3', 'Y13'], ['Z is full', 'Z13'], ['Notice that', '@write'], ['A current injected', '@done']],
     'This network also has a short hand route, because it has only one branch to ground. The dashed line is a boundary around the whole network: current crosses it only at the two sources, I 1 and I 3, and at the capacitor, the shunt admittance y 2 0.':
       [['the two sources', 'fig:source'], ['the capacitor', 'fig:−j0.5Ω'], ['This network also', '@draw']],
     'So Kirchhoff’s current law for the whole boundary: what comes in through the sources, I 1 plus I 2 plus I 3, goes out through the shunt as the current I 2 0.':
-      [['in through the sources', ['I1', 'I2', 'I3']], ['out through the shunt', 'I20'], ['what comes in', ['@done:1', '@write:2']], ['the shunt', '@done']],
+      [['in through the sources', ['I1', 'I2', 'I3']], ['I 2 0', 'I20'], ['what comes in', ['@done:1', '@write:2']], ['the shunt', '@done']],
     'The only way out is the capacitor, and Ohm says its current I 2 0 is equal to the shunt admittance y 2 0 at bus 2, times the voltage V 2.':
       [['the shunt admittance y 2 0', 'y20'], ['the voltage V 2', 'V2']],
     'The shunt admittance y 2 0, times the voltage V 2, takes the place of the shunt current I 2 0.':
@@ -142,7 +142,7 @@ export default {
     'So the voltage V 3 is minus j 1.25 volts.':
       [['minus j 1.25 volts', '1.25']],
     'Check with row 2: it must give the injection at bus 2, the current I 2, which is zero. It does, and these are exactly the voltages MATLAB printed.':
-      [['row 2', ['Y21', 'Y22', 'Y23']], ['the injection at bus 2', 'I2']],
+      [['row 2', ['Y21', 'Y22', 'Y23']], ['I 2', 'I2']],
     'Now the flows. The complex power S l m is equal to the voltage V l, times the conjugate of the current I l m, and the conjugate flips the sign of the imaginary part.':
       [['The complex power', 'Slm'], ['the conjugate of the current', 'Ilm'], ['the flows', '@done:1'], ['is equal to the voltage V l', '@done']],
     'The current I 1 2 in the branch from bus 1 to bus 2 is equal to the admittance y 1 2, times the voltage V 1 minus the voltage V 2.':
@@ -150,17 +150,17 @@ export default {
     'The imaginary parts cancel, leaving 5 times 0.4, so the current I 1 2 is 2 amps. Of course: bus 1 has only this branch, so all of the source current I 1 flows through it.':
       [['2 amps', '2']],
     'From bus 3 to bus 2, the current I 3 2 is minus j 4 times j 0.25, which is 1 amp.':
-      [['From bus 3 to bus 2', 'I32'], ['1 amp', '1']],
+      [['I 3 2', 'I32'], ['1 amp', '1']],
     'Into the capacitor, the current I 2 0 is j 2 times minus j 1.5, which is 3 amps. All 3 injected amps return through it.':
-      [['Into the capacitor', 'I20'], ['3 amps', '3']],
+      [['I 2 0', 'I20'], ['3 amps', '3']],
     'Power leaving bus 1 into the line, S 1 2, is the voltage V 1 times 2. That is 0.8 watts and minus 3 var.':
-      [['Power leaving bus 1', 'S12'], ['0.8 watts', '0.8']],
+      [['S 1 2', 'S12'], ['0.8 watts', '0.8']],
     'Power leaving bus 2 towards bus 1, S 2 1: the current I 2 1 is now minus 2 amps, which gives j 3. Together the two ends show 0.8 watts lost in the resistor, 2 squared times 0.2.':
-      [['Power leaving bus 2', 'S21']],
+      [['S 2 1', 'S21']],
     'In the reactor: the power S 2 3 is j 1.5 at bus 2, and the power S 3 2 is minus j 1.25 at bus 3. The difference, j 0.25, is what the reactor absorbs.':
-      [['j 1.5 at bus 2', 'S23'], ['minus j 1.25 at bus 3', 'S32']],
+      [['S 2 3', 'S23'], ['S 3 2', 'S32']],
     'And the capacitor: its power S 2 0 is minus j 4.5. Its reactive power Q is negative, which means it delivers reactive power.':
-      [['the capacitor', 'S20'], ['minus j 4.5', '4.5']],
+      [['S 2 0', 'S20'], ['minus j 4.5', '4.5']],
     'Check at bus 2: everything leaving the bus, S 2 1 plus S 2 3 plus S 2 0, adds up to zero, because no source sits there.':
       [['everything leaving the bus', ['S21', 'S23', 'S20']]],
     'Good. The total injection gives the voltage V 2, the rows give the voltages V 1 and V 3, and the voltage V times the conjugate current I star gives the powers S.':
@@ -174,7 +174,7 @@ export default {
   },
   'ee-nodal/mixed-sources': {
     'Real networks mix two kinds of source. Generators hold a voltage, the known voltages V B; loads and current sources fix a current, the injections I A. This lesson solves networks with both.':
-      [['hold a voltage', 'VB'], ['fix a current', 'IA'], ['two kinds of source', '@done']],
+      [['V B', 'VB'], ['I A', 'IA'], ['two kinds of source', '@done']],
     'This is the example from the lecture. A 2 volt source holds node 1 at the voltage V 1. A 1 amp source feeds node 2 with the current I 2. Every resistor is 1 ohm.':
       [['A 2 volt source', 'fig:2V'], ['A 1 amp source', 'fig:1A'], ['Every resistor', 'fig:1Ω'], ['This is the example', '@draw']],
     'At node 1 we know the voltage V 1 but not the current I 1. At nodes 2 and 3 we know the injections I 2 and I 3, but not the voltages V 2 and V 3. So split the nodes into two groups.':
@@ -192,7 +192,7 @@ export default {
     'Once the group A voltages V A are known, the bottom block row gives the currents of the voltage sources, I B.':
       [['the currents of the voltage sources', 'IB']],
     'We need the inverse of a 2 by 2 matrix: swap the diagonal, change the sign of the other two entries, and divide by the determinant, a d minus b c.':
-      [['swap the diagonal', ['a', 'd']], ['the other two entries', ['b', 'c']], ['a 2 by 2 matrix', '@write:2'], ['a d minus b c', '@done']],
+      [['d', ['a', 'd']], ['c', ['b', 'c']], ['a 2 by 2 matrix', '@write:2'], ['a d minus b c', '@done']],
     'Now the numbers. First the right-hand side r 2 for node 2: the current I 2, minus the Y bus entry Y 2 1, times the voltage V 1.':
       [['the current I 2', 'I2'], ['the Y bus entry Y 2 1', 'Y21'], ['the voltage V 1', 'V1'], ['Now the numbers', '@write'], ['First the right-hand side r 2', ['@done:1', '@write:2']], ['for node 2', ['@done:2', '@write:3']], ['times the voltage V 1', '@done']],
     'The 1 amp source slides in for the current I 2.':
@@ -244,7 +244,7 @@ export default {
     'So the load admittance y L is 0.4 minus j 0.2 per unit.':
       [['the load admittance', 'yL']],
     'Now the load is just a shunt admittance, the load admittance y L. Write row 2 of the Y bus. No current is injected at bus 2: the current I 2 is zero, because the load is already inside Y.':
-      [['No current is injected', 'I2'], ['Write row 2', '@write:2'], ['of the Y bus', '@done']],
+      [['I 2', 'I2'], ['Write row 2', '@write:2'], ['of the Y bus', '@done']],
     'Add the line admittance y 1 2, times the voltage V 1, to both sides.':
       [['the line admittance y 1 2, times the voltage V 1', ['y12', 'V1']]],
     'Divide both sides by the line admittance y 1 2 plus the load admittance y L. This is the partitioning formula from the last lesson, with one by one blocks.':

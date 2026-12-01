@@ -50,7 +50,7 @@ export default {
     'A single-phase load takes power in pulses, twice per cycle. A large motor fed like that would shake. Three-phase removes the pulsation completely, and gives one formula for the power P.':
       [['one formula for the power', 'P'], ['would shake', '@write:2'], ['removes', '@done:2'], ['the power', '@done:3']],
     'Here is the power of each phase, p a, p b and p c, each pulsing at twice the frequency, and in the fourth colour their total. The total is a flat line.':
-      [['power of each phase', ['pa', 'pb', 'pc']]],
+      [['p b', ['pa', 'pb', 'pc']]],
     'Make the angle phi bigger: each phase pulses more, but the total stays flat. It only gets lower, three times cos phi.':
       [['angle phi', 'φ']],
     'Each phase gives the phase voltage U P, times the phase current I P, times cos phi. The total power P is three times that. In line quantities it becomes root 3 times the line voltage U, times the line current I, times cos phi, for star and for delta.':
@@ -100,7 +100,7 @@ export default {
     'Your turn: a delta load, Z delta, of 48 plus j 36 ohms, on a line voltage U of 690 volts.':
       [['48 plus j 36', ['48', 'j 36']], ['690 volts', '690']],
     'Well done: a star impedance Z Y of 16 plus j 12 ohms, a line current I of 19.9 amps, and a total power P of 19 kilowatts.':
-      [['16 plus j 12', 'ZY']],
+      [['Z Y', 'ZY']],
     'To sum up: the power P is equal to root 3 times the line voltage U, times the line current I, times cos phi. Delta becomes star by dividing by 3, and one phase is enough.':
       [['the power P is equal', 'P'], ['delta becomes star', ['ZΔ', 'ZY']], ['To sum up', '@done:1'], ['the power P is equal', '@write:2'], ['and one', '@done:2']],
   },
@@ -137,7 +137,7 @@ export default {
       [['The base current', 'Ibase'], ['437 amps', '437.4']],
     'Check: the phase voltage, U base over root 3, is 76210 volts. Divided by the base current I base, 437.4 amps, it gives 174.2 ohms again.':
       [['437.4 amps', '437.4'], ['174.2 ohms', '174.2']],
-    "Next problem: nameplates give per-unit values on the device's own rating. We need them on the system base. That is the change of base.":
+    'Next problem: nameplates give per-unit values on the device\'s own rating. We need them on the system base. That is the change of base.':
       [['That is the change', '@done:2']],
     'The old base voltage U old squared, over the old base power S old, replaces the old base impedance Z base old: now we have the real ohms, Z ohm.':
       [['old base voltage U old squared', 'Uold'], ['over the old base power', 'Sold'], ['replaces the old base impedance', 'Zbaseold'], ['real ohms', 'ZΩ']],
@@ -189,7 +189,6 @@ export default {
   'ee-three-phase/impedance-diagram': {
     'Exercise 2.2 asks for three things: every impedance in per unit, the impedance diagram, and the Thevenin impedance Z Th at the point of common coupling, P C C. This lesson works through a system of the same kind.':
       [['P C C', 'fig:PCC'], ['Exercise 2.2', '@draw']],
-    // the 66 kV line is not pointed at: its label "line X = 13.068 Ω" has no single name both check-cues and the app accept
     'Here is the one-line diagram: two generators on bus 1, a step-up transformer, a 66 kilovolt line, a step-down transformer, and an induction motor at the P C C.':
       [['two generators', ['fig:G150MVA11kV15%', 'fig:G225MVA11kV15%']], ['step-up transformer', 'fig:T1100MVA'], ['step-down transformer', 'fig:T250MVA'], ['induction motor', 'fig:M'], ['P C C', 'fig:PCC'], ['Here is', '@draw']],
     'Each element has a simple per-unit model. Generators and transformers are reactances: j times their per-unit reactance x. The line is its reactance X in ohms, over the zone base impedance Z base, and the motor is a constant impedance: a resistance R plus j times a reactance X.':
@@ -205,7 +204,7 @@ export default {
     'The resistance R crosses to the left side.':
       [['resistance R crosses', 'R']],
     'Now the motor: 25 megavolt-amperes, 10 kilovolts, 20 percent. Its nominal impedance, the magnitude of Z, is 10 squared over 25, 4 ohms.':
-      [['nominal impedance', 'Z'], ['4 ohms', '4'], ['20 percent', '@done:1'], ['over 25', '@done:2']],
+      [['Z', 'Z'], ['4 ohms', '4'], ['20 percent', '@done:1'], ['over 25', '@done:2']],
     'Its reactance X is 20 percent of that: 0.8 ohms.':
       [['Its reactance', 'X'], ['0.8 ohms', '0.8']],
     '4 ohms replaces the magnitude of the impedance Z.':
@@ -214,7 +213,7 @@ export default {
       [['0.8 ohms', '0.8'], ['replaces the reactance X', 'X']],
     '16 minus 0.64 is 15.36, and its square root is 3.919 ohms.':
       [['is 15.36', '15.36'], ['3.919 ohms', '3.919']],
-    "The motor sits on an 11 kilovolt bus, so its base impedance Z base is 11 squared over 100, 1.21 ohms. Not the motor's own 10 kilovolts.":
+    'The motor sits on an 11 kilovolt bus, so its base impedance Z base is 11 squared over 100, 1.21 ohms. Not the motor\'s own 10 kilovolts.':
       [['base impedance', 'Zbase'], ['1.21 ohms', '1.21']],
     'Divide by the base impedance Z base: 3.239 plus j 0.661 per unit.':
       [['the base', 'Zbase'], ['3.239 plus j 0.661', ['3.239', 'j 0.661']]],
@@ -241,7 +240,7 @@ export default {
     'The motor admittance Y M: 1 over 3.306 at 11.54 degrees, which is 0.2964 minus j 0.0605.':
       [['motor admittance', 'YM'], ['0.2964 minus j 0.0605', ['0.2964', '0.0605']]],
     'Parallel branches: the admittances add, Y source plus Y M, into the Thevenin admittance Y Th.':
-      [['admittances add', 'YTh']],
+      [['Y Th', 'YTh']],
     'Invert: 0.676 at 78.44 degrees, or 0.135 plus j 0.662 per unit. Lower than j 0.72.':
       [['Invert', 'ZTh'], ['0.135 plus j 0.662', ['0.135', '0.662']]],
     'Check with product over sum: the same 0.676 at 78.44 degrees.':

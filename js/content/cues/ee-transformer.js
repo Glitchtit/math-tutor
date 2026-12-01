@@ -6,7 +6,7 @@ export default {
     'Here is the ideal transformer: two coils wound on one iron core. The number of turns on the primary is N 1, on the secondary N 2, and the secondary feeds a load impedance Z.':
       [['The number of turns on the primary', 'fig:N1:N2'], ['a load impedance Z', 'fig:Z'], ['Here is', '@draw']],
     'An alternating flux in the core, with amplitude phi m, induces a voltage E in each coil. By Faraday, the induced voltage E is proportional to the number of turns N.':
-      [['alternating flux', 'Φm'], ['induces a voltage', 'E'], ['number of turns', 'N'], ['in the core', '@done']],
+      [['phi m', 'Φm'], ['induces a voltage', 'E'], ['number of turns', 'N'], ['in the core', '@done']],
     'Both coils see the same flux phi. So the voltage ratio, U 1 over U 2, is simply the turns ratio, N 1 over N 2.':
       [['voltage ratio', ['U2', 'U1']], ['turns ratio', ['N2', 'N1']], ['same flux', '@write'], ['the turns ratio', '@done']],
     'The currents I 1 and I 2 go the other way. The ampere turns balance: the primary turns N 1 times the primary current I 1 is equal to the secondary turns N 2 times the secondary current I 2. Divide both sides by the secondary turns N 2 and by the primary current I 1: the turns ratio N 1 over N 2 is equal to the secondary current I 2 divided by the primary current I 1. The side with more turns carries the smaller current.':
@@ -25,7 +25,7 @@ export default {
       [['The primary current I 1 is equal', 'I1']],
     'The secondary turns N 2 over the primary turns N 1, times the secondary current I 2, drops into the denominator, in place of the primary current I 1.':
       [['times the secondary current', 'I2'], ['place of the primary current', 'I1']],
-    "Finally, the secondary voltage U 2 divided by the secondary current I 2 is the load impedance Z itself, by Ohm's law on the secondary.":
+    'Finally, the secondary voltage U 2 divided by the secondary current I 2 is the load impedance Z itself, by Ohm\'s law on the secondary.':
       [['the secondary voltage U 2 divided by the secondary current I 2', ['U2', 'I2']], ['the load impedance', 'Z']],
     'So an impedance reflected to the primary, Z dash, is the load impedance Z multiplied by the turns ratio N 1 over N 2, squared. Its angle does not change.':
       [['reflected to the primary', 'Z′'], ['turns ratio N 1 over N 2 squared', ['N1', 'N2']]],
@@ -39,18 +39,18 @@ export default {
       [['place of Z', 'Z']],
     '50 squared is 2500.':
       [['is 2500', '2500']],
-    "Check with Ohm's law on each side. The secondary current I 2 is 230.9 volts over 1.6 ohms, 144.3 amps. The primary current I 1 is 50 times smaller, and 11547 volts over 2.887 amps is again 4000 ohms.":
+    'Check with Ohm\'s law on each side. The secondary current I 2 is 230.9 volts over 1.6 ohms, 144.3 amps. The primary current I 1 is 50 times smaller, and 11547 volts over 2.887 amps is again 4000 ohms.':
       [['secondary current', 'I2'], ['144.3 amps', '144.3'], ['2.887 amps', '2.887'], ['4000 ohms', '4000']],
     'Voltages and currents reflect too. The reflected voltage U 2 dash is the secondary voltage U 2 times the ratio, the reflected current I 2 dash is the secondary current I 2 divided by it, and the reflected impedance Z 2 dash is the impedance Z 2 times the ratio squared. After reflecting, the whole circuit is at one voltage level.':
       [['The reflected voltage U 2 dash', 'U2′'], ['the reflected current I 2 dash', 'I2′'], ['the reflected impedance Z 2 dash', 'Z2′'], ['too', ['@done:1', '@write:2']], ['After reflecting', '@done:2']],
     'To sum up: the voltage ratio U 1 over U 2 is the turns ratio N 1 over N 2, the current ratio I 1 over I 2 is its inverse, and impedances scale with the ratio squared, from Z to Z dash.':
-      [['the voltage ratio', ['U2', 'U1']], ['the current ratio', ['I1', 'I2']], ['impedances scale', ['Z′', 'Z']], ['To sum up', ['@done:1', '@write:2']], ['impedances scale', '@done:2']],
+      [['the voltage ratio', ['U2', 'U1']], ['the current ratio', ['I1', 'I2']], ['Z', ['Z′', 'Z']], ['To sum up', ['@done:1', '@write:2']], ['impedances scale', '@done:2']],
   },
   'ee-transformer/rating-plate': {
     'A real transformer is not ideal. Its windings have resistance, some flux leaks, and the core heats up. The good news: for network calculations all of that collapses into one series impedance Z k, and the rating plate tells you its value. For example, 22.4 plus j 76.8 ohms for this 250 kilovolt ampere transformer.':
       [['22.4 plus j 76.8', ['22.4', 'j 76.8']], ['250 kilovolt ampere', '250'], ['one series impedance', '@write:2'], ['22.4 plus', '@done:2']],
     'Here is the full equivalent circuit, reflected to the primary. In series: the winding resistances R 1 and R 2 dash, and the leakage reactances X 1 and X 2 dash. Across the middle: the core, with a resistance R F e for the iron losses and a magnetising reactance X m for the magnetising current.':
-      [['winding resistances', ['fig:R1', "fig:R2'"]], ['leakage reactances', ['fig:jX1', "fig:jX2'"]], ['the core', 'fig:core'], ['a resistance R F e for the iron losses', 'fig:RFe'], ['a magnetising reactance', 'fig:jXm'], ['Here is', '@draw']],
+      [['winding resistances', ['fig:R1', 'fig:R2\'']], ['leakage reactances', ['fig:jX1', 'fig:jX2\'']], ['the core', 'fig:core'], ['a resistance R F e for the iron losses', 'fig:RFe'], ['a magnetising reactance', 'fig:jXm'], ['Here is', '@draw']],
     'Two tests measure it. The open circuit test measures the core: the no load losses P 0. The short circuit test measures the windings: the short circuit impedance z k and the load losses P k.':
       [['measures the core', 'fig:core'], ['the no load losses', 'P0'], ['measures the windings', 'fig:windings(short-circuittest)'], ['the short circuit impedance', 'zk'], ['the load losses', 'Pk'], ['The open circuit', '@write:2'], ['the short circuit impedance', '@done:2']],
     'The magnetising current is only a few per cent of the load current. So in load flow and hand calculations we drop the core branch, and only the short circuit resistance R k in series with the short circuit reactance X k remains.':
@@ -60,7 +60,7 @@ export default {
     'And these formulas turn the plate into ohms. The per unit resistance r k is the load losses P k divided by the rated power S N. The per unit reactance x k is the square root of the per unit impedance z k squared minus the per unit resistance r k squared. And the short circuit resistance R k in ohms is the per unit resistance r k times the rated voltage U N squared, divided by the rated power S N. Let us derive that one, so you see where it comes from.':
       [['The per unit resistance r k is', 'rk'], ['The per unit reactance x k is', 'xk'], ['the short circuit resistance R k in ohms is', 'Rk'], ['The per unit resistance r k is', '@write:2'], ['And the short circuit resistance', '@done:2']],
     'The load losses P k are the copper losses at the rated current I N. Each phase loses the short circuit resistance R k times the rated current I N squared, and there are three phases.':
-      [['are the copper losses', 'Pk'], ['the short circuit resistance R k times the rated current', ['Rk', 'IN']], ['three phases', '3'], ['The load', ['@done:1', '@write:2']], ['the short circuit resistance R k times', '@done:2']],
+      [['P k', 'Pk'], ['the short circuit resistance R k times the rated current', ['Rk', 'IN']], ['three phases', '3'], ['The load', ['@done:1', '@write:2']], ['the short circuit resistance R k times', '@done:2']],
     'The rated current I N comes from the rated power S N: it is the rated power S N divided by root 3 times the rated voltage U N. Substitute it.':
       [['rated current', 'IN']],
     'The rated power S N over root 3 times the rated voltage U N slides in where the rated current I N was, inside a square.':
@@ -78,7 +78,7 @@ export default {
     'The short circuit resistance R k crosses over to the left.':
       [['The short circuit resistance R k crosses', 'Rk']],
     'Now in per unit. A per unit value, here the per unit resistance r k, is the ohm value over the base impedance Z b. Put in the short circuit resistance R k we just found.':
-      [['A per unit value', 'rk'], ['the base impedance', 'Zb'], ['the short circuit resistance', 'Rk']],
+      [['r k', 'rk'], ['the base impedance', 'Zb'], ['the short circuit resistance', 'Rk']],
     'The base impedance Z b is the base voltage U b squared over the base power S b: here the rated voltage U N squared over the rated power S N.':
       [['The base impedance', 'Zb']],
     'The rated voltage U N squared over the rated power S N takes the place of the base impedance Z b.':
@@ -126,13 +126,13 @@ export default {
     'Here is the result first: a 110 to 20 kilovolt transformer becomes a single reactance x, j 0.25 per unit, between two buses. No ratio left.':
       [['a single reactance', 'fig:j0.25pu'], ['two buses', ['fig:110kVbus', 'fig:20kVbus']], ['No ratio left', 'fig:ratio110:20hasbecome1:1'], ['Here is', '@draw']],
     'The trick is how the base voltages U b 1 and U b 2 are chosen: one base power S b for the whole network, and on each side a base voltage in the turns ratio, set by the rated voltages U 1 n and U 2 n.':
-      [['a base voltage', ['Ub1', 'Ub2']], ['the turns ratio', ['U1n', 'U2n']], ['on each side', '@write'], ['the turns ratio', '@done']],
+      [['U b 2', ['Ub1', 'Ub2']], ['U 1 n', ['U1n', 'U2n']], ['on each side', '@write'], ['the turns ratio', '@done']],
     'Each base impedance, Z b 1 or Z b 2, is its own base voltage, U b 1 or U b 2, squared, over the same base power S b. So the two differ by the ratio squared, N 1 over N 2 squared, exactly the factor reflection adds. Divide by them, and the ratio cancels.':
       [['Each base impedance', ['Zb1', 'Zb2']], ['same base power', 'Sb'], ['the ratio squared', ['N1', 'N2']], ['the ratio squared', '@done']],
-    "But plate values are per unit on the transformer's own rating. On the network base, the new per unit reactance x new is the reactance from the plate, x k, times the rated voltage U N over the base voltage U b, squared, times the base power S b over the rated power S N. Let us derive it.":
+    'But plate values are per unit on the transformer\'s own rating. On the network base, the new per unit reactance x new is the reactance from the plate, x k, times the rated voltage U N over the base voltage U b, squared, times the base power S b over the rated power S N. Let us derive it.':
       [['the new per unit reactance x new is', 'xnew'], ['the reactance from the plate', 'xk'], ['the rated voltage U N over the base voltage U b', ['UN', 'Ub']], ['the base power S b over the rated power S N', ['Sb', 'SN']], ['On the network', '@write:2'], ['the base power S b over the rated power S N', '@done:2']],
     'The per unit reactance x on the new base is ohms over the new base impedance Z b. The ohms, the reactance X k, come from the plate.':
-      [['new base impedance', 'Zb'], ['The ohms', 'Xk'], ['is ohms', ['@done:1', '@write:2']], ['from the plate', '@done:2']],
+      [['new base impedance', 'Zb'], ['X k', 'Xk'], ['is ohms', ['@done:1', '@write:2']], ['from the plate', '@done:2']],
     'The reactance from the plate, x k, times the rated voltage U N squared over the rated power S N, goes into the numerator.':
       [['The reactance from the plate', 'xk'], ['the rated voltage', 'UN'], ['the rated power', 'SN']],
     'The new base impedance Z b is the base voltage U b squared over the base power S b.':
@@ -166,15 +166,15 @@ export default {
     'In per unit the magnitudes are equal, U L V the same as U H V, a 1 to 1 ratio; the group only adds the phase shift. So load current calculations ignore it. It matters for paralleling transformers and for unbalanced faults.':
       [['the magnitudes are equal', ['ULV', 'UHV']], ['In per', ['@done:1', '@write:2']], ['are equal', '@done:2'], ['the group only', '@write:3'], ['unbalanced faults', '@done:3']],
     'To sum up: change the base with this formula, from the plate reactance x k to the new per unit reactance x new, and in per unit a transformer is just a series reactance with a 1 to 1 ratio.':
-      [['change the base with this formula', 'xnew'], ['To sum up', ['@done:1', '@write:2']], ['and in per unit', '@done:2']],
+      [['x new', 'xnew'], ['To sum up', ['@done:1', '@write:2']], ['and in per unit', '@done:2']],
   },
   'ee-transformer/loaded-transformer': {
     'Now we put everything together, exactly as in Exercise 2.3: a transformer feeding a load, and the question is the load current I load.':
       [['the load current', 'Iload'], ['together', '@done:1'], ['exactly as in', '@done:2'], ['load current', '@done:3']],
     'The circuit: the source at the primary, U 1 n, the transformer as its short circuit resistance R k and reactance X k in series, and the load reflected to the primary side, Z dash load.':
-      [['the source at the primary', 'fig:primarybus'], ['its short circuit resistance R k and reactance X k', ['fig:Rk', 'fig:jXk']], ['the load reflected', "fig:Z'load"], ['The circuit', '@draw']],
+      [['the source at the primary', 'fig:primarybus'], ['its short circuit resistance R k and reactance X k', ['fig:Rk', 'fig:jXk']], ['the load reflected', 'fig:Z\'load'], ['The circuit', '@draw']],
     'Six steps: the transformer impedance Z k from the plate, the load impedance Z L from its rating, reflect it, add in series to get Z tot, divide to get the current I, and convert back to I 2.':
-      [['transformer impedance', 'Zk'], ['load impedance', 'ZL'], ['reflect it', ['N2', 'N1']], ['add in series', 'Ztot'], ['divide', 'I'], ['convert back', 'I2'], ['Six steps', ['@done:1', '@write:2']], ['convert back', '@done:2']],
+      [['transformer impedance', 'Zk'], ['load impedance', 'ZL'], ['reflect it', ['N2', 'N1']], ['Z tot', 'Ztot'], ['I', 'I'], ['convert back', 'I2'], ['Six steps', ['@done:1', '@write:2']], ['convert back', '@done:2']],
     'The new piece is the load impedance Z load, from the rated power of the load S N and its rated line voltage U N. Its magnitude is the rated voltage U N squared divided by the rated power S N, and its angle phi is the arc cosine of the power factor p f.':
       [['the load impedance', 'Zload'], ['the rated power of the load', 'SN'], ['rated line voltage', 'UN'], ['angle phi', 'φ'], ['the power factor', 'pf'], ['The new', ['@done:1', '@write:2']], ['Its magnitude', '@done:2']],
     'Where does voltage squared over power come from? Per phase, the impedance Z is the phase voltage, the line voltage U over root 3, divided by the current I. Substitute the current I: the apparent power S over root 3 times the line voltage U.':
@@ -202,7 +202,7 @@ export default {
     'We are about to add, so convert to rectangular form: 3200 plus j 2400 ohms.':
       [['3200 plus j 2400', ['3200', 'j 2400']]],
     'Transformer and load carry the same current: they are in series, so their impedances add up to the total impedance Z tot.':
-      [['their impedances add', 'Ztot']],
+      [['Z tot', 'Ztot']],
     '22.4 plus j 76.8 ohms takes the place of the short circuit resistance R k and reactance X k.':
       [['22.4 plus j 76.8', ['22.4', '76.8']], ['the short circuit resistance R k and reactance X k', ['Rk', 'Xk']]],
     'Real parts together, imaginary parts together: 3222.4 plus j 2476.8 ohms.':

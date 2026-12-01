@@ -14,7 +14,7 @@ export default {
     'Subtract 6 from both sides: the 6 arrives on the left as minus 6.':
       [['Subtract 6', '6']],
     'Put 2 times the voltage V 2, minus 6, in place of the voltage V 1 in equation 1. Multiply out, collect the terms in the voltage V 2, add 18 and divide by 5: that voltage is 5 volts.':
-      [['that voltage is 5', 'V2']],
+      [['V 2, add', 'V2']],
     'Put the voltage V 2 equal to 5 back in: the voltage V 1 is 2 times 5, minus 6, which is 4 volts. Check both equations: 12 minus 5 is 7, and minus 4 plus 10 is 6.':
       [['which is 4 volts', '4'], ['is 7', '7'], ['is 6', '6']],
     '5 takes the place of the voltage V 2.':
@@ -38,7 +38,7 @@ export default {
     'Three nodes give three equations. Here is a ladder of 1 ohm resistors, fed by 4 amps and 2 amps.':
       [['Here is a ladder', '@draw'], ['1 ohm resistors', 'fig:1Ω'], ['4 amps', 'fig:4A'], ['2 amps', 'fig:2A']],
     'Elimination again, one unknown at a time. Double equation 2 and add equation 1: the voltage V 1 cancels. Then add equation 3: the voltage V 3 cancels, so 4 times the voltage V 2 is equal to 8, and that voltage is 2 volts.':
-      [['4 times the voltage V 2 is equal to 8', ['4 V2', '8']], ['that voltage is 2 volts', 'V2'], ['one unknown', '@write:2'], ['and add equation 1', '@done:2'], ['Then add equation 3', '@write:3'], ['the voltage V 3 cancels', '@done:3']],
+      [['4 times the voltage V 2 is equal to 8', ['4 V2', '8']], ['V 2', 'V2'], ['one unknown', '@write:2'], ['and add equation 1', '@done:2'], ['Then add equation 3', '@write:3'], ['the voltage V 3 cancels', '@done:3']],
     'Divide both sides by 4: the 4 moves under the 8.':
       [['the 4 moves', '4']],
     'Work back up: equation 3 gives the voltage V 3 equal to 1 volt, and equation 1 gives the voltage V 1 equal to 3 volts.':
@@ -46,7 +46,7 @@ export default {
     'Check with a matrix times a vector: each row times the column 3, 2, 1 gives back 4, 2 and 0.':
       [['gives back 4', '4']],
     'Now an AC circuit: a 10 amp source, a 1 ohm resistor, an inductor of j 0.5 ohms, and a 0.5 ohm resistor. The admittances are complex, so the admittance matrix Y is complex.':
-      [['Now an AC circuit', '@draw'], ['10 amp source', 'fig:10A'], ['1 ohm resistor', 'fig:1Ω'], ['inductor of j 0.5', 'fig:j0.5Ω'], ['0.5 ohm resistor', 'fig:0.5Ω'], ['The admittances', 'Y']],
+      [['10 amp source', 'fig:10A'], ['1 ohm resistor', 'fig:1Ω'], ['inductor of j 0.5', 'fig:j0.5Ω'], ['0.5 ohm resistor', 'fig:0.5Ω'], ['Y', 'Y'], ['Now an AC circuit', '@draw']],
     'Write Kirchhoff in matrix form: the admittance matrix Y, times the node voltages V, is equal to the injected currents I. The determinant delta: multiply out, j squared is minus 1, and delta is 2 minus j 6.':
       [['delta is', 'Δ'], ['minus j 6', 'j 6'], ['in matrix form', '@write:2'], ['The determinant', '@write:3'], ['multiply out', '@done:3']],
     'Cramer for the voltage V 1: 20 minus j 20, divided by 2 minus j 6. Multiply top and bottom by the conjugate, 2 plus j 6. The bottom becomes 40, and the voltage V 1 is 4 plus j 2 volts.':
@@ -110,7 +110,7 @@ export default {
     'The antiderivative: raise the power of t by one, to t squared, and divide by the new power, 2. The 6 stays in front.':
       [['the new power, 2', '2'], ['The 6 stays', '6']],
     '6 over 2 is 3, so we have 3 t squared. Then take the value at the upper limit, 2, minus the value at the lower limit, 0.':
-      [['3 t squared', '3'], ['lower limit, 0', '0']],
+      [['3', '3'], ['lower limit, 0', '0']],
     '2 squared is 4, and 3 times 4 is 12. The lower limit gives 0. So the charge q is 12 millicoulombs.':
       [['the charge q is 12', '12']],
     'The capacitor started empty, so its voltage v is the charge q divided by the capacitance C: 12 millicoulombs divided by 2 millifarads, which is 6 volts.':
@@ -126,15 +126,15 @@ export default {
     'Right: 10 volt seconds divided by 2.5 henry is 4 amperes. Now the most important curve of the course. This capacitor discharges from a starting voltage V 0 of 10 volts, with a time constant tau of 1 second. After one time constant tau, 37 percent is left: it has gone 63 percent of the way. The dashed curve, charging, has climbed 63 percent.':
       [['time constant tau', 'τ']],
     'Make the time constant tau 2 seconds. Everything happens twice as slowly. After 5 time constants, 5 tau, less than 1 percent is left, and we call the transient finished.':
-      [['Make the time constant', 'τ']],
+      [['tau, less', 'τ']],
     'How do we know the formula is right? Put it into the circuit equation. First differentiate the starting voltage V 0, times e to the minus t over the time constant R C. The rule for e to the a t brings a, which is minus 1 over the time constant R C, down in front. Then tidy: the starting voltage V 0 times minus 1 over the time constant R C is minus the starting voltage divided by the time constant.':
-      [['minus the starting voltage divided by the time constant', ['V0', 'RC']], ['Put it into', '@done:1'], ['First differentiate', '@write:2'], ['The rule for', '@done:2']],
+      [['R C is', ['V0', 'RC']], ['Put it into', '@done:1'], ['First differentiate', '@write:2'], ['The rule for', '@done:2']],
     'Now put the derivative d v by d t and the voltage v into the left side of the equation.':
       [['and the voltage v', 'v']],
     'The derivative d v by d t slides in after the time constant R C.':
       [['after the time constant', 'RC']],
     'The time constant R C times something divided by the time constant R C: the two time constants cancel.':
-      [['the two time constants cancel', 'RC']],
+      [['R C: the', 'RC']],
     'What is left is a term minus itself, which is 0 for every t. The left side equals the right side, so the formula solves the equation.':
       [['which is 0', '0'], ['the formula solves', '✓']],
     'Now with numbers: the resistance R is 10 kilo-ohms, the capacitance C is 100 microfarads, and the starting voltage V 0 is 12 volts. 10000 times 0.0001 is a time constant tau of 1 second.':
@@ -192,7 +192,7 @@ export default {
     'Three rules turn products into sums. The log of a product is the sum of the logs, a quotient gives a difference, and a power comes down in front.':
       [['product is the sum', 'ab'], ['comes down in front', 'n'], ['The log of a product', '@write:2'], ['and a power', '@done:2']],
     'Decibels: the voltage gain in decibels, G d B, is equal to 20 times the log 10 of the gain G. A power ratio uses 10 log 10 of the power P 2 over the power P 1, because power goes with voltage squared, and the power rule turns the square into a factor 2.':
-      [['20 times the log 10', '20'], ['power ratio uses', ['P1', 'P2']], ['the voltage gain', '@write:2'], ['because power goes', '@done:2'], ['the power rule', '@write:3']],
+      [['20 times the log 10', '20'], ['P 2', ['P1', 'P2']], ['the voltage gain', '@write:2'], ['because power goes', '@done:2'], ['the power rule', '@write:3']],
     'An amplifier turns 0.05 volts into 2 volts. The gain G is the output voltage v out divided by the input voltage v in, and 2 divided by 0.05 is 40.':
       [['is 40', '40'], ['The gain G is', '@write:2']],
     '2 volts goes on top.':

@@ -6,11 +6,11 @@ export default {
     'Here are the voltage v, the current i, and their product, the instantaneous power p, shown in green. The values are scaled so that the rms voltage V and the rms current I are both 1.':
       [['the voltage v', 'v'], ['the current i', 'i'], ['instantaneous power p', 'p']],
     'Set the angle phi to 0, a pure resistor. The voltage v and the current i rise and fall together, so their product, the power p, is never negative. Power only flows into the load.':
-      [['angle phi', 'φ'], ['their product', 'p']],
+      [['angle phi', 'φ'], ['p', 'p']],
     'Now 90 degrees, a pure inductor. The green curve, the power p, swings equally above and below zero. Its average, the active power P on the dashed line, is zero: the energy goes in and comes straight back.':
-      [['green curve', 'p'], ['Its average', 'P']],
+      [['p', 'p'], ['P', 'P']],
     'And 30 degrees, a real motor-like load. The power p is mostly positive, dips a little below zero, and its average, the active power P, sits at about 0.87.':
-      [['The power p is', 'p'], ['its average', 'P']],
+      [['The power p is', 'p'], ['P, sits', 'P']],
     'Notice also that the power curve p wiggles at twice the supply frequency. Let us find out why, and what its average, the active power P, is.':
       [['power curve', 'p'], ['wiggles at twice', '@write'], ['Let us find', '@done']],
     'Here is the result we are going to prove. A constant part, the voltage V times the current I times cos phi, plus a cosine at twice the angular frequency omega, whose amplitude is the voltage V times the current I.':
@@ -52,7 +52,7 @@ export default {
     '2300 times cos 30, which is 0.866, gives 1991.9 watts. That is the active power P, about 2 kilowatts.':
       [['2300 times cos 30', '2300#1'], ['1991.9 watts', '1991.9']],
     'The largest value of the power, p max, comes when the cosine is plus 1: about 4292 watts.':
-      [['largest value', 'pmax'], ['4292 watts', '4291.9']],
+      [['p max', 'pmax'], ['4292 watts', '4291.9']],
     'The smallest, p min, comes when the cosine is minus 1: minus 308 watts. For a moment in every cycle, the load pushes energy back to the source.':
       [['The smallest', 'pmin'], ['minus 308 watts', '308.1']],
     'Check: the average of the largest value p max and the smallest value p min is 1991.9 watts, exactly the active power P. Good.':
@@ -61,7 +61,7 @@ export default {
       [['active power P', 'P'], ['reactive power Q', 'Q'], ['the power factor', 'pf'], ['pieces', '@write:2'], ['cos phi', '@done:2'], ['positive reactive power Q', '@write:3'], ['capacitive and leading', '@done:3']],
     'Here is the impedance Z as a triangle: the resistance R along the bottom, the reactance X up the side, and the magnitude of the impedance Z as the long side. The angle phi sits between the resistance R and the impedance Z, so cos phi is the resistance R divided by the magnitude of the impedance Z.':
       [['resistance R along the bottom', 'fig:R'], ['reactance X up the side', 'fig:X'], ['impedance Z as', 'fig:|Z|'], ['angle phi', 'fig:φ'], ['so cos phi', 'φ'], ['Here is', '@draw']],
-    "Start from the active power P: the voltage V times the current I times cos phi. Use Ohm's law: the voltage V is equal to the magnitude of the impedance Z times the current I.":
+    'Start from the active power P: the voltage V times the current I times cos phi. Use Ohm\'s law: the voltage V is equal to the magnitude of the impedance Z times the current I.':
       [['the active power', 'P'], ['magnitude of the impedance Z times the current I', 'Z'], ['Start', '@done:1'], ['the active power', '@write:2'], ['impedance Z times the current I', '@done:2']],
     'The magnitude of the impedance Z times the current I slides in where the voltage V was.':
       [['magnitude of the impedance', 'Z'], ['where the voltage', 'V']],
@@ -155,7 +155,6 @@ export default {
   'ee-ac-power/source-feeder-load': {
     'Real loads sit at the end of a cable or an overhead line, the feeder. The feeder has its own impedance Z f, so the source sees more than the load. This is exactly exercise 1.3.':
       [['The feeder has', '@write'], ['so the source', '@write:2'], ['exercise', '@done:2']],
-    // shortcut: the feeder is not pointed at — its label "feeder Zf = Rf + jXf" fails check-cues (it splits labels after dropping spaces), though 'fig:Zf' works in the app
     'The source drives one current I through the feeder and the load in series.':
       [['The source', 'fig:source#1'], ['one current', 'fig:I'], ['and the load', 'fig:load'], ['The source drives', '@draw']],
     'The recipe has three steps: find the current I, then the power at the source, S s, then the power at the load, P L and Q L.':
@@ -163,18 +162,18 @@ export default {
     'You will need polar form: magnitude from Pythagoras, angle from the arctangent. Division divides the magnitudes and subtracts the angles. And a peak value becomes rms by dividing by root 2.':
       [['Division divides', '@write:2'], ['by root 2', '@done:2']],
     'Step one. The source voltage v is 339.4 volts times cos of 314 t. Phasors are rms, so divide the amplitude by root 2.':
-      [['339.4 volts times cos of 314 t', 'v'], ['Phasors are', '@done:1']],
+      [['v', 'v'], ['Phasors are', '@done:1']],
     'The amplitude 339.4 moves into a fraction over root 2, at angle 0 degrees.':
       [['amplitude 339.4', '339.4'], ['over root 2', '2']],
     'Feeder and load carry the same current I, so they are in series and their impedances add: the feeder impedance Z f plus the load impedance Z L.':
-      [['impedances add', ['Zf', 'ZL']]],
+      [['Z f', ['Zf', 'ZL']]],
     '0.5 plus j 2 takes the place of the feeder impedance Z f.':
       [['0.5 plus j 2', ['0.5', 'j 2']], ['feeder impedance', 'Zf']],
     '11.5 plus j 7 takes the place of the load impedance Z L.':
       [['11.5 plus j 7', ['11.5', 'j 7']], ['load impedance', 'ZL']],
     'Real parts together, imaginary parts together: 12 plus j 9 ohms.':
       [['12 plus j 9', ['12', 'j 9']]],
-    "Ohm's law: the current I is equal to the source voltage V s divided by the total impedance Z.":
+    'Ohm\'s law: the current I is equal to the source voltage V s divided by the total impedance Z.':
       [['the current', 'I'], ['source voltage', 'Vs'], ['total impedance', 'Z']],
     'Step two, the source power S s: it is equal to the source voltage V s times the conjugate of the current I.':
       [['the source power', 'Ss'], ['source voltage', 'Vs'], ['conjugate of the current', 'I'], ['Step two', '@done:1'], ['the source power', '@write:2'], ['the current', '@done:2']],
@@ -203,15 +202,15 @@ export default {
     '7 times 256 is 1792 var.':
       [['1792 var', '1792']],
     'Pythagoras gives the load apparent power, the magnitude of S L: 3446.5 volt-amperes.':
-      [['apparent power', 'SL'], ['3446.5', '3446.5']],
+      [['S L', 'SL'], ['3446.5', '3446.5']],
     'And the load power factor p f L is 2944 over 3446.5, which is 0.854 lagging.':
       [['load power factor', 'pfL'], ['0.854', '0.854']],
     'Check the balance. The feeder takes its resistance R f, 0.5 ohms, times 256: 128 watts. And its reactance X f, 2 ohms, times 256: 512 var. Load plus feeder gives exactly the source values, P s and Q s.':
       [['128 watts', '128'], ['512 var', '512'], ['the source values', ['Ps', 'Qs']]],
     'That is the power balance: powers add along the circuit, and the source pays for the feeder too. The source power S s is equal to the feeder power S f plus the load power S L.':
-      [['the source pays', 'Ss'], ['the feeder', 'Sf'], ['powers add', '@write:2'], ['the source pays', '@done:2']],
+      [['S s', 'Ss'], ['S f', 'Sf'], ['powers add', '@write:2'], ['the source pays', '@done:2']],
     'Your turn: a capacitive load impedance Z L of 7 minus j 7 ohms, behind a feeder impedance Z f of 1 plus j 1 ohm.':
-      [['7 minus j 7', 'ZL'], ['1 plus j 1', 'Zf']],
+      [['Z L', 'ZL'], ['Z f', 'Zf']],
     'Good. The current I is 20 amps leading by 36.87 degrees, and the load takes an active power P L of 2800 watts and a reactive power Q L of minus 2800 var: a power factor p f L of 0.707 leading.':
       [['The current I is', 'I'], ['the load takes', 'SL'], ['The current I is', '@write'], ['minus 2800', '@done']],
     'Right: 128 watts heat up the feeder resistance R f. Reactances only trade reactive power.':
@@ -225,8 +224,8 @@ export default {
     'Each load in parallel is given by its active power P and its power factor p f. They all share the same voltage V.':
       [['its active power', ['fig:P₁', 'fig:P₂', 'fig:P₃']], ['its power factor', ['fig:pf₁', 'fig:pf₂', 'fig:pf₃']], ['the same voltage', 'fig:V'], ['Each load', '@draw']],
     'The key idea: active powers add up to the total active power P T, and reactive powers add with their signs to the total reactive power Q T. Power factors do not add.':
-      [['active powers add', 'PT'], ['reactive powers add', 'QT'], ['Power factors do not add', 'pfT'], ['The key', '@done:1'], ['active powers add', '@write:2'], ['Power factors do', '@done:2']],
-    "So we need each load's reactive power Q from its active power P and power factor p f. Here is the power triangle again: the active power P along the bottom, the reactive power Q up the side for a lagging load, and the apparent power S as the long side, at the angle phi.":
+      [['P T', 'PT'], ['Q T', 'QT'], ['Power factors do not add', 'pfT'], ['The key', '@done:1'], ['active powers add', '@write:2'], ['Power factors do', '@done:2']],
+    'So we need each load\'s reactive power Q from its active power P and power factor p f. Here is the power triangle again: the active power P along the bottom, the reactive power Q up the side for a lagging load, and the apparent power S as the long side, at the angle phi.':
       [['P along the bottom', 'fig:P(W)#1'], ['Q up the side', 'fig:Q>0(var)'], ['S as the long side', 'fig:|S|(VA)#1'], ['the angle phi', 'fig:φ#1'], ['Here is the power triangle', '@draw']],
     'Start from the triangle: the active power P is equal to the apparent power S times cos phi. Divide both sides by cos phi.':
       [['by cos phi', 'φ'], ['active power P is equal', '@done:1'], ['Divide both', '@done:2']],
@@ -255,9 +254,9 @@ export default {
     'Load 3 is leading, so its reactive power Q 3 is negative: minus 10 times 0.75, minus 7.5 kilovar.':
       [['its reactive power Q 3 is negative', 'Q3'], ['minus 7.5 kilovar', '7.5']],
     'Add the active powers: the total active power P T is 40 kilowatts.':
-      [['active powers', 'PT'], ['40 kilowatts', '40']],
+      [['P T', 'PT'], ['40 kilowatts', '40']],
     'Add the reactive powers with their signs: the total reactive power Q T is 0 plus 24 minus 7.5, which is 16.5 kilovar.':
-      [['reactive powers', 'QT'], ['16.5 kilovar', '16.5']],
+      [['Q T', 'QT'], ['16.5 kilovar', '16.5']],
     'The total apparent power S T comes from the totals: the square root of 40 squared plus 16.5 squared, 43.27 kilovolt-amperes.':
       [['apparent power', 'ST'], ['43.27 kilovolt-amperes', '43.27']],
     'The total power factor p f T is 40 over 43.27, 0.924 lagging.':
@@ -273,6 +272,6 @@ export default {
     'Well done. The total reactive power Q T is 14 kilovar, the total apparent power S T is 24.4 kilovolt-amperes, the total power factor p f T is 0.819 lagging, and the current I is 24.4 amps.':
       [['total reactive power Q T is 14 kilovar', ['QT', '14']], ['apparent power S T is 24.4', ['ST', '24.41']], ['power factor p f T is 0.819', ['pfT', '0.819']], ['the current', 'I'], ['and the current', '@done']],
     'To sum up: for each load, the reactive power Q is the active power P times tan phi. Add the active powers to get P T, and add the reactive powers to get Q T. Then the total apparent power S T, the total power factor p f T and the current I come from those totals.':
-      [['Add the active powers', 'PT'], ['add the reactive powers', 'QT'], ['Then the total apparent power S T', 'ST'], ['the current', 'I'], ['To sum up', '@done:1'], ['reactive power Q is the active power P', '@write:2'], ['Then the total apparent power S T', '@done:2']],
+      [['P T', 'PT'], ['Q T', 'QT'], ['Then the total apparent power S T', 'ST'], ['the current', 'I'], ['To sum up', '@done:1'], ['reactive power Q is the active power P', '@write:2'], ['Then the total apparent power S T', '@done:2']],
   },
 };

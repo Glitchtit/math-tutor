@@ -12,7 +12,7 @@ export default {
     'The current arrow i trails the voltage arrow v by 40 degrees, so the current wave peaks a little later. We say the current i lags the voltage v by 40 degrees.':
       [['trails the voltage', '@write'], ['so the current', '@done:1'], ['We say', '@write:2'], ['40 degrees', '@done:2']],
     'Next, the r m s value V r m s: it is the DC value that would heat a resistor just as much. For a sinusoid, the r m s value V r m s is the peak value V m divided by the square root of 2.':
-      [['It is the DC value', 'Vrms'], ['the peak value V m', 'Vm'], ['square root of 2', '2'], ['r m s value', '@write:2'], ['It is the', '@done:2']],
+      [['V r m s', 'Vrms'], ['the peak value V m', 'Vm'], ['square root of 2', '2'], ['r m s value', '@write:2'], ['It is the', '@done:2']],
     'Mains voltage of 230 volts is an r m s value. Its peak value V m is 230 times the square root of 2, about 325 volts.':
       [['Its peak value V m', 'Vm'], ['about 325', '325'], ['s value', '@write'], ['about 325', '@done:1']],
     'The voltage phasor V keeps exactly two numbers: the r m s value V r m s and the phase angle theta. The angular frequency omega is left out, because every signal in the circuit rotates at the same angular frequency.':
@@ -64,11 +64,11 @@ export default {
     'Make the inductance L bigger. The current i reaches only half as far: a bigger inductor resists changes of current more.':
       [['the inductance L', 'L']],
     'Here are the three laws. A resistor: the voltage v is equal to the resistance R times the current i, and its power p turns into heat. An inductor: the voltage v is equal to the inductance L, times the derivative of the current i with respect to time t. A capacitor: the current i is equal to the capacitance C, times the derivative of the voltage v with respect to time t.':
-      [['A resistor', 'R'], ['An inductor', 'L'], ['A capacitor', 'C']],
+      [['R', 'R'], ['L', 'L'], ['C', 'C']],
     'The inductor and the capacitor store energy. The inductor stores the energy w L, equal to one half times the inductance L times the current i squared, in its magnetic field. The capacitor stores the energy w C, equal to one half times the capacitance C times the voltage v squared, in its electric field. The example uses an inductance L of a quarter henry.':
-      [['one half times the inductance L times the current i squared', 'wL'], ['one half times the capacitance C times the voltage v squared', 'wC'], ['store energy', '@write'], ['the voltage v squared', '@done:1']],
+      [['w L', 'wL'], ['w C', 'wC'], ['store energy', '@write'], ['the voltage v squared', '@done:1']],
     'The recipe: on every interval, start from the current i at the end of the previous one. As the graph above shows, a flat voltage V gives a straight line of current, a ramp gives a parabola, and zero voltage keeps the current constant.':
-      [['the previous one', 'i#2'], ['a flat voltage', 'V'], ['start from', '@write:2'], ['the previous', '@done:2'], ['a flat voltage', '@write:3'], ['keeps the', '@done:3']],
+      [['i', 'i#2'], ['a flat voltage', 'V'], ['start from', '@write:2'], ['the previous', '@done:2'], ['a flat voltage', '@write:3'], ['keeps the', '@done:3']],
     'Now let us derive the current formula. Start from: the voltage v is equal to the inductance L times the derivative of the current i with respect to time t, and divide both sides by the inductance L.':
       [['by the inductance L', 'L'], ['Start from', '@write:2'], ['and divide', '@done:2']],
     'Integrate both sides from time t nought to time t. The integral of the derivative of the current i is the current i of t, minus the current i of t nought. We call the integration variable tau, so that t can be the upper limit.':
@@ -84,7 +84,7 @@ export default {
     'The integral of tau is tau squared over 2.':
       [['tau squared over 2', '2']],
     'First we need its equation. It falls 2 volts in 1 second, so the slope k is minus 2 volts per second.':
-      [['per second', 'k'], ['falls 2 volts', '@done:1'], ['minus 2', '@done:2']],
+      [['k', 'k'], ['falls 2 volts', '@done:1'], ['minus 2', '@done:2']],
     'So the voltage v is equal to minus 2 t plus c. Put in the known point: 2 volts at 3 seconds.':
       [['plus c', 'c']],
     'Add 6 to both sides, to get c alone.':
@@ -114,13 +114,13 @@ export default {
     'Placed head to tail they add up to the source voltage V, the green arrow. That picture is Kirchhoff’s voltage law for phasors. Notice the capacitor drop V C alone is bigger than the source voltage V.':
       [['the source voltage', 'V'], ['the capacitor drop', 'VC'], ['they add up', '@write'], ['law for phasors', '@done:1']],
     'The impedances. The impedance Z R of a resistor is just its resistance R. The impedance Z L of an inductor is j times the angular frequency omega times the inductance L, which we write as j times the inductive reactance X L. The impedance Z C of a capacitor is 1 over j times the angular frequency omega times the capacitance C, which is minus j times the capacitive reactance X C.':
-      [['is just its resistance R', 'ZR'], ['The impedance Z L of an inductor', 'ZL'], ['inductive reactance X L', 'XL'], ['The impedance Z C of a capacitor', 'ZC'], ['capacitive reactance X C', 'XC'], ['The impedance Z R of a resistor', '@write:2'], ['over j times the angular frequency', '@done:2']],
+      [['Z R', 'ZR'], ['The impedance Z L of an inductor', 'ZL'], ['inductive reactance X L', 'XL'], ['The impedance Z C of a capacitor', 'ZC'], ['capacitive reactance X C', 'XC'], ['The impedance Z R of a resistor', '@write:2'], ['over j times the angular frequency', '@done:2']],
     'An impedance Z has a real part, the resistance R, and an imaginary part, the reactance X. The inverse of the impedance Z is the admittance Y, with the conductance G and the susceptance B.':
       [['the resistance R', 'R'], ['the reactance X', 'X'], ['admittance Y', 'Y'], ['conductance G', 'G'], ['susceptance B', 'B'], ['real part', '@done:1'], ['is the admittance', '@done:2']],
     'One more tool: in polar form, to divide, divide the lengths and subtract the angles.':
       [['divide the lengths', ['r1', 'r2']], ['subtract the angles', ['φ1', 'φ2']], ['in polar form', '@write:2'], ['subtract the', '@done:2']],
     'Now the derivation. Kirchhoff’s voltage law says the source voltage V is equal to the sum of the three drops V R, V L and V C, and each drop is its impedance times the same current I.':
-      [['the source', 'V'], ['the three drops', ['VR', 'VL', 'VC']], ['the same current I', 'I'], ['says the', '@done:1'], ['is equal to the sum', '@done:2']],
+      [['the source', 'V'], ['V L', ['VR', 'VL', 'VC']], ['the same current I', 'I'], ['says the', '@done:1'], ['is equal to the sum', '@done:2']],
     'All three terms contain the current I. Take out the common factor.':
       [['contain the current I', 'I']],
     'Take j out of the two reactances. The inductive reactance X L minus the capacitive reactance X C is the net reactance X.':
@@ -156,6 +156,6 @@ export default {
     'Right: 1 over 50 at 36.87 degrees is 0.02 at minus 36.87 degrees, which is 0.016 minus j 0.012 siemens.':
       [['0.016 minus j 0.012', ['0.016', '0.012']]],
     'To sum up: find the reactances X L and X C, add the impedances, divide the voltage phasor V by the impedance Z in polar form, and multiply by the square root of 2 to get back to the current i of t.':
-      [['add the impedances', ['XL', 'XC']], ['the voltage phasor', 'V'], ['find the', '@done:1'], ['by the impedance', '@done:2']],
+      [['X C', ['XL', 'XC']], ['the voltage phasor', 'V'], ['find the', '@done:1'], ['by the impedance', '@done:2']],
   },
 };

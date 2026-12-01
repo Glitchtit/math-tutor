@@ -8,7 +8,7 @@ export default {
     'Here the arrow is the rotor field Phi f, turning round with the rotor. A stator coil feels only its shadow on the real axis, which rises and falls, as the wave shows. That alternating field induces an alternating voltage: the internal voltage E f.':
       [['the rotor field', 'Φf'], ['E f', 'Ef']],
     'The rotor turns at the synchronous speed n: 60 times the frequency f, divided by the number of pole pairs p. So the speed n is locked to the grid frequency f.':
-      [['synchronous speed', 'n'], ['60 times the frequency f', ['60', 'f']], ['pole pairs', 'p'], ['The rotor turns', '@write'], ['divided by the number', '@done']],
+      [['60 times the frequency f', ['60', 'f']], ['pole pairs', 'p'], ['n', 'n'], ['The rotor turns', '@write'], ['divided by the number', '@done']],
     'Two rotor types: round rotors for fast steam and gas turbines, salient poles for slow hydro turbines.':
       [['round rotors', ['@done:1', '@write:2']], ['hydro turbines', '@done']],
     'Here is the model: per phase, a voltage source, the internal voltage E f, behind a resistance R and the synchronous reactance X s. Across the terminals is the terminal voltage V t. Blue is the direction of the armature current I a for a generator.':
@@ -18,7 +18,7 @@ export default {
     'One tool: multiplying by j rotates a phasor 90 degrees forward. In polar form, magnitudes multiply and angles add.':
       [['multiplying by j', 'j'], ['tool', '@done:1'], ['angles add', '@done']],
     'This is the phasor diagram of a generator. The terminal voltage V t lies on the real axis. The armature current I a lags the terminal voltage V t by 36.87 degrees. The drop across the synchronous reactance X s is 90 degrees ahead of the armature current I a, and the green sum is the internal voltage E f.':
-      [['The terminal voltage', 'Vt'], ['The armature current I a', 'Ia'], ['the drop', 'Xs'], ['the green sum is the internal voltage E f', 'Ef']],
+      [['The terminal voltage', 'Vt'], ['The armature current I a', 'Ia'], ['X s', 'Xs'], ['the green sum is the internal voltage E f', 'Ef']],
     'Let us derive that equation. K V L around the loop, in the direction of the armature current I a: the internal voltage E f, minus the drop across the synchronous reactance X s, minus the terminal voltage V t, is equal to zero.':
       [['the internal voltage', 'Ef'], ['minus the drop', 'drop'], ['minus the terminal voltage', 'terminal'], ['of the armature current', ['@done:1', '@write:2']], ['minus the terminal', '@done']],
     'Add the terminal voltage V t to both sides.':
@@ -122,7 +122,7 @@ export default {
     'Where does this curve come from? From the generator phasor equation.':
       [['From the generator', '@done']],
     'Take the imaginary parts. The terminal voltage V t is real, so it drops out. And j times the synchronous reactance X s turns the active current, the magnitude of the armature current I a times the power factor cos phi, into an imaginary part.':
-      [['The terminal voltage V t is real', 'Vt'], ['the active current', ['Ia', 'φ']], ['imaginary parts', ['@done:1', '@write:2']], ['so it drops out', '@done']],
+      [['The terminal voltage V t is real', 'Vt'], ['I a', ['Ia', 'φ']], ['imaginary parts', ['@done:1', '@write:2']], ['so it drops out', '@done']],
     'Divide both sides by the synchronous reactance X s.':
       [['the synchronous reactance', 'Xs']],
     'Put this active current into the active power: P is equal to 3 times the terminal voltage V t, times the magnitude of the armature current I a, times the power factor cos phi.':
@@ -148,7 +148,7 @@ export default {
     'Now the reactive power Q. Same idea, but take the real parts.':
       [['Same idea', ['@done:1', '@write:2']], ['the real parts', '@done']],
     'The real part of the internal voltage E f is equal to the terminal voltage V t plus the synchronous reactance X s times the reactive current: the magnitude of the armature current I a times the sine of the power factor angle phi.':
-      [['The real part of the internal voltage', 'Ef'], ['the terminal voltage V t plus', 'Vt'], ['the reactive current', ['Ia', 'φ']], ['of the internal voltage', ['@done:1', '@write:2']], ['the synchronous reactance X s times', '@done']],
+      [['The real part of the internal voltage', 'Ef'], ['the terminal voltage V t plus', 'Vt'], ['I a', ['Ia', 'φ']], ['of the internal voltage', ['@done:1', '@write:2']], ['the synchronous reactance X s times', '@done']],
     'Subtract the terminal voltage V t from both sides.':
       [['the terminal voltage', 'Vt']],
     'Put it into the reactive power: Q is equal to 3 times the terminal voltage V t, times the magnitude of the armature current I a, times the sine of the power factor angle phi. The reactive power Q is positive when the internal voltage E f times the cosine of the load angle delta is bigger than the terminal voltage V t: over-excited.':
