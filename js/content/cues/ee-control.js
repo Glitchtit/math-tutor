@@ -1,7 +1,7 @@
 // Pre-scripted lecture highlights for ee-control (format: js/content/cues.js).
 export default {
  "ee-control/closed-loop": {
-  "A converter on its own drifts: the input voltage changes, the load changes, components age. A controller watches the output and corrects it. This lesson shows what closing the loop does, and what a simple P controller cannot do.": [
+  "A converter on its own drifts: the input voltage changes, the load changes, components age. A controller C watches the output Y and corrects it. This lesson shows what closing the loop does, and what a simple P controller cannot do.": [
    [
     "what closing the loop does",
     "@write:2"
@@ -11,7 +11,7 @@ export default {
     "@done:2"
    ]
   ],
-  "Here is the loop. The error is the reference minus the measured output. The controller C turns the error into a command, and the system G turns the command into the output.": [
+  "Here is the loop. The error e is the reference y ref minus the measured output y. The controller C turns the error e into a command u, and the system G turns that command into the output y.": [
    [
     "The error",
     "fig:e"
@@ -41,7 +41,7 @@ export default {
     "@draw"
    ]
   ],
-  "This is the step response with a P controller on the system 2 over s plus 1. With the proportional gain equal to 1, the output settles at only two thirds of the reference.": [
+  "This is the step response with a P controller on the system G, 2 over s plus 1. With the proportional gain K p equal to 1, the output y settles at only two thirds of the reference y ref.": [
    [
     "P controller",
     "fig:controller"
@@ -55,21 +55,21 @@ export default {
     "Kp"
    ]
   ],
-  "Turn the proportional gain up to 5. The output gets faster and closer to the reference.": [
+  "Turn the proportional gain K p up to 5. The output y gets faster and closer to the reference y ref.": [
    [
     "the proportional gain",
     "Kp"
    ]
   ],
-  "A gain of 20: closer still, but look carefully. It never quite reaches 1. That gap is the steady-state error.": [
+  "A proportional gain K p of 20: closer still, but look carefully. The output y never quite reaches 1. That gap is the steady-state error, e of infinity.": [
    [
-    "A gain of 20",
+    "A proportional gain K p of 20",
     "Kp"
    ]
   ],
-  "Some names first. The product of the controller and the plant is the loop gain. The closed-loop transfer function is the output divided by the reference.": [
+  "Some names first. The product of the controller C and the plant G is the loop gain L. The closed-loop transfer function G c l is the output Y divided by the reference Y ref.": [
    [
-    "the controller and the plant",
+    "the controller C and the plant G",
     "CG"
    ],
    [
@@ -81,7 +81,7 @@ export default {
     "Gcl"
    ],
    [
-    "output divided by the reference",
+    "output Y divided by the reference Y ref",
     [
      "Y",
      "Yref"
@@ -96,17 +96,17 @@ export default {
     "@done:2"
    ]
   ],
-  "Let us derive it. The output is the error times the loop gain, and the error is the reference minus the output. Substitute.": [
+  "Let us derive it. The output Y is the error E times the loop gain C G, and the error E is the reference Y ref minus the output Y. Substitute.": [
    [
     "The output",
     "Y#1"
    ],
    [
-    "the error times",
+    "the error E times",
     "E#1"
    ],
    [
-    "the error is",
+    "the error E is",
     "E#2"
    ],
    [
@@ -126,47 +126,47 @@ export default {
     "@write:2"
    ],
    [
-    "reference minus",
+    "Y ref minus",
     "@done:2"
    ]
   ],
-  "Multiply the loop gain into the bracket.": [
+  "Multiply the loop gain C G into the bracket.": [
    [
     "the loop gain",
     "CG"
    ]
   ],
-  "Add the output times the loop gain to both sides, to collect every output term on the left.": [
+  "Add the output Y times the loop gain C G to both sides, to collect every output term on the left.": [
    [
-    "the output times the loop gain",
+    "the output Y times the loop gain C G",
     "Y CG"
    ]
   ],
-  "Both terms on the left contain the output. Take it out as a common factor.": [
+  "Both terms on the left contain the output Y. Take the output Y out as a common factor.": [
    [
     "contain the output",
     "Y"
    ]
   ],
-  "Divide both sides by the reference, to form the ratio.": [
+  "Divide both sides by the reference Y ref, to form the ratio.": [
    [
     "the reference",
     "Yref"
    ]
   ],
-  "Divide both sides by 1 plus the loop gain.": [
+  "Divide both sides by 1 plus the loop gain C G.": [
    [
     "1 plus the loop gain",
     "1 CG"
    ]
   ],
-  "The closed-loop transfer function is the loop gain, divided by 1 plus the loop gain. When the loop gain is large, this is close to 1: the output follows the reference.": [
+  "The closed-loop transfer function G c l is the loop gain C G, divided by 1 plus that loop gain. When the loop gain C G is large, this is close to 1: the output Y follows the reference Y ref.": [
    [
     "closed-loop transfer function",
     "Gcl"
    ],
    [
-    "When the loop gain is large",
+    "When the loop gain C G is large",
     "CG"
    ],
    [
@@ -174,21 +174,21 @@ export default {
     "@write"
    ],
    [
-    "the output follows",
+    "the output Y follows",
     "@done:1"
    ]
   ],
-  "With numbers: the proportional gain is 4, and the plant is 2 over s plus 1. Substitute both.": [
+  "With numbers: the proportional gain K p is 4, and the plant G is 2 over s plus 1. Substitute both.": [
    [
-    "proportional gain is 4",
+    "proportional gain K p is 4",
     "4"
    ],
    [
-    "plant is 2",
+    "plant G is 2",
     "2"
    ],
    [
-    "proportional gain is 4",
+    "proportional gain K p is 4",
     "@done:1"
    ],
    [
@@ -202,7 +202,7 @@ export default {
     "8"
    ]
   ],
-  "1 plus 8 is 9, so the closed loop is 8 over s plus 9.": [
+  "1 plus 8 is 9, so the closed loop G c l is 8 over s plus 9.": [
    [
     "is 9",
     "9"
@@ -212,7 +212,7 @@ export default {
     "Gcl"
    ]
   ],
-  "Its D C gain is 8 over 9, about 0.89, and its pole sits at minus 9. Nine times faster than the plant alone, but 11 percent short of the reference.": [
+  "Its D C gain, G c l of 0, is 8 over 9, about 0.89, and its pole sits at minus 9. Nine times faster than the plant G alone, but 11 percent short of the reference Y ref.": [
    [
     "D C gain",
     "Gcl"
@@ -222,13 +222,13 @@ export default {
     "0.889"
    ]
   ],
-  "Check: the controller times the D C gain of the plant is 8, and 8 over 1 plus 8 is 8 over 9. Same answer.": [
+  "Check: the controller C times the D C gain of the plant, G of 0, is 8, and 8 over 1 plus 8 is 8 over 9. Same answer.": [
    [
     "Same answer",
     "✓"
    ]
   ],
-  "Where the output ends up is a job for the final value theorem: the final value of the output is the limit, as s goes to zero, of s times the Laplace transform of the output.": [
+  "Where the output y ends up is a job for the final value theorem: the final value of the output, y of infinity, is the limit, as s goes to zero, of s times the Laplace transform of the output, Y of s.": [
    [
     "the final value of the output",
     "y ∞"
@@ -250,7 +250,7 @@ export default {
     "@done:2"
    ]
   ],
-  "Apply it. For a unit step reference, the output is the closed-loop transfer function, times 1 over s.": [
+  "Apply it. For a unit step reference Y ref, the output Y is the closed-loop transfer function G c l, times 1 over s.": [
    [
     "the closed-loop transfer function",
     "Gcl"
@@ -264,15 +264,15 @@ export default {
     "@done:2"
    ]
   ],
-  "The s and the 1 over s cancel. What is left is the closed-loop transfer function at s equal to zero: the D C gain.": [
+  "The s and the 1 over s cancel. What is left is the closed-loop transfer function at s equal to zero, G c l of 0: the D C gain.": [
    [
     "the closed-loop transfer function at s equal to zero",
     "Gcl"
    ]
   ],
-  "With a P controller, that D C gain is the D C loop gain, divided by 1 plus the D C loop gain. The D C loop gain is the proportional gain times the plant gain K, which is the plant at s equal to 0.": [
+  "With a P controller, that D C gain G c l of 0 is the D C loop gain K p K, divided by 1 plus that loop gain. The D C loop gain K p K is the proportional gain K p times the plant gain K, which is the plant G at s equal to 0.": [
    [
-    "the D C loop gain, divided",
+    "the D C loop gain K p K, divided",
     "Kp K"
    ],
    [
@@ -280,7 +280,7 @@ export default {
     "K"
    ]
   ],
-  "The error is 1 minus the final output.": [
+  "The error e of infinity is 1 minus the final output y of infinity.": [
    [
     "The error",
     "e"
@@ -290,19 +290,19 @@ export default {
     "y ∞#1"
    ]
   ],
-  "To subtract, write 1 as 1 plus the D C loop gain, divided by 1 plus the D C loop gain.": [
+  "To subtract, write 1 as 1 plus the D C loop gain K p K, divided by 1 plus that loop gain.": [
    [
     "write 1",
     "1#1"
    ]
   ],
-  "Plus the D C loop gain and minus the D C loop gain cancel. The error is 1 divided by 1 plus the D C loop gain: never zero for a finite gain.": [
+  "Plus the D C loop gain K p K and minus that loop gain cancel. The error e of infinity is 1 divided by 1 plus the D C loop gain K p K. It is never zero for a finite proportional gain K p.": [
    [
-    "The error is",
+    "The error e of infinity is",
     "e"
    ]
   ],
-  "Now design with it: what proportional gain gives a 5 percent error when the plant gain is 2?": [
+  "Now design with it: what proportional gain K p gives a 5 percent error e of infinity when the plant gain K is 2?": [
    [
     "what proportional gain",
     "Kp"
@@ -312,7 +312,7 @@ export default {
     "0.05"
    ],
    [
-    "plant gain is 2",
+    "plant gain K is 2",
     "2"
    ],
    [
@@ -320,15 +320,15 @@ export default {
     "@done:1"
    ],
    [
-    "error when",
+    "e of infinity when",
     "@done:2"
    ],
    [
-    "gain is 2",
+    "gain K is 2",
     "@done"
    ]
   ],
-  "Multiply both sides by 1 plus 2 times the proportional gain, to get the gain out of the denominator.": [
+  "Multiply both sides by 1 plus 2 times the proportional gain K p, to get that gain out of the denominator.": [
    [
     "1 plus 2 times the proportional gain",
     "1 2 Kp"
@@ -340,9 +340,9 @@ export default {
     "20"
    ]
   ],
-  "Divide both sides by 2. The proportional gain is 9.5.": [
+  "Divide both sides by 2. The proportional gain K p is 9.5.": [
    [
-    "proportional gain is 9.5",
+    "proportional gain K p is 9.5",
     "9.5"
    ]
   ],
@@ -352,7 +352,7 @@ export default {
     "0.05"
    ]
   ],
-  "To sum up: the closed loop is the loop gain, divided by 1 plus the loop gain. A P controller leaves the error 1 divided by 1 plus the D C loop gain.": [
+  "To sum up: the closed loop G c l is the loop gain C G, divided by 1 plus that loop gain. A P controller leaves the error e of infinity, 1 divided by 1 plus the D C loop gain K p K.": [
    [
     "the closed loop",
     "Gcl"
@@ -372,7 +372,7 @@ export default {
   ]
  },
  "ee-control/pid": {
-  "The P controller left an error that no amount of gain could remove. One extra term fixes that: the integrator. Add a derivative term too, and you have the PID controller, the workhorse of industry.": [
+  "The P controller left an error e of infinity that no amount of proportional gain K p could remove. One extra term fixes that: the integrator. Add a derivative term too, and you have the PID controller, the workhorse of industry.": [
    [
     "left an error",
     "@done:1"
@@ -382,7 +382,7 @@ export default {
     "@done:2"
    ]
   ],
-  "With the proportional gain equal to 1, P alone stops at one half. PI climbs all the way to the reference.": [
+  "With the proportional gain K p equal to 1, P alone stops at one half. PI climbs all the way to the reference Y ref.": [
    [
     "the proportional gain",
     "Kp"
@@ -392,19 +392,19 @@ export default {
     "@done:1"
    ]
   ],
-  "Raise the proportional gain to 8. P gets closer, but the gap is still there. PI is faster and still exact.": [
+  "Raise the proportional gain K p to 8. P gets closer, but the gap is still there. PI is faster and still exact.": [
    [
     "the proportional gain",
     "Kp"
    ]
   ],
-  "The PID controller adds three paths: the proportional gain times the error, the integral gain over s times the error, and the derivative gain times s times the error.": [
+  "The PID controller C adds three paths: the proportional gain K p times the error E, the integral gain K i over s times the error, and the derivative gain K d times s times the error.": [
    [
-    "the proportional gain times",
+    "the proportional gain K p times",
     "Kp"
    ],
    [
-    "the integral gain over s",
+    "the integral gain K i over s",
     "Ki"
    ],
    [
@@ -412,15 +412,15 @@ export default {
     "Kd"
    ],
    [
-    "controller adds",
+    "controller C adds",
     "@done:1"
    ],
    [
-    "the integral gain over s",
+    "the integral gain K i over s",
     "@done:2"
    ]
   ],
-  "P acts on the error now. I acts on its accumulated area and removes the steady-state error. D acts on its rate of change: it reacts fast and damps.": [
+  "P acts on the error E now. I acts on the accumulated area of the error E, and removes the steady-state error e of infinity. D acts on the rate of change of the error E: it reacts fast and damps.": [
    [
     "P acts",
     "Kp"
@@ -434,21 +434,21 @@ export default {
     "Kd"
    ]
   ],
-  "Why does the integrator remove the error? Start from the error: reference minus output, and the output is the closed-loop transfer function times the reference.": [
+  "Why does the integrator remove the steady-state error e of infinity? Start from the error E: the reference Y ref minus the output Y, and the output Y is the closed-loop transfer function G c l times the reference Y ref.": [
    [
     "Start from the error",
     "E"
    ],
    [
-    "reference minus output",
+    "reference Y ref minus",
     "Yref#1"
    ],
    [
-    "minus output",
+    "minus the output Y",
     "Y#1"
    ],
    [
-    "the output is",
+    "the output Y is",
     "Y#2"
    ],
    [
@@ -456,64 +456,64 @@ export default {
     "@done:1"
    ],
    [
-    "times the reference",
+    "times the reference Y ref",
     "@done:2"
    ]
   ],
-  "Take out the common factor, the reference.": [
+  "Take out the common factor, the reference Y ref.": [
    [
     "the reference",
     "Yref"
    ]
   ],
-  "Write 1 as 1 plus the loop gain, over 1 plus the loop gain, to get a common denominator.": [
+  "Write 1 as 1 plus the loop gain C G, over 1 plus that loop gain, to get a common denominator.": [
    [
     "Write 1",
     "1#1"
    ]
   ],
-  "The loop gain minus the loop gain cancels. The error is the reference, times 1 divided by 1 plus the loop gain. Remember this factor: it is the sensitivity function.": [
+  "The loop gain C G minus that loop gain cancels. The error E is the reference Y ref, times 1 divided by 1 plus the loop gain C G. Remember this factor: it is the sensitivity function S.": [
    [
     "this factor",
     "1 CG"
    ]
   ],
-  "Now insert a PI controller: the proportional gain plus the integral gain over s.": [
+  "Now insert a PI controller C: the proportional gain K p plus the integral gain K i over s.": [
    [
-    "the proportional gain plus the integral gain",
+    "the proportional gain K p plus the integral gain K i",
     [
      "Kp",
      "Ki"
     ]
    ]
   ],
-  "Multiply the top and the bottom by s, to clear the integral gain over s.": [
+  "Multiply the top and the bottom by s, to clear the integral gain K i over s.": [
    [
-    "the integral gain over s",
+    "the integral gain K i over s",
     "Ki"
    ]
   ],
-  "Let s go to zero. The top becomes 0, the bottom becomes the integral gain times the D C gain of the plant, which is not zero. So the error is 0.": [
+  "Let s go to zero. The top becomes 0, the bottom becomes the integral gain K i times the D C gain of the plant, G of 0, which is not zero. So the steady-state error e of infinity is 0.": [
    [
-    "the integral gain times",
+    "the integral gain K i times",
     "Ki"
    ]
   ],
-  "With numbers: the proportional gain is 2, the integral gain is 4 per second, and the plant is 2 over s plus 1.": [
+  "With numbers: the proportional gain K p is 2, the integral gain K i is 4 per second, and the plant G is 2 over s plus 1.": [
    [
-    "proportional gain is 2",
+    "proportional gain K p is 2",
     "Kp"
    ],
    [
-    "integral gain is 4",
+    "integral gain K i is 4",
     "Ki"
    ],
    [
-    "the plant is",
+    "the plant G is",
     "G"
    ],
    [
-    "proportional gain is 2",
+    "proportional gain K p is 2",
     "@done:1"
    ],
    [
@@ -525,21 +525,21 @@ export default {
     "@done:3"
    ]
   ],
-  "Without the integrator, the same proportional gain would leave 1 over 1 plus 4: a 20 percent error.": [
+  "Without the integrator, the same proportional gain K p would leave 1 over 1 plus 4: a 20 percent error, e P of infinity.": [
    [
     "20 percent error",
     "0.2"
    ]
   ],
-  "So the output settles at exactly 1, the reference.": [
+  "So the output y of infinity settles at exactly 1, the reference Y ref.": [
    [
-    "the output settles",
+    "the output y of infinity settles",
     "y ∞"
    ]
   ],
-  "How do we choose the three gains? Ziegler and Nichols proposed an experiment. Raise the proportional gain alone until the loop oscillates steadily. Note that gain, the ultimate gain K u, and the oscillation period T u.": [
+  "How do we choose the three gains? Ziegler and Nichols proposed an experiment. Raise the proportional gain K p alone until the loop oscillates steadily. Note that gain, the ultimate gain K u, and the oscillation period T u.": [
    [
-    "Raise the proportional gain alone",
+    "Raise the proportional gain K p alone",
     "Kp"
    ],
    [
@@ -563,17 +563,17 @@ export default {
     "@done:2"
    ]
   ],
-  "Then the proportional gain is 0.6 times the ultimate gain. The integral gain is 1.2 times the ultimate gain, divided by the period. The derivative gain is 0.075 times the ultimate gain times the period. Tyreus and Luyben use smaller numbers, for a calmer loop.": [
+  "Then the proportional gain K p is 0.6 times the ultimate gain K u. The integral gain K i is 1.2 times the ultimate gain K u, divided by the period T u. The derivative gain K d is 0.075 times the ultimate gain K u times the period T u. Tyreus and Luyben use smaller numbers, for a calmer loop.": [
    [
-    "proportional gain is",
+    "proportional gain K p is",
     "Kp"
    ],
    [
-    "integral gain is",
+    "integral gain K i is",
     "Ki"
    ],
    [
-    "derivative gain is",
+    "derivative gain K d is",
     "Kd"
    ],
    [
@@ -589,13 +589,13 @@ export default {
     "@done:2"
    ]
   ],
-  "Example: the ultimate gain is 40, and the period is half a second. The proportional gain is 0.6 times 40.": [
+  "Example: the ultimate gain K u is 40, and the period T u is half a second. The proportional gain K p is 0.6 times 40.": [
    [
-    "proportional gain is",
+    "proportional gain K p is",
     "Kp"
    ],
    [
-    "proportional gain is",
+    "proportional gain K p is",
     "@done:1"
    ],
    [
@@ -603,9 +603,9 @@ export default {
     "@done:2"
    ]
   ],
-  "The integral gain is 1.2 times the ultimate gain, divided by the period.": [
+  "The integral gain K i is 1.2 times the ultimate gain K u, divided by the period T u.": [
    [
-    "integral gain is",
+    "integral gain K i is",
     "Ki"
    ]
   ],
@@ -615,21 +615,21 @@ export default {
     "96"
    ]
   ],
-  "The derivative gain is 0.075 times the ultimate gain times the period.": [
+  "The derivative gain K d is 0.075 times the ultimate gain K u times the period T u.": [
    [
-    "derivative gain is",
+    "derivative gain K d is",
     "Kd"
    ]
   ],
-  "And 0.5 for the period: the derivative gain is 1.5 seconds.": [
+  "And 0.5 for the period T u: the derivative gain K d is 1.5 seconds.": [
    [
-    "derivative gain is 1.5",
+    "derivative gain K d is 1.5",
     "1.5"
    ]
   ],
-  "So the controller is 24, plus 96 over s, plus 1.5 s. Over the common denominator s, that is the form on the slide.": [
+  "So the controller C is 24, plus 96 over s, plus 1.5 s. Over the common denominator s, that is the form on the slide.": [
    [
-    "the controller is",
+    "the controller C is",
     "C"
    ]
   ],
@@ -647,13 +647,13 @@ export default {
     "1.4"
    ]
   ],
-  "A quick check: in Ziegler Nichols, the proportional gain divided by the integral gain is always the period over 2. The derivative gain divided by the proportional gain is the period over 8. Both hold.": [
+  "A quick check: in Ziegler Nichols, the proportional gain K p divided by the integral gain K i is always the period T u over 2. The derivative gain K d divided by the proportional gain K p is the period T u over 8. Both hold.": [
    [
     "Both hold",
     "✓"
    ]
   ],
-  "Your turn: tune a loop from a measured ultimate gain and oscillation period.": [
+  "Your turn: tune a loop from a measured ultimate gain K u and oscillation period T u.": [
    [
     "ultimate gain",
     "Ku"
@@ -663,7 +663,7 @@ export default {
     "Tu"
    ]
   ],
-  "To sum up: the integrator removes the steady-state error, and Ziegler Nichols turns one experiment into three gains.": [
+  "To sum up: the integrator removes the steady-state error e of infinity, and Ziegler Nichols turns one experiment into three gains: K p, K i and K d.": [
    [
     "integrator removes",
     "Ki"
@@ -687,7 +687,7 @@ export default {
   ]
  },
  "ee-control/margins": {
-  "More gain makes a loop faster and more accurate, until it starts to oscillate. Gain margin and phase margin tell you how far you are from that edge.": [
+  "More loop gain L makes a loop faster and more accurate, until it starts to oscillate. Gain margin G M and phase margin P M tell you how far you are from that edge.": [
    [
     "Gain margin",
     "@write:2"
@@ -697,7 +697,7 @@ export default {
     "@done:2"
    ]
   ],
-  "It crosses minus 180 degrees at the dashed line: the phase crossover frequency is the square root of 3, about 1.73 radians per second. The phase does not depend on the gain K.": [
+  "The phase of L crosses minus 180 degrees at the dashed line: the phase crossover frequency omega 180 is the square root of 3, about 1.73 radians per second. The phase of L does not depend on the gain K.": [
    [
     "the phase crossover frequency",
     "ω180"
@@ -711,29 +711,29 @@ export default {
     "@write"
    ],
    [
-    "The phase does not",
+    "The phase of L does not",
     "@done:1"
    ]
   ],
-  "Now the magnitude in decibels. With the gain K equal to 4, it is well below 0 decibels at the dashed line. That gap is the gain margin, about 6 decibels.": [
+  "Now the magnitude of L in decibels. With the gain K equal to 4, it is well below 0 decibels at the dashed line. That gap is the gain margin G M, about 6 decibels.": [
    [
     "the gain K equal to 4",
     "K"
    ]
   ],
-  "Raise the gain to 8. The magnitude touches 0 decibels exactly where the phase is minus 180 degrees. The margin is gone: the closed loop oscillates.": [
+  "Raise the gain K to 8. The magnitude of L touches 0 decibels exactly where its phase is minus 180 degrees. The gain margin G M is gone: the closed loop oscillates.": [
    [
     "Raise the gain",
     "K"
    ]
   ],
-  "Lower the gain to 2. Now there are 12 decibels of margin.": [
+  "Lower the gain K to 2. Now the gain margin G M is 12 decibels.": [
    [
     "Lower the gain",
     "K"
    ]
   ],
-  "The rule: the closed loop fails where the loop gain L equals minus 1, magnitude 1 and phase minus 180 degrees together. Gain margin is measured at the phase crossover, phase margin at the gain crossover.": [
+  "The rule: the closed loop fails where the loop gain L equals minus 1, magnitude 1 and phase minus 180 degrees together. Gain margin G M is measured at the phase crossover omega 180, phase margin P M at the gain crossover omega c.": [
    [
     "L equals minus 1",
     "L"
@@ -747,7 +747,7 @@ export default {
     "@done:2"
    ],
    [
-    "Gain margin is measured",
+    "Gain margin G M is measured",
     "@write:3"
    ],
    [
@@ -783,31 +783,31 @@ export default {
     "@done:2"
    ]
   ],
-  "The phase crossover: set the phase equal to minus 180 degrees.": [
+  "The phase crossover omega 180: set the phase of L equal to minus 180 degrees.": [
    [
     "phase crossover",
     "ω180"
    ]
   ],
-  "Divide both sides by minus 3. The arc tan of the phase crossover frequency is 60 degrees.": [
+  "Divide both sides by minus 3. The arc tan of the phase crossover frequency omega 180 is 60 degrees.": [
    [
     "the phase crossover frequency",
     "ω180"
    ]
   ],
-  "Take the tangent of both sides. The phase crossover frequency is tan 60 degrees, the square root of 3 radians per second.": [
+  "Take the tangent of both sides. The phase crossover frequency omega 180 is tan 60 degrees, the square root of 3 radians per second.": [
    [
-    "The phase crossover frequency is",
+    "The phase crossover frequency omega 180 is",
     "ω180"
    ]
   ],
-  "The magnitude there: the phase crossover frequency squared is 3, so the bottom is 4 to the power 3 over 2, which is 8.": [
+  "The magnitude of L there: the phase crossover frequency omega 180 squared is 3, so the bottom is 4 to the power 3 over 2, which is 8.": [
    [
     "which is 8",
     "8"
    ]
   ],
-  "So the gain margin is 20 times the base 10 logarithm of 8 over the gain K. It reaches zero at a gain of 8: that is the ultimate gain of Ziegler and Nichols. The oscillation period is 2 pi over the square root of 3, about 3.6 seconds.": [
+  "So the gain margin G M is 20 times the base 10 logarithm of 8 over the gain K. The margin G M reaches zero at a gain K of 8: that is the ultimate gain K u of Ziegler and Nichols. The oscillation period T u is 2 pi over the square root of 3, about 3.6 seconds.": [
    [
     "gain margin",
     "GM"
@@ -821,7 +821,7 @@ export default {
     "Tu"
    ]
   ],
-  "With a gain of 4: 20 times the base 10 logarithm of 2 is about 6 decibels.": [
+  "With a gain K of 4, the gain margin G M: 20 times the base 10 logarithm of 2 is about 6 decibels.": [
    [
     "about 6 decibels",
     "6.02"
@@ -841,25 +841,25 @@ export default {
     "2.520"
    ]
   ],
-  "Take the square root: the gain crossover frequency is about 1.23 radians per second.": [
+  "Take the square root: the gain crossover frequency omega c is about 1.23 radians per second.": [
    [
     "the gain crossover frequency",
     "ωc"
    ]
   ],
-  "The phase margin is 180 minus 153: about 27 degrees. Small: expect overshoot and ringing.": [
+  "The phase margin P M is 180 minus 153: about 27 degrees. Small: expect overshoot and ringing.": [
    [
     "phase margin",
     "PM"
    ]
   ],
-  "Check: at the gain crossover frequency, the magnitude is 4 over 2.52 to the power 1.5, which is 1.": [
+  "Check: at the gain crossover frequency omega c, the magnitude of L is 4 over 2.52 to the power 1.5, which is 1.": [
    [
     "which is 1",
     "✓"
    ]
   ],
-  "In practice, a converter loop is shaped step by step: an integrator, two left half plane zeros to lift the phase, and a gain that puts the crossover near a tenth of the switching frequency. The buck converter of the lecture ends up with this PID.": [
+  "In practice, a converter loop is shaped step by step: an integrator, two left half plane zeros to lift the phase, and a gain that puts the crossover frequency f c near a tenth of the switching frequency f s w. The buck converter of the lecture ends up with this PID controller C.": [
    [
     "switching frequency",
     "fsw"
@@ -873,7 +873,7 @@ export default {
     "@done:3"
    ]
   ],
-  "And the sensitivity function, 1 divided by 1 plus the loop gain, says what feedback does to disturbances. Below 1 it reduces them; above 1 it amplifies them.": [
+  "And the sensitivity function S, 1 divided by 1 plus the loop gain C G, says what feedback does to disturbances. Where the size of S is below 1, it reduces them; above 1, it amplifies them.": [
    [
     "sensitivity function",
     "S"
@@ -891,13 +891,13 @@ export default {
     "@done:1"
    ]
   ],
-  "Right: 1 over 1 minus 0.5 is 2. Feedback doubles that disturbance.": [
+  "Right: the sensitivity S is 1 over 1 minus 0.5, which is 2. Feedback doubles that disturbance.": [
    [
     "minus 0.5",
     "0.5"
    ]
   ],
-  "To sum up: read the gain margin at minus 180 degrees, the phase margin at 0 decibels, and keep the sensitivity peak small.": [
+  "To sum up: read the gain margin G M at minus 180 degrees, the phase margin P M at 0 decibels, and keep the peak of the sensitivity S small.": [
    [
     "gain margin",
     "GM"
