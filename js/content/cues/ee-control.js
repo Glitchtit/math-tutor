@@ -12,7 +12,7 @@ export default {
     'A proportional gain K p of 20: closer still, but look carefully. The output y never quite reaches 1. That gap is the steady-state error, e of infinity.':
       [['A proportional gain K p of 20', 'Kp']],
     'Some names first. The product of the controller C and the plant G is the loop gain L. The closed-loop transfer function G c l is the output Y divided by the reference Y ref.':
-      [['the controller C and the plant G', 'CG'], ['loop gain', 'L'], ['closed-loop transfer function', 'Gcl'], ['output Y divided by the reference Y ref', ['Y', 'Yref']], ['The product', '@write:2'], ['is the output', '@done:2']],
+      [['the controller C and the plant G', 'CG'], ['loop gain', 'L'], ['closed-loop transfer function', 'Gcl'], ['output Y divided by the reference Y ref', 'Y'], ['Y ref', 'Yref'], ['The product', '@write:2'], ['is the output', '@done:2']],
     'Let us derive it. The output Y is the error E times the loop gain C G, and the error E is the reference Y ref minus the output Y. Substitute.':
       [['The output', 'Y#1'], ['the error E times', 'E#1'], ['the error E is', 'E#2'], ['the reference', 'Yref'], ['minus the output', 'Y#2'], ['derive it', '@done:1'], ['The output', '@write:2'], ['Y ref minus', '@done:2']],
     'Multiply the loop gain C G into the bracket.':
@@ -28,7 +28,7 @@ export default {
     'The closed-loop transfer function G c l is the loop gain C G, divided by 1 plus that loop gain. When the loop gain C G is large, this is close to 1: the output Y follows the reference Y ref.':
       [['closed-loop transfer function', 'Gcl'], ['When the loop gain C G is large', 'CG'], ['When the loop gain', '@write'], ['the output Y follows', '@done:1']],
     'With numbers: the proportional gain K p is 4, and the plant G is 2 over s plus 1. Substitute both.':
-      [['proportional gain K p is 4', '4'], ['plant G is 2', '2'], ['proportional gain K p is 4', '@done:1'], ['Substitute both', '@done']],
+      [['4', '4'], ['plant G is 2', '2'], ['proportional gain K p is 4', '@done:1'], ['Substitute both', '@done']],
     '4 times 2 is 8.':
       [['is 8', '8']],
     '1 plus 8 is 9, so the closed loop G c l is 8 over s plus 9.':
@@ -42,9 +42,9 @@ export default {
     'Apply it. For a unit step reference Y ref, the output Y is the closed-loop transfer function G c l, times 1 over s.':
       [['the closed-loop transfer function', 'Gcl'], ['For a', '@done:1'], ['transfer function', '@done:2']],
     'The s and the 1 over s cancel. What is left is the closed-loop transfer function at s equal to zero, G c l of 0: the D C gain.':
-      [['the closed-loop transfer function at s equal to zero', 'Gcl']],
+      [['G c l', 'Gcl']],
     'With a P controller, that D C gain G c l of 0 is the D C loop gain K p K, divided by 1 plus that loop gain. The D C loop gain K p K is the proportional gain K p times the plant gain K, which is the plant G at s equal to 0.':
-      [['the D C loop gain K p K, divided', 'Kp K'], ['the plant gain K', 'K']],
+      [['K p K', 'Kp K'], ['the plant gain K', 'K']],
     'The error e of infinity is 1 minus the final output y of infinity.':
       [['The error', 'e'], ['the final output', 'y ∞#1']],
     'To subtract, write 1 as 1 plus the D C loop gain K p K, divided by 1 plus that loop gain.':
@@ -58,7 +58,7 @@ export default {
     'Divide both sides by 0.05. 1 over 0.05 is 20.':
       [['is 20', '20']],
     'Divide both sides by 2. The proportional gain K p is 9.5.':
-      [['proportional gain K p is 9.5', '9.5']],
+      [['9.5', '9.5']],
     'Check: 1 over 1 plus 2 times 9.5 is 1 over 20, exactly 5 percent.':
       [['exactly 5 percent', '0.05']],
     'To sum up: the closed loop G c l is the loop gain C G, divided by 1 plus that loop gain. A P controller leaves the error e of infinity, 1 divided by 1 plus the D C loop gain K p K.':
@@ -84,7 +84,7 @@ export default {
     'The loop gain C G minus that loop gain cancels. The error E is the reference Y ref, times 1 divided by 1 plus the loop gain C G. Remember this factor: it is the sensitivity function S.':
       [['this factor', '1 CG']],
     'Now insert a PI controller C: the proportional gain K p plus the integral gain K i over s.':
-      [['the proportional gain K p plus the integral gain K i', ['Kp', 'Ki']]],
+      [['the proportional gain K p plus the integral gain K i', 'Kp'], ['K i', 'Ki']],
     'Multiply the top and the bottom by s, to clear the integral gain K i over s.':
       [['the integral gain K i over s', 'Ki']],
     'Let s go to zero. The top becomes 0, the bottom becomes the integral gain K i times the D C gain of the plant, G of 0, which is not zero. So the steady-state error e of infinity is 0.':
@@ -108,7 +108,7 @@ export default {
     'The derivative gain K d is 0.075 times the ultimate gain K u times the period T u.':
       [['derivative gain K d is', 'Kd']],
     'And 0.5 for the period T u: the derivative gain K d is 1.5 seconds.':
-      [['derivative gain K d is 1.5', '1.5']],
+      [['1.5', '1.5']],
     'So the controller C is 24, plus 96 over s, plus 1.5 s. Over the common denominator s, that is the form on the slide.':
       [['the controller C is', 'C']],
     'Tyreus Luyben gives 18, 16 and 1.4. Much less integral action.':

@@ -14,11 +14,11 @@ export default {
     'Notice also that the power curve p wiggles at twice the supply frequency. Let us find out why, and what its average, the active power P, is.':
       [['power curve', 'p'], ['wiggles at twice', '@write'], ['Let us find', '@done']],
     'Here is the result we are going to prove. A constant part, the voltage V times the current I times cos phi, plus a cosine at twice the angular frequency omega, whose amplitude is the voltage V times the current I.':
-      [['the voltage V times the current I times cos phi', ['V I#1', 'φ#1']], ['twice the angular frequency omega', '2 ω'], ['amplitude is the voltage V times the current I', 'V I#2'], ['prove', '@write:2'], ['whose amplitude', '@done:2']],
+      [['the voltage V times the current I times cos phi', 'V I#1'], ['phi', 'φ#1'], ['twice the angular frequency omega', '2 ω'], ['amplitude is the voltage V times the current I', 'V I#2'], ['prove', '@write:2'], ['whose amplitude', '@done:2']],
     'One tool first: the product of two cosines is half the cosine of the difference, plus half the cosine of the sum.':
       [['two cosines', ['A#1', 'B#1']], ['the difference', ['A#2', 'B#2']], ['the sum', ['A#3', 'B#3']], ['first', '@done:1'], ['the product', '@write:2'], ['the sum', '@done:2']],
     'Start from the instantaneous power p: it is equal to the voltage v times the current i. Insert both sinusoids. The voltage v is our reference, and the current i lags it by the angle phi.':
-      [['instantaneous power', 'p'], ['voltage v', 'v'], ['current i', 'i'], ['lags it by the angle phi', 'φ'], ['Start', '@done:1'], ['instantaneous power', '@write:2'], ['lags it by the angle phi', '@done:2']],
+      [['instantaneous power', 'p'], ['voltage v', 'v'], ['current i', 'i'], ['phi', 'φ'], ['Start', '@done:1'], ['instantaneous power', '@write:2'], ['lags it by the angle phi', '@done:2']],
     'The peak voltage V m, times cos omega t, slides in where the voltage v was.':
       [['peak voltage V m', 'Vm'], ['where the voltage', 'v']],
     'And the peak current I m, times cos of omega t minus phi, slides in where the current i was.':
@@ -96,7 +96,7 @@ export default {
     'Your turn. A load on 120 volts drawing 5 amps, lagging by 60 degrees. One step at a time.':
       [['120 volts', '120'], ['5 amps', '5']],
     'Well done. The active power P is 300 watts, the reactive power Q is about 520 var, and the resistance R is 12 ohms. The lag makes it inductive.':
-      [['active power P is 300 watts', ['P', '300']], ['reactive power Q is about 520 var', ['Q', '520']], ['resistance R is 12 ohms', ['R', '12']], ['resistance R is 12 ohms', '@done']],
+      [['active power P is 300 watts', ['P', '300']], ['reactive power Q is about 520 var', 'Q'], ['520', '520'], ['resistance R is 12 ohms', ['R', '12']], ['resistance R is 12 ohms', '@done']],
     'Right: the active power P is the resistance R times the current I squared, 100 watts. The reactive power Q is the reactance X times the current I squared, minus 75 var, because the reactance X is negative.':
       [['active power P is', 'P'], ['reactive power Q is', 'Q']],
     'To sum up: the power p pulses at twice the frequency around its average, the active power P. The active power P is the voltage V times the current I times cos phi, or the resistance R times the current I squared. The reactive power Q is the voltage V times the current I times sin phi, or the reactance X times the current I squared.':
@@ -108,7 +108,7 @@ export default {
     'Here are a voltage phasor V at 30 degrees and a current phasor I at minus 15 degrees. The angle between them, 45 degrees, is the angle phi.':
       [['voltage phasor', 'V'], ['current phasor', 'I'], ['is the angle phi', 'φ']],
     'The rule: the complex power S is the voltage phasor V times the conjugate of the current phasor I. Its real part is the active power P, and its imaginary part is the reactive power Q.':
-      [['complex power S', 'S'], ['voltage phasor', 'V'], ['conjugate of the current phasor', 'I'], ['real part is the active power P', 'P'], ['imaginary part is the reactive power Q', 'Q'], ['complex power S', '@write:2'], ['real part is the active power P', '@done:2']],
+      [['complex power S', 'S'], ['voltage phasor', 'V'], ['I', 'I'], ['P', 'P'], ['Q', 'Q'], ['complex power S', '@write:2'], ['real part is the active power P', '@done:2']],
     'Drawn in the complex plane, the active power P, the reactive power Q and the complex power S make a right triangle: the power triangle. For a lagging load the reactive power Q points up, for a leading load it points down.':
       [['lagging load the reactive power Q points up', ['fig:lagging(inductive)', 'fig:Q>0(var)']], ['leading load it points down', ['fig:leading(capacitive)', 'fig:Q<0']], ['Drawn in', '@draw']],
     'The long side is the apparent power, the magnitude of the complex power S. It is equal to the voltage V times the current I, in volt-amperes. By Pythagoras, it is the square root of the active power P squared plus the reactive power Q squared. The power factor p f is the active power P divided by the apparent power, the magnitude of S.':
@@ -126,7 +126,7 @@ export default {
     'That difference is our familiar angle phi, how far the current I lags.':
       [['angle phi', 'φ']],
     'The angle phi replaces the voltage angle theta v minus the current angle theta i.':
-      [['phi replaces', 'φ'], ['voltage angle theta v minus the current angle theta i', ['θv', 'θi']]],
+      [['phi replaces', 'φ'], ['voltage angle theta v minus the current angle theta i', 'θv'], ['theta i', 'θi']],
     'The voltage V times the current I goes into both parts: times cos phi in the real part, and j times sin phi in the imaginary part.':
       [['voltage V times the current I goes', 'V I']],
     'And those are exactly the active power P and the reactive power Q. One multiplication, both powers, with the right sign of the reactive power Q.':
@@ -142,7 +142,7 @@ export default {
     'Check with the voltage V times the current I times cos phi: the angle phi is 30 minus minus 15, which is 45 degrees, and we get the same active power P, 813 watts.':
       [['phi is 30', 'φ']],
     'Now the trap. Forget the star, multiply the voltage V by the current I, and the angles add to 15 degrees instead of 45. Same magnitude, but the active power P and the reactive power Q come out completely wrong.':
-      [['multiply the voltage V by the current I', ['V', 'I']], ['multiply the voltage', '@write:2'], ['instead of 45', '@done:2']],
+      [['multiply the voltage V by the current I', 'V'], ['I', 'I'], ['multiply the voltage', '@write:2'], ['instead of 45', '@done:2']],
     'That would give 1110.8 watts and 297.6 var, instead of 813 and 813. Always conjugate the current I.':
       [['1110.8 watts', '1110.8'], ['297.6 var', '297.6'], ['instead of', '@done']],
     'Nicely done. The conjugate turned minus 50 into plus 50, the angles added to 60 degrees, and the complex power S is 480 volt-amperes at 60 degrees: a 0.5 lagging power factor p f.':
@@ -150,7 +150,7 @@ export default {
     'One more: read the power factor p f straight from the complex power S.':
       [['from the complex power', 'S']],
     'To sum up: the complex power S is equal to the voltage V times the conjugate of the current I. Magnitudes multiply, angles subtract because of the star, and the real and imaginary parts are the active power P and the reactive power Q.':
-      [['complex power S is equal', 'S'], ['the active power P and the reactive power Q', ['P', 'Q']], ['complex power S is equal', '@write:2'], ['the active power P and the reactive power Q', '@done:2']],
+      [['complex power S is equal', 'S'], ['the active power P and the reactive power Q', 'P'], ['Q', 'Q'], ['complex power S is equal', '@write:2'], ['the active power P and the reactive power Q', '@done:2']],
   },
   'ee-ac-power/source-feeder-load': {
     'Real loads sit at the end of a cable or an overhead line, the feeder. The feeder has its own impedance Z f, so the source sees more than the load. This is exactly exercise 1.3.':
@@ -234,13 +234,13 @@ export default {
     'The other side of the triangle: the reactive power Q is equal to the apparent power S times sin phi. Substitute the apparent power S.':
       [['reactive power Q is equal to the apparent power S times sin phi', 'Q'], ['Substitute the apparent power', 'S']],
     'The active power P over cos phi slides in where the apparent power S was.':
-      [['active power P over cos phi', ['P', 'φ']], ['where the apparent power S was', 'S']],
+      [['active power P over cos phi', 'P'], ['phi', 'φ'], ['where the apparent power S was', 'S']],
     'Sin over cos is tan. So the reactive power Q is equal to the active power P times tan phi, with the angle phi the arc cosine of the power factor p f. Positive for lagging, negative for leading.':
       [['reactive power Q is equal to the active power P times tan phi', 'Q'], ['Positive for lagging', ['fig:lagging(inductive)', 'fig:Q>0(var)']], ['negative for leading', ['fig:leading(capacitive)', 'fig:Q<0']]],
     'With numbers: an active power P of 40 kilowatts at a power factor p f of 0.8 lagging.':
       [['numbers', '@done:1'], ['40 kilowatts', '@write:2'], ['lagging', '@done:2']],
     '40 kilowatts takes the place of the active power P.':
-      [['40 kilowatts', '40'], ['place of the active power', 'P']],
+      [['40 kilowatts', '40'], ['P', 'P']],
     'Tan of 36.87 degrees is 0.75, so the reactive power Q is 30 kilovar.':
       [['is 0.75', '0.75'], ['reactive power Q is 30 kilovar', ['Q', '30']]],
     'Check: 40 and 30 give 50 kilovolt-amperes, and 40 over 50 is 0.8 again.':
@@ -250,7 +250,7 @@ export default {
     'Load 1 has a power factor p f 1 of 1, angle 0, so no reactive power Q 1 at all.':
       [['no reactive power', 'Q1']],
     'Load 2: the arc cosine of 0.6 is 53.13 degrees, its tan is 4 thirds, so the reactive power of load 2, Q 2, is 24 kilovar.':
-      [['arc cosine of 0.6', '0.6'], ['reactive power of load 2, Q 2, is 24 kilovar', ['Q2', '24']]],
+      [['arc cosine of 0.6', '0.6'], ['Q 2', 'Q2'], ['24', '24']],
     'Load 3 is leading, so its reactive power Q 3 is negative: minus 10 times 0.75, minus 7.5 kilovar.':
       [['its reactive power Q 3 is negative', 'Q3'], ['minus 7.5 kilovar', '7.5']],
     'Add the active powers: the total active power P T is 40 kilowatts.':
@@ -270,8 +270,8 @@ export default {
     'And one warning: never average power factors, p f 1 to p f 3, and never add apparent powers, S 1 to S 3. Go through the total active power P T and the total reactive power Q T.':
       [['average power factors', ['pf1', 'pf2', 'pf3']], ['add apparent powers', ['S1', 'S2', 'S3']], ['And one', '@done:1'], ['warning', '@write:2'], ['apparent powers', '@done:2']],
     'Well done. The total reactive power Q T is 14 kilovar, the total apparent power S T is 24.4 kilovolt-amperes, the total power factor p f T is 0.819 lagging, and the current I is 24.4 amps.':
-      [['total reactive power Q T is 14 kilovar', ['QT', '14']], ['apparent power S T is 24.4', ['ST', '24.41']], ['power factor p f T is 0.819', ['pfT', '0.819']], ['the current', 'I'], ['and the current', '@done']],
+      [['total reactive power Q T is 14 kilovar', 'QT'], ['14', '14'], ['apparent power S T is 24.4', ['ST', '24.41']], ['power factor p f T is 0.819', 'pfT'], ['0.819', '0.819'], ['the current', 'I'], ['and the current', '@done']],
     'To sum up: for each load, the reactive power Q is the active power P times tan phi. Add the active powers to get P T, and add the reactive powers to get Q T. Then the total apparent power S T, the total power factor p f T and the current I come from those totals.':
-      [['P T', 'PT'], ['Q T', 'QT'], ['Then the total apparent power S T', 'ST'], ['the current', 'I'], ['To sum up', '@done:1'], ['reactive power Q is the active power P', '@write:2'], ['Then the total apparent power S T', '@done:2']],
+      [['P T', 'PT'], ['Q T', 'QT'], ['S T', 'ST'], ['the current', 'I'], ['To sum up', '@done:1'], ['reactive power Q is the active power P', '@write:2'], ['Then the total apparent power S T', '@done:2']],
   },
 };

@@ -4,11 +4,11 @@ export default {
     'Every voltage and current in an AC power system is a sinusoid. Working with sines and cosines directly means differential equations, so engineers use a shortcut: phasors. By the end of this lesson you can turn any sinusoid into a phasor and back.':
       [['is a sinusoid', '@write:2'], ['phasors', '@done:2']],
     'First the time scale. One cycle lasts T seconds, the cycle time. The frequency f is equal to 1 divided by the cycle time T, in cycles per second. And the angular frequency omega is equal to 2 pi times the frequency f, in radians per second.':
-      [['The frequency f', 'f#1'], ['1 divided by the cycle time T', ['1', 'T']], ['angular frequency omega', 'ω'], ['the cycle time', '@write:2'], ['is equal to 2 pi', '@done:2']],
+      [['The frequency f', 'f#1'], ['1 divided by the cycle time T', '1'], ['T', 'T'], ['angular frequency omega', 'ω'], ['the cycle time', '@write:2'], ['is equal to 2 pi', '@done:2']],
     'At 50 hertz the cycle time T is 20 milliseconds, and the angular frequency omega is 2 pi times 50, about 314 radians per second.':
       [['20 milliseconds', '20'], ['about 314', '314'], ['At 50', '@write'], ['about 314', '@done:1']],
     'Here is a voltage v and a current i as rotating arrows. Each arrow turns anticlockwise at the angular frequency omega. Its shadow on the real axis traces the waveform on the right. Press rotate and watch.':
-      [['a voltage v', 'v'], ['a current i', 'i'], ['anticlockwise at the angular frequency omega', 'ω']],
+      [['a voltage v', 'v'], ['a current i', 'i'], ['omega', 'ω']],
     'The current arrow i trails the voltage arrow v by 40 degrees, so the current wave peaks a little later. We say the current i lags the voltage v by 40 degrees.':
       [['trails the voltage', '@write'], ['so the current', '@done:1'], ['We say', '@write:2'], ['40 degrees', '@done:2']],
     'Next, the r m s value V r m s: it is the DC value that would heat a resistor just as much. For a sinusoid, the r m s value V r m s is the peak value V m divided by the square root of 2.':
@@ -16,23 +16,23 @@ export default {
     'Mains voltage of 230 volts is an r m s value. Its peak value V m is 230 times the square root of 2, about 325 volts.':
       [['Its peak value V m', 'Vm'], ['about 325', '325'], ['s value', '@write'], ['about 325', '@done:1']],
     'The voltage phasor V keeps exactly two numbers: the r m s value V r m s and the phase angle theta. The angular frequency omega is left out, because every signal in the circuit rotates at the same angular frequency.':
-      [['the r m s value V r m s', 'Vrms'], ['the phase angle theta', 'θ'], ['exactly two', '@write:2'], ['omega is', '@done:2']],
+      [['V r m s', 'Vrms'], ['the phase angle theta', 'θ'], ['exactly two', '@write:2'], ['omega is', '@done:2']],
     'To switch between polar and rectangular form you need Euler. The real part x is equal to the length r times the cosine of phi. The imaginary part y is equal to the length times the sine of phi. Going back, the length r is the square root of x squared plus y squared.':
       [['The real part x', 'x#1'], ['the imaginary part y', 'y#1'], ['the length r is', 'r#3'], ['Euler', '@write:2'], ['x squared', '@done:2']],
     'Now the recipe in symbols. The voltage v of t is equal to the amplitude V m, times the cosine of the angular frequency omega times t, plus the phase angle theta. Read off those three numbers.':
       [['V m', 'Vm'], ['omega', 'ω'], ['theta', 'θ'], ['v of t', '@done:1'], ['angular frequency omega', '@done:2']],
     'The amplitude V m goes down into the r m s value V r m s, divided by the square root of 2.':
-      [['the r m s value V r m s', 'Vrms']],
+      [['V r m s', 'Vrms']],
     'The angular frequency omega goes into the frequency f, divided by 2 pi.':
       [['the frequency f', 'f']],
     'The phase angle theta is kept just as it is.':
       [['theta', 'θ']],
     'The phasor V is the r m s value V r m s at the phase angle theta. Insert the amplitude V m divided by the square root of 2 for the r m s value V r m s.':
-      [['the r m s value V r m s', 'Vrms#1'], ['phase angle theta', 'θ'], ['V m divided by the square root of 2', ['Vm', '2']]],
+      [['V r m s', 'Vrms#1'], ['phase angle theta', 'θ'], ['V m divided by the square root of 2', 'Vm'], ['2', '2']],
     'Euler turns the polar form into rectangular form. The length multiplies both the cosine and the j sine.':
       [['the j sine', 'j']],
     'Now with numbers: the voltage v of t is equal to 311 times the cosine of 314.16 t plus 60 degrees. First the frequency f: put the angular frequency omega, 314.16, into the rule: the frequency f is equal to the angular frequency omega divided by 2 pi.':
-      [['angular frequency omega, 314.16', '314.16'], ['the frequency f is equal to the angular frequency omega divided by 2 pi', ['f', 'ω']], ['314.16 t', '@done:1'], ['put the angular frequency', '@done:2'], ['the frequency f is equal', '@done:3']],
+      [['angular frequency omega, 314.16', '314.16'], ['the frequency f is equal to the angular frequency omega divided by 2 pi', 'f'], ['omega', 'ω'], ['314.16 t', '@done:1'], ['put the angular frequency', '@done:2'], ['the frequency f is equal', '@done:3']],
     '314.16 divided by 2 pi is 50 hertz. A normal 50 hertz supply.':
       [['50 hertz', '50.0']],
     'Next the r m s value V r m s: put 311 volts in for the amplitude V m, and divide by the square root of 2.':
@@ -40,7 +40,7 @@ export default {
     '311 divided by 1.414 is 219.9, so the r m s value V r m s is about 220 volts.':
       [['is 219.9', '219.9'], ['about 220', '220']],
     'Build the phasor V from the r m s value V r m s and the phase angle theta.':
-      [['the r m s value V r m s', 'Vrms'], ['the phase angle theta', 'θ']],
+      [['V r m s', 'Vrms'], ['the phase angle theta', 'θ']],
     'Euler: the length times the cosine of 60 degrees, plus j times the length times the sine of 60 degrees.':
       [['plus j', 'j']],
     'The cosine of 60 degrees is 0.5, and the sine is 0.866. So the voltage phasor V is 110 plus j 190.5 volts.':
@@ -48,7 +48,7 @@ export default {
     'Check by going back to polar form. The square root of 110 squared plus 190.5 squared is 220, and the phase angle theta is 60 degrees. It matches.':
       [['is 220', '220.0'], ['the phase angle theta', 'θ']],
     'The way back is just as easy: multiply the r m s value I r m s by the square root of 2 to get the peak, and put omega t, the angular frequency omega times the time t, back into the cosine.':
-      [['the r m s value I r m s', 'Irms'], ['by the square root of 2', '2'], ['omega t', 'ω t'], ['as easy', '@done:1'], ['to get the peak', '@done:2']],
+      [['I r m s', 'Irms'], ['2', '2'], ['omega t', 'ω t'], ['as easy', '@done:1'], ['to get the peak', '@done:2']],
     'Your turn. A current i of 14.14 amps times the cosine of 1000 t minus 30 degrees. Same recipe: the frequency f, the r m s value I r m s, the phasor I, then Euler. One step at a time.':
       [['14.14', '14.14'], ['1000 t', '1000']],
     'Right: the length of the phasor I is the r m s value I r m s. Multiply by the square root of 2 for the peak, 5.66 amps, and the angular frequency omega is 2 pi times 50.':
@@ -124,7 +124,7 @@ export default {
     'All three terms contain the current I. Take out the common factor.':
       [['contain the current I', 'I']],
     'Take j out of the two reactances. The inductive reactance X L minus the capacitive reactance X C is the net reactance X.':
-      [['Take j', 'j'], ['The inductive reactance X L minus the capacitive reactance X C', ['XL', 'XC']]],
+      [['Take j', 'j'], ['The inductive reactance X L minus the capacitive reactance X C', 'XL'], ['X C', 'XC']],
     'Call the whole bracket Z, the total impedance.':
       [['the whole bracket Z', 'Z']],
     'Divide both sides by the impedance Z.':
@@ -146,13 +146,13 @@ export default {
     'The angle phi of the impedance Z: the inverse tangent of minus 60 over 40, minus 56.31 degrees.':
       [['The angle phi', 'φ']],
     'Now the current I is equal to the voltage V divided by the impedance Z.':
-      [['the voltage V divided by the impedance Z', ['V', 'Z']]],
+      [['the voltage V divided by the impedance Z', 'V'], ['Z', 'Z']],
     '424.3 over 72.11 is 5.884 amps, and 20 plus 56.31 is 76.31 degrees. The current I leads the voltage V: capacitive.':
       [['5.884 amps', '5.884∠76.3']],
     'Back to the time domain: multiply by the square root of 2 for the peak, 8.32 amps, and put 8000 t back to get the current i of t.':
       [['8.32 amps', '8.32'], ['8000 t', '8000']],
     'Check: the impedance Z times the current I. 72.11 times 5.884 is 424.3, and the angles add to 20 degrees. That is the source voltage V.':
-      [['the impedance Z times the current I', ['Z', 'I']]],
+      [['the impedance Z times the current I', 'Z'], ['I', 'I']],
     'Right: 1 over 50 at 36.87 degrees is 0.02 at minus 36.87 degrees, which is 0.016 minus j 0.012 siemens.':
       [['0.016 minus j 0.012', ['0.016', '0.012']]],
     'To sum up: find the reactances X L and X C, add the impedances, divide the voltage phasor V by the impedance Z in polar form, and multiply by the square root of 2 to get back to the current i of t.':

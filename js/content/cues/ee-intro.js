@@ -12,23 +12,23 @@ export default {
     'Let us put them together. Here a source voltage E drives two resistors, resistor R 1 and resistor R 2, in series, with one current i round the loop. We want that current i, and the voltage v 2 across resistor R 2.':
       [['source voltage E', 'fig:E'], ['resistor R 1', 'fig:R₁'], ['resistor R 2', 'fig:R₂'], ['current i', 'fig:i'], ['voltage v 2', 'fig:v₂'], ['Let us put', '@draw']],
     'K V L says the source voltage E is equal to the two voltage drops, v 1 and v 2, added together. Ohm writes each drop as its resistance, R 1 or R 2, times the current i, the same current in both, because the resistors are in series.':
-      [['v 2', ['v1', 'v2']], ['its resistance, R 1 or R 2', ['R1', 'R2']], ['the current i, the same current', 'i'], ['the two', '@done:1'], ['added', '@done:2']],
+      [['v 2', ['v1', 'v2']], ['its resistance, R 1 or R 2', 'R1'], ['R 2', 'R2'], ['the current i, the same current', 'i'], ['the two', '@done:1'], ['added', '@done:2']],
     'Both terms on the right contain the current i. Take the current i out as a common factor.':
       [['i out', 'i']],
     'The second current i slides over and merges with the first one, outside a bracket holding resistor R 1 plus resistor R 2.':
       [['a bracket holding', ['R1', 'R2']]],
     'Divide both sides by resistor R 1 plus resistor R 2, the total resistance. That leaves the current i alone on the right.':
-      [['resistor R 1 plus resistor R 2', ['R1', 'R2']], ['leaves the current', 'i']],
+      [['resistor R 1 plus resistor R 2', 'R1'], ['R 2', 'R2'], ['leaves the current', 'i']],
     'The bracket, resistor R 1 plus resistor R 2, leaves the right side and drops underneath the source voltage E, as the denominator.':
       [['The bracket', ['R1', 'R2']], ['underneath the source voltage', 'E']],
     'Now read the equation from right to left. Swapping the sides changes nothing, but it puts the unknown current i first.':
       [['the unknown', 'i']],
     'The current i crosses to the left side. So the current i is equal to the source voltage E, divided by resistor R 1 plus resistor R 2.':
-      [['The current i crosses', 'i'], ['the source voltage E, divided by resistor R 1 plus resistor R 2', ['E', 'R1', 'R2']]],
+      [['The current i crosses', 'i'], ['the source voltage E, divided by resistor R 1 plus resistor R 2', 'E'], ['R 1', 'R1'], ['R 2', 'R2']],
     'Now the voltage v 2 across resistor R 2. Ohm says the voltage v 2 is resistor R 2 times the current i, and we know that current, so substitute it.':
       [['the voltage v 2 across resistor R 2', 'v2'], ['resistor R 2 times the current i', 'R2 i'], ['i', 'i#2']],
     'Tidy it up: the voltage v 2 is equal to resistor R 2, divided by resistor R 1 plus resistor R 2, times the source voltage E. This is the voltage divider.':
-      [['voltage v 2', 'v2'], ['resistor R 2, divided', 'R2#1'], ['resistor R 1 plus resistor R 2', ['R1', 'R2#2']], ['times the source voltage', 'E']],
+      [['voltage v 2', 'v2'], ['resistor R 2, divided', 'R2#1'], ['resistor R 1 plus resistor R 2', 'R1'], ['R 2', 'R2#2'], ['times the source voltage', 'E']],
     'Resistor R 2 gets its share of the source voltage E: its own resistance R 2, divided by the total, R 1 plus R 2. The larger resistor takes the larger share.':
       [['source voltage', 'E'], ['its own resistance', 'R2#1'], ['divided by the total', ['R1', 'R2#2']]],
     'Now with numbers: the source voltage E is 9 volts, resistor R 1 is 1 kilo-ohm, resistor R 2 is 2 kilo-ohms. First the current i, using base units: ohms, not kilo-ohms.':
@@ -48,9 +48,9 @@ export default {
     'Double the source voltage E to 24 volts, and every output voltage v 2 doubles. The divider always hands out a fraction of the source voltage E.':
       [['Double the source', 'E']],
     'One point worth remembering: when resistor R 2 is equal to resistor R 1, the output voltage v 2 is exactly half the source voltage E.':
-      [['resistor R 2 is equal to resistor R 1', ['R2', 'R1']], ['the output', 'v2'], ['half the source', 'E'], ['One point', '@write'], ['the output', '@done:1']],
+      [['resistor R 2 is equal to resistor R 1', 'R2'], ['R 1', 'R1'], ['the output', 'v2'], ['half the source', 'E'], ['One point', '@write'], ['the output', '@done:1']],
     'Bigger networks give many equations at once. Node analysis turns them into a linear system: the conductance matrix G, times the vector of node voltages v, is equal to the vector of source currents i.':
-      [['the conductance matrix G', 'G'], ['the vector of node voltages', 'v'], ['the vector of source currents', 'i'], ['Node analysis', '@write'], ['system', '@write:2'], ['is equal to', '@done:2']],
+      [['the conductance matrix G', 'G'], ['v', 'v'], ['i', 'i'], ['Node analysis', '@write'], ['system', '@write:2'], ['is equal to', '@done:2']],
     'Right: resistor R 2 takes two thirds of the source voltage E, and two thirds of 12 is 8 volts.':
       [['resistor R 2 takes', 'R2']],
     'To sum up: Ohm, K V L and K C L give the equations, and the voltage divider is the first formula they produce.':
@@ -76,17 +76,17 @@ export default {
     'For the left side, give the inside a name: u is equal to the source voltage E minus the capacitor voltage v. When the capacitor voltage v grows by a little bit, u shrinks by the same amount, so d v is equal to minus d u.':
       [['u is equal to', 'u']],
     'Put the source voltage E minus the capacitor voltage v back in place of u. The minus in front is the one that came from d v being equal to minus d u.':
-      [['the source voltage E minus the capacitor voltage v back', ['E', 'v']]],
+      [['the source voltage E minus the capacitor voltage v back', 'E'], ['v', 'v']],
     'To get rid of the natural log, take e to the power of both sides. The sides are equal, so e to the power of each side is equal too.':
       [['take e', 'e']],
     'On the left, e to the power of the natural log undoes the log. What is left is the absolute value of the source voltage E minus the capacitor voltage v.':
-      [['absolute value of the source voltage E minus the capacitor voltage v', ['∣', 'E', 'v']]],
+      [['absolute value of the source voltage E minus the capacitor voltage v', '∣'], ['E', 'E'], ['v', 'v']],
     'An absolute value equal to a number means the inside is that number, or minus that number. So the source voltage E minus the capacitor voltage v is plus or minus e to the minus K, times the exponential.':
       [['plus or minus', '±']],
     'Plus or minus e to the minus K is just one unknown number. Call it A.':
       [['Call it A', 'A']],
     'Now find A from the initial condition. Put the time t equal to 0 everywhere.':
-      [['the time t equal to 0', '0']],
+      [['0', '0']],
     'Minus 0 over R C is 0, and e to the 0 is 1.':
       [['is 1', '1']],
     'A times 1 is A.':
@@ -96,13 +96,13 @@ export default {
     'The source voltage E minus 0 is just that voltage. So the constant A is equal to the source voltage E.':
       [['the constant A', 'A'], ['the source voltage E', 'E']],
     'Put it back into the solution: A is equal to the source voltage E.':
-      [['A is equal to the source voltage', ['A', 'E#2']]],
+      [['A is equal to the source voltage', 'A'], ['E', 'E#2']],
     'Add the capacitor voltage v to both sides. That cancels the capacitor voltage v subtracted on the left.':
       [['the capacitor voltage v subtracted', 'v']],
     'Subtract the source voltage E times e to the minus t over R C from both sides, to leave the capacitor voltage v alone.':
       [['Subtract the source voltage E times e', ['E#2', 'e']], ['leave the capacitor voltage v alone', 'v']],
     'Both terms on the left contain the source voltage E, but the first one is the source voltage E on its own. Write it as the source voltage E times 1: multiplying by 1 changes nothing.':
-      [['the source voltage E on its own', 'E#1'], ['the source voltage E times 1', '1']],
+      [['the source voltage E on its own', 'E#1'], ['1', '1']],
     'Now take out the common factor, the source voltage E. What is left in the bracket is 1 minus e to the minus t over R C.':
       [['the bracket', ['1', 'e']]],
     'As the time t grows, e to the minus t over R C dies away, and the capacitor voltage v approaches the source voltage E.':
@@ -116,7 +116,7 @@ export default {
     'Check it in the circuit equation. R C times the derivative of the capacitor voltage v, plus the capacitor voltage v, gives 1.839 plus 3.161, which is 5 volts, the source voltage E. The solution works.':
       [['R C times the derivative of the capacitor voltage', ['RC', 'v′']], ['1.839', '1.839'], ['3.161', '3.161'], ['5 volts', '5.000']],
     'Here is the step response, computed numerically and compared with our formula. Try the resistance R and capacitance C sliders: a bigger product R C means a slower climb.':
-      [['the resistance R and capacitance C sliders', ['R', 'C']], ['product R C', 'RC']],
+      [['the resistance R and capacitance C sliders', 'R'], ['C', 'C'], ['product R C', 'RC']],
     'Right: 2000 ohms times 500 microfarads, which is 500 millionths of a farad, gives exactly 1 second.':
       [['500 microfarads', '500']],
     'To sum up: K V L plus the capacitor law gives a first-order equation, and its solution, the capacitor voltage v, climbs towards the source voltage E, with the time constant tau, R C.':
@@ -130,13 +130,13 @@ export default {
     'By Euler\'s formula, this cosine is the real part of a complex number: the amplitude V m, times e to the j, omega t plus phi, with the same angular frequency omega and phase phi.':
       [['the real part', 'Re'], ['By Euler\'s', '@write'], ['times e', '@done:1']],
     'Here is that complex number drawn as an arrow as long as the amplitude V m, starting at the phase angle phi and spinning round at the angular speed omega. The dashed line drops its tip straight down onto the real axis. That shadow slides back and forth, and the right-hand graph traces it against time t: it is the cosine, the voltage v of t.':
-      [['as long as the amplitude', 'Vm'], ['angle phi', 'φ'], ['speed omega', 'ω']],
+      [['V m', 'Vm'], ['angle phi', 'φ'], ['speed omega', 'ω']],
     'All signals in a circuit spin at the same angular frequency omega, so we drop that common factor e to the j omega t. What is left is the phasor V: an amplitude V m and an angle phi.':
       [['an amplitude', 'Vm'], ['an angle', ['∠', 'φ']], ['What is left', '@write'], ['is the phasor', '@write:2'], ['an amplitude', '@done:2']],
     'They spin at the same angular speed omega, so the shape of the triangle never changes. Adding two sinusoids of the same frequency is just adding their arrows, V 1 plus V 2.':
       [['adding their arrows', ['V1', 'V2']], ['Adding two sinusoids', '@write'], ['is just', '@done:1']],
     'Differentiation becomes even easier: taking the derivative with respect to time t of a phasor signal just multiplies it by j omega, j times the angular frequency omega. That is why AC analysis needs no differential equations at all.':
-      [['the derivative with respect to time', ['d', 't']], ['j omega', 'jω'], ['easier', '@write:2']],
+      [['the derivative with respect to time', 'd'], ['t', 't'], ['j omega', 'jω'], ['easier', '@write:2']],
     'For our two phasors, phasor V 2 is 0.8 times the cosine of 60 degrees plus j times the sine of 60 degrees, which is 0.4 plus 0.693 j.':
       [['phasor V 2', 'V2'], ['0.4 plus 0.693 j', ['0.4', '0.693']], ['phasors', '@done:1'], ['which is', '@done:2']],
     'Add phasor V 1, which is just 1, and the sum V is 1.4 plus 0.693 j: amplitude about 1.56, phase about 26 degrees.':

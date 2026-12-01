@@ -14,7 +14,7 @@ export default {
     'And the micro becomes 10 to the minus 6, a millionth.':
       [['the micro', 'μ']],
     'Their time constant tau is the resistance R times the capacitance C. Substitute both values.':
-      [['tau', 'τ'], ['resistance R times the capacitance C', ['R', 'C']]],
+      [['tau', 'τ'], ['resistance R times the capacitance C', 'R'], ['C', 'C']],
     '2 times 10 to the 3 takes the place of the resistance R.':
       [['2 times', '2']],
     'And 50 times 10 to the minus 6 takes the place of the capacitance C.':
@@ -34,7 +34,7 @@ export default {
     'On the right, the voltage V divided by the voltage V is 1, and 1 times the current I is just the current I.':
       [['the voltage V divided by the voltage V', 'V'], ['just the current', 'I']],
     'Read it from right to left: the current I is equal to the power P divided by the voltage V.':
-      [['the current', 'I'], ['the power P divided by the voltage V', ['P', 'V']]],
+      [['the current', 'I'], ['the power P divided by the voltage V', 'P'], ['V', 'V']],
     'The current I crosses to the left side. So the current I is equal to the power P divided by the voltage V.':
       [['The current I crosses', 'I']],
     'Now the heater: 1150 watts at 230 volts.':
@@ -66,7 +66,7 @@ export default {
     'The voltage V is squared, and a square is undone by a square root. Take the square root of both sides.':
       [['The voltage V is squared', 'V']],
     'The square root of the voltage V squared is the voltage V. We keep the positive root, because a voltage size is positive. So the voltage V is equal to the square root of the power P times the resistance R.':
-      [['square root of the voltage V squared', 'V'], ['root of the power P times the resistance R', ['P', 'R']]],
+      [['V', 'V'], ['root of the power P times the resistance R', 'P'], ['R', 'R']],
     'Now the heater again: 230 volts, 1150 watts. Put them into the formula: the resistance R is equal to the voltage V squared, divided by the power P.':
       [['1150 watts', '@done:1'], ['Put them into', '@done:2'], ['divided by the power', '@done:3']],
     '230 takes the place of the voltage V.':
@@ -240,7 +240,7 @@ export default {
     'With numbers: 2 amps at minus 30 degrees through 50 ohms at 53.13 degrees. 2 times 50 is 100, and minus 30 plus 53.13 is 23.13 degrees.':
       [['through 50 ohms', '@done:1'], ['2 times 50', '@done:2'], ['is 23.13', '@done:3']],
     'The other way: 230 volts at 0 degrees over the same impedance Z. 230 over 50 is 4.6 amps, at 0 minus 53.13 degrees. And the impedance Z times the current I gives back 230 volts.':
-      [['is 4.6 amps', '4.6∠'], ['the impedance Z times the current I', ['Z', 'I']], ['gives back 230', '✓']],
+      [['is 4.6 amps', '4.6∠'], ['the impedance Z times the current I', 'Z'], ['I', 'I'], ['gives back 230', '✓']],
     'The complex power S is the voltage V times I star, the conjugate of the current I. The conjugate flips the sign of the angle. Multiply: 1058 volt amperes at 53.13 degrees, which is 634.8 plus j 846.4.':
       [['Complex power', 'S'], ['1058 volt amperes', '1058'], ['634.8 plus j 846.4', ['634.8', 'j 846.4']]],
     'Multiplying by j is special. j is 1 at 90 degrees, so it keeps the length and adds 90 degrees: the arrow z turns a quarter turn anticlockwise, to j z.':

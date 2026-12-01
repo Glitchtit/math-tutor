@@ -14,19 +14,19 @@ export default {
     'And the series losses of the three phases: the active loss P l is 3 times the resistance R times the current I squared, and the reactive loss Q l is 3 times the reactance X times the current I squared.':
       [['the active loss P l', 'Pl'], ['the reactive loss Q l', 'Ql'], ['three phases', '@write'], ['the reactance X times the current I squared', '@done:1']],
     'Why does the line resistance R matter so much here? On transmission lines the reactance X is about ten times the resistance R, so the reactive power Q alone sets the voltage. On a 20 kilovolt line the resistance R is as big as the reactance X, so the active power P counts just as much.':
-      [['transmission lines the reactance X', 'X#1'], ['ten times the resistance R', 'R#1'], ['the resistance R is as big as the reactance X', ['R#2', 'X#2']], ['On a 20 kilovolt', '@write:3'], ['as big as the reactance X', '@done:3']],
+      [['transmission lines the reactance X', 'X#1'], ['ten times the resistance R', 'R#1'], ['the resistance R is as big as the reactance X', 'R#2'], ['X', 'X#2'], ['On a 20 kilovolt', '@write:3'], ['as big as the reactance X', '@done:3']],
     'The derivation needs two complex rules: j squared is minus 1, and the conjugate flips the sign of the imaginary part.':
       [['j squared', 'j#1'], ['j squared', '@write:2'], ['imaginary part', '@done:2']],
     'Start with Kirchhoff for one phase: the sending-end voltage U 1 divided by root 3 is equal to the receiving-end voltage U 2 divided by root 3, plus the impedance Z times the current I. Multiply both sides by root 3 to get line-to-line voltages.':
       [['the sending-end voltage U 1 divided', 'U1'], ['the receiving-end voltage U 2 divided', 'U2'], ['the impedance Z times the current I', 'Z I'], ['for one phase', '@done:1'], ['the impedance Z times the current I', '@done:2']],
     'The current I comes from the load power: it is the conjugate of the complex power S, divided by root 3 times the receiving-end voltage U 2. And the conjugate of the complex power S is the active power P minus j times the reactive power Q.':
-      [['The current I', 'I'], ['the active power P minus j times the reactive power Q', ['P', 'Q']]],
+      [['The current I', 'I'], ['the active power P minus j times the reactive power Q', 'P'], ['Q', 'Q']],
     'Root 3 over root 3 is 1, so both cancel, and the impedance Z moves up into the numerator.':
       [['the impedance Z moves up', 'Z']],
     'Write the impedance Z as the resistance R plus j times the reactance X.':
-      [['the resistance R plus j times the reactance X', ['R', 'X']]],
+      [['the resistance R plus j times the reactance X', 'R'], ['X', 'X']],
     'Now the one approximation. The imaginary part is at right angles to the receiving-end voltage U 2: it tilts the sending-end voltage U 1 but hardly changes its length. So the length of the sending-end voltage U 1 is about the receiving-end voltage U 2 plus the real part.':
-      [['The imaginary part', ['XP', 'RQ']], ['length of the sending-end voltage U 1', 'U1'], ['the real part', ['RP', 'XQ']]],
+      [['The imaginary part', ['XP', 'RQ']], ['U 1 is', 'U1'], ['the real part', ['RP', 'XQ']]],
     'Subtract the receiving-end voltage U 2 from both sides. What is left is the voltage drop delta U: the resistance R times the active power P, plus the reactance X times the reactive power Q, divided by the receiving-end voltage U 2.':
       [['the voltage drop delta U', 'Δ U']],
     'The exercises often use the current I instead. The active power P is equal to root 3 times the receiving-end voltage U 2 times the current I times cos phi. The reactive power Q is equal to root 3 times the receiving-end voltage U 2 times the current I times sin phi.':
@@ -46,7 +46,7 @@ export default {
     'The length of the sending-end voltage U 1 is the square root of 21 squared plus 0.3 squared: 21.002 kilovolts.':
       [['21.002 kilovolts', '21.002']],
     'The exact voltage drop delta U is 1.002 kilovolts, the quick one 1.000. Two volts apart.':
-      [['exact voltage drop delta U is 1.002', '1.002'], ['the quick one 1.000', '1.000']],
+      [['1.002', '1.002'], ['the quick one 1.000', '1.000']],
     'Check with the current form. The current I is 91.3 amps, and root 3 times 91.3 times the bracket gives 1000 volts again.':
       [['91.3 amps', '91.3'], ['1000 volts', '1000']],
     'One warning before you try it: a capacitive load has a negative reactive power Q, so sin phi is negative and the reactance X term subtracts.':
@@ -72,13 +72,13 @@ export default {
     'So by Pythagoras, the transformer reactance X m is 54.11 ohms.':
       [['the transformer reactance X m', 'fig:Xm']],
     'Now a planning question: how much power can a feeder carry before the voltage drop delta U hits its limit? Take the quick formula and solve it for the active power P. First, the reactive power Q is the active power P times tan phi.':
-      [['solve it for the active power P', 'P'], ['First, the reactive power Q', 'Q'], ['Take the quick', '@done:1'], ['First, the reactive power Q', '@done:2']],
+      [['P', 'P'], ['First, the reactive power Q', 'Q'], ['Take the quick', '@done:1'], ['First, the reactive power Q', '@done:2']],
     'Both terms on top contain the active power P. Take it out as a common factor.':
       [['contain the active power P', 'P']],
     'Divide both sides by the bracket: the resistance R plus the reactance X times tan phi.':
-      [['the resistance R plus the reactance X times tan phi', ['R', 'X', 'φ']]],
+      [['the resistance R plus the reactance X times tan phi', 'R'], ['X', 'X'], ['phi', 'φ']],
     'Read it from right to left: the maximum power P max is equal to the allowed drop delta U max times the voltage U, divided by the resistance R plus the reactance X times tan phi.':
-      [['the maximum power P max', 'P'], ['the allowed drop delta U max', 'Δ U'], ['the resistance R plus the reactance X times tan phi', ['R', 'X', 'φ']]],
+      [['the maximum power P max', 'P'], ['the allowed drop delta U max', 'Δ U'], ['the resistance R plus the reactance X times tan phi', 'R'], ['X', 'X'], ['phi', 'φ']],
     'With numbers: a voltage U of 20.5 kilovolts, a 4 percent limit, which is an allowed drop delta U max of 0.82 kilovolts, and 15 kilometres of Pigeon.':
       [['0.82 kilovolts', '0.820'], ['a 4 percent', '@done:1'], ['Pigeon', '@done:2']],
     '0.82 times 20.5 is 16.81. Underneath, 5.4 times 0.484 is 2.62, plus 5.1 is 7.72.':
@@ -104,7 +104,7 @@ export default {
     'The method has two sweeps. Backward, from the ends towards the substation: the currents I and the voltage drops V d. Forward, from the substation outwards: the new node voltages V.':
       [['Backward', '@write:2'], ['node voltages', '@done:2']],
     'Here are the formulas. The current I i uses the voltage at the receiving end, V i, and in the first round you simply take the rated 20 kilovolts.':
-      [['The current I i', 'Ii'], ['the voltage at the receiving end', 'Vi'], ['rated 20 kilovolts', '20'], ['rated 20', '@done:3']],
+      [['The current I i', 'Ii'], ['V i', 'Vi'], ['rated 20 kilovolts', '20'], ['rated 20', '@done:3']],
     'The worked example. First the line impedances Z 1 2 and Z 1 3: 8 kilometres of Raven and 12 kilometres of Pigeon.':
       [['Z 1 2', 'Z12'], ['Z 1 3', 'Z13'], ['First the line', '@done:1']],
     'Load 2 is lagging: an apparent power S 2 of 888.9 kilovolt-amperes, and sin phi 2 is plus 0.436.':
@@ -118,7 +118,7 @@ export default {
     'On line 1 to 3 the load leads, so the reactance X 1 3 term subtracts: the voltage drop V d 1 3 is only 79.8 volts.':
       [['the reactance X 1 3 term', 'X13'], ['79.8 volts', '79.8']],
     'Forward sweep: subtract each voltage drop from the substation voltage V 1, 20.5 kilovolts. Node 2 gets a voltage V 2 of 20.268, node 3 gets a voltage V 3 of 20.420 kilovolts.':
-      [['Node 2 gets a voltage V 2', 'V2'], ['node 3 gets a voltage V 3', 'V3']],
+      [['V 2', 'V2'], ['V 3', 'V3']],
     'Round 2. The voltages V 2 and V 3 are above 20 kilovolts, so the same apparent power S needs a little less current I: 25.32 and 17.86 amps.':
       [['25.32', '25.32'], ['17.86', '17.86']],
     'The new voltage drops V d 1 2 and V d 1 3: 228.6 volts and 78.2 volts.':
@@ -136,7 +136,7 @@ export default {
     'The planner’s rule: at maximum load the voltage of the furthest customer, U far, just above the lower limit U min; at minimum load the voltage of the nearest customer, U near, just below the upper limit U max.':
       [['furthest customer', 'Ufar'], ['nearest customer', 'Unear'], ['rule', '@write'], ['the upper limit', '@done:1']],
     'One surprise at light load: a long cable raises the voltage. Its charging current I S flows through the line inductance L. This is the Ferranti effect. The voltage at the far end V R is equal to the sending-end voltage V S, times 1 plus the angular frequency omega squared times the inductance per kilometre L, times the capacitance per kilometre C, times the length l squared.':
-      [['The voltage at the far end V R', 'VR'], ['the sending-end voltage V S', 'VS'], ['This is the Ferranti', '@write:1'], ['The voltage at the far end V R', '@write:2'], ['the length l squared', '@done:2']],
+      [['V R', 'VR'], ['the sending-end voltage V S', 'VS'], ['This is the Ferranti', '@write:1'], ['The voltage at the far end V R', '@write:2'], ['the length l squared', '@done:2']],
     'A 20 kilometre cable rises only 0.4 percent. A 200 kilometre overhead line rises 4.3 percent.':
       [['0.4 percent', '0.4'], ['4.3 percent', '4.3'], ['overhead line', '@done:1']],
     'To sum up: backward for the currents I i and the drops V d i, forward for the voltages V i, and repeat until nothing changes.':
@@ -168,7 +168,7 @@ export default {
     'Put in the fault current I f from Thevenin.':
       [['the fault current I f', 'If']],
     'The root 3 factors cancel. What is left is a voltage divider: the line impedance Z l divided by the Thevenin impedance Z t h, times the voltage U.':
-      [['the line impedance Z l divided by the Thevenin impedance Z t h', ['Zl', 'Zth']]],
+      [['the line impedance Z l divided by the Thevenin impedance Z t h', 'Zl'], ['Z t h', 'Zth']],
     'With numbers: a line impedance Z l of 2.558 ohms, a Thevenin impedance Z t h of 5.787 ohms, and a voltage U of 20.5 kilovolts.':
       [['2.558 ohms', '@done:1'], ['20.5 kilovolts', '@done:2']],
     'The busbar voltage U s s drops to 44 percent: 9.06 kilovolts. Every other feeder on this bus sees that dip.':

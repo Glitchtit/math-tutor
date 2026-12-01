@@ -38,7 +38,7 @@ export default {
     'Three nodes give three equations. Here is a ladder of 1 ohm resistors, fed by 4 amps and 2 amps.':
       [['Here is a ladder', '@draw'], ['1 ohm resistors', 'fig:1Ω'], ['4 amps', 'fig:4A'], ['2 amps', 'fig:2A']],
     'Elimination again, one unknown at a time. Double equation 2 and add equation 1: the voltage V 1 cancels. Then add equation 3: the voltage V 3 cancels, so 4 times the voltage V 2 is equal to 8, and that voltage is 2 volts.':
-      [['4 times the voltage V 2 is equal to 8', ['4 V2', '8']], ['V 2', 'V2'], ['one unknown', '@write:2'], ['and add equation 1', '@done:2'], ['Then add equation 3', '@write:3'], ['the voltage V 3 cancels', '@done:3']],
+      [['4 times the voltage V 2 is equal to 8', '4 V2'], ['V 2', 'V2'], ['8', '8'], ['one unknown', '@write:2'], ['and add equation 1', '@done:2'], ['Then add equation 3', '@write:3'], ['the voltage V 3 cancels', '@done:3']],
     'Divide both sides by 4: the 4 moves under the 8.':
       [['the 4 moves', '4']],
     'Work back up: equation 3 gives the voltage V 3 equal to 1 volt, and equation 1 gives the voltage V 1 equal to 3 volts.':
@@ -50,7 +50,7 @@ export default {
     'Write Kirchhoff in matrix form: the admittance matrix Y, times the node voltages V, is equal to the injected currents I. The determinant delta: multiply out, j squared is minus 1, and delta is 2 minus j 6.':
       [['delta is', 'Δ'], ['minus j 6', 'j 6'], ['in matrix form', '@write:2'], ['The determinant', '@write:3'], ['multiply out', '@done:3']],
     'Cramer for the voltage V 1: 20 minus j 20, divided by 2 minus j 6. Multiply top and bottom by the conjugate, 2 plus j 6. The bottom becomes 40, and the voltage V 1 is 4 plus j 2 volts.':
-      [['becomes 40', '40'], ['the voltage V 1 is 4 plus j 2', ['V1', '4', 'j 2']]],
+      [['becomes 40', '40'], ['the voltage V 1 is 4 plus j 2', 'V1'], ['4', '4'], ['j 2', 'j 2']],
     'The voltage V 2 the same way: 3 minus j 1 volts. Check with row 1: it gives back the 10 amps of the injected current I 1.':
       [['the 10 amps', ['10', 'fig:10A']]],
     'Last tool: a 3 by 3 matrix times a vector, the step behind symmetrical components. The matrix holds 1, a and a squared, where a is 1 at 120 degrees.':
@@ -58,7 +58,7 @@ export default {
     'Row 1 times the column: 0 plus 100 plus 20 is 120 volts. Row 2: a squared times 100 plus a times 20. Multiply out and add: minus 60 minus j 69.28 volts.':
       [['Row 2', 'Vb'], ['minus 60 minus j 69.28', ['60', 'j 69.28']], ['the column', '@write:3'], ['is 120 volts', '@done:3']],
     'Row 3 has a and a squared swapped: minus 60 plus j 69.28 volts. Check: the three phase voltages V a, V b and V c add up to zero, which is three times the zero-sequence voltage of phase a, V a 0.':
-      [['Row 3', 'Vc'], ['add up to zero', ['Va', 'Vb', 'Vc']], ['the zero-sequence voltage of phase a', 'Va0']],
+      [['Row 3', 'Vc'], ['add up to zero', ['Va', 'Vb', 'Vc']], ['V a 0', 'Va0']],
     'To sum up: eliminate or substitute, use the determinant for 2 by 2, and always check by multiplying back.':
       [['for 2 by 2', 'Δ'], ['use the determinant', '@write:2'], ['and always', '@done:2'], ['check by', '@write:3']],
   },
@@ -74,7 +74,7 @@ export default {
     'This short table holds every derivative the course needs: constants, powers of t, sine and cosine, and e to the a t. The chain rule is what puts the angular frequency omega and the a in front.':
       [['the angular frequency omega', 'ω'], ['the a in front', 'a']],
     'Let us find the inductor voltage v for a sinusoidal current i: the peak current I m, times the sine of omega t plus theta. Omega is the angular frequency, and theta the phase angle. Put the current i into the inductor law.':
-      [['the peak current I m, times the sine of omega t plus theta', ['Im', 'ω', 'θ']], ['the inductor law', 'L'], ['sinusoidal current', '@done:1'], ['Put the current', '@write:2']],
+      [['the peak current I m, times the sine of omega t plus theta', 'Im'], ['omega', 'ω'], ['theta', 'θ'], ['the inductor law', 'L'], ['sinusoidal current', '@done:1'], ['Put the current', '@write:2']],
     'The current i slides inside the derivative: the peak current I m, times the sine of omega t plus theta.':
       [['the peak current', 'Im']],
     'The peak current I m does not change with time t, so it is a constant factor and comes out in front of the derivative.':
@@ -82,9 +82,9 @@ export default {
     'The peak current I m moves out in front, next to the inductance L.':
       [['next to the inductance', 'L']],
     'The derivative of omega t plus theta: omega t gives the angular frequency omega, and the phase angle theta is a constant, so it gives 0. What is left is the angular frequency omega.':
-      [['theta is a constant', 'θ'], ['What is left is the angular frequency omega', 'ω']],
+      [['theta is a constant', 'θ'], ['omega', 'ω']],
     'The order of a product does not matter, so put the angular frequency omega in front. The voltage v is the angular frequency omega, times the inductance L, times the peak current I m, times the cosine.':
-      [['put the angular frequency omega in front', 'ω'], ['omega, times the inductance L, times the peak current I m', ['ω', 'L', 'Im']]],
+      [['put the angular frequency omega in front', 'ω'], ['omega, times the inductance L, times the peak current I m', ['ω', 'L']], ['I m', 'Im']],
     'The angular frequency omega moves to the front: omega, times the inductance L, times the peak current I m.':
       [['omega moves', 'ω']],
     'Now with numbers: the inductance L is 0.2 henry, the peak current I m is 5 amperes, the angular frequency omega is 100 radians per second, and the phase angle theta is 0.':
@@ -104,7 +104,7 @@ export default {
     'Now let the current i rise as a ramp instead, 6 milliamps per second for 2 seconds. The area becomes a triangle, and it is again 12 millicoulombs.':
       [['again 12', '12']],
     'Let us do that ramp properly with an integral. The charge q is the integral of the current i from 0 to 2 seconds, with the current i equal to 6 t.':
-      [['the current i equal to 6 t', ['i', '6']], ['The charge q is', '@write:2'], ['from 0 to 2', '@done:2']],
+      [['the current i equal to 6 t', 'i'], ['6', '6'], ['The charge q is', '@write:2'], ['from 0 to 2', '@done:2']],
     '6 t slides into the integral in place of the current i.':
       [['6 t slides', '6']],
     'The antiderivative: raise the power of t by one, to t squared, and divide by the new power, 2. The 6 stays in front.':
@@ -170,7 +170,7 @@ export default {
     'The starting voltage V 0 leaves the left side and drops underneath the target voltage V on the right.':
       [['The starting voltage V 0 leaves', 'V0']],
     'l n and e cancel: l n of e to the x is x. Only the exponent, minus the time t over the time constant tau, is left.':
-      [['minus the time t over the time constant tau', ['t', 'τ']]],
+      [['minus the time t over the time constant tau', 't'], ['tau', 'τ']],
     'Multiply both sides by minus the time constant tau. Minus times minus is plus, and the time constant tau divided by itself is 1, so the time t stands alone.':
       [['t stands alone', 't']],
     'Minus the time constant tau moves to the right, in front of the logarithm.':
@@ -228,7 +228,7 @@ export default {
     'Check: 20 log 10 of 19.95 is 26 decibels again.':
       [['26 decibels again', '26.0']],
     'Right: about 5, about 0.708, and 0.01. Here is a Bode plot. The horizontal axis counts decades of the angular frequency omega; the vertical axis is the gain in decibels, G d B. Flat, minus 3 decibels at the corner frequency omega c, then down 20 decibels every decade.':
-      [['decades of the angular frequency omega', 'ω'], ['the gain in decibels', 'G'], ['minus 3 decibels', '3'], ['at the corner', 'ωc'], ['down 20 decibels', '20']],
+      [['omega', 'ω'], ['the gain in decibels', 'G'], ['minus 3 decibels', '3'], ['at the corner', 'ωc'], ['down 20 decibels', '20']],
     'Move the corner frequency omega c up a decade. The whole curve slides right, but the slope stays minus 20 decibels per decade.':
       [['Move the corner', 'ωc']],
     'Quick check: read a gain G two decades above the corner frequency omega c.':

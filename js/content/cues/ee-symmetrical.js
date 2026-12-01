@@ -16,23 +16,23 @@ export default {
     'Phase a is the reference: its voltage V a is the zero sequence voltage V a 0, plus the positive sequence voltage V a 1, plus the negative sequence voltage V a 2. Phase b gets the same zero sequence voltage V a 0, the positive sequence voltage V a 1 turned by a squared, and the negative sequence voltage V a 2 turned by a. Phase c gets the turns the other way round.':
       [['V a', 'Va'], ['Phase b gets', 'Vb'], ['Phase c gets', 'Vc'], ['Phase a', ['@done:1', '@write:2']], ['V a 1 turned by a squared', '@done']],
     'In matrix form, the vector of phase voltages V a b c is equal to the transformation matrix T s, times the vector of sequence voltages V 0 1 2. Each row of the matrix is one of those three lines.':
-      [['the vector of phase voltages', 'Vabc'], ['the transformation matrix', 'Ts'], ['the vector of sequence voltages', 'V012'], ['In matrix form', '@write'], ['Each row of the matrix', '@done']],
+      [['V a b c', 'Vabc'], ['the transformation matrix', 'Ts'], ['V 0 1 2', 'V012'], ['In matrix form', '@write'], ['Each row of the matrix', '@done']],
     'Where does the one third in the way back come from? Start by adding the three phase equations.':
       [['adding the three phase equations', ['Va', 'Vb', 'Vc']], ['Where does', '@write'], ['Start by adding', ['@done:1', '@write:2']], ['phase equations', '@done']],
     'The three zero sequence voltages V a 0 gather into 3 times V a 0.':
-      [['The three zero sequence voltages', 'Va0']],
+      [['V a 0', 'Va0']],
     'The three positive sequence voltages V a 1 gather, leaving 1 plus a squared plus a in a bracket.':
       [['positive sequence voltages V a 1', 'Va1']],
     'The negative sequence voltages V a 2 gather the same way.':
       [['negative sequence voltages V a 2', 'Va2']],
     'Zero times anything is zero, so only 3 times the zero sequence voltage V a 0 survives.':
-      [['3 times the zero sequence voltage', 'Va0']],
+      [['V a 0', 'Va0']],
     'The 3 leaves the zero sequence voltage V a 0 and goes underneath the sum on the left.':
       [['The 3 leaves', '3']],
     'Read it from right to left: the zero sequence voltage V a 0 is the average of the three phase voltages V a, V b and V c. The same trick, after turning the voltage of phase b, V b, by a and the voltage of phase c, V c, by a squared, gives the positive sequence voltage V a 1.':
       [['the zero sequence voltage V a 0', 'Va0'], ['V b', ['Va', 'Vb', 'Vc']]],
     'Now the lecture example with numbers: the current in phase a, I a, is 1 at 0 degrees, the current in phase b, I b, is 1 at 20 degrees, and the current in phase c, I c, is 1 at 120 degrees, in amperes. The zero sequence current I a 0 comes first.':
-      [['the current in phase a', 'Ia'], ['the current in phase b', 'Ib'], ['the current in phase c', 'Ic'], ['The zero sequence current I a 0', 'Ia0'], ['at 0 degrees', ['@done:1', '@write:2']], ['in amperes', ['@done:2', '@write:3']]],
+      [['I a', 'Ia'], ['I b', 'Ib'], ['I c', 'Ic'], ['The zero sequence current I a 0', 'Ia0'], ['at 0 degrees', ['@done:1', '@write:2']], ['in amperes', ['@done:2', '@write:3']]],
     '1 at 0 degrees drops in for the current in phase a, I a.':
       [['1 at 0 degrees', '1∠ 0']],
     '1 at 20 degrees for the current in phase b, I b.':
@@ -48,13 +48,13 @@ export default {
     'Divide by 3: the zero sequence current I a 0 is 0.626 amperes at 40 degrees.':
       [['the zero sequence current I a 0', 'Ia0'], ['0.626', '0.626∠4']],
     'For the positive sequence current I a 1, the current in phase b, I b, gets multiplied by a, and the current in phase c, I c, by a squared.':
-      [['the current in phase b, I b, gets multiplied by a', 'Ib'], ['the current in phase c, I c, by a squared', 'Ic']],
+      [['I b', 'Ib'], ['I c', 'Ic']],
     'The current in phase a, I a, goes in unchanged.':
-      [['The current in phase a', 'Ia']],
+      [['I a', 'Ia']],
     'The current in phase b, I b, goes in next to its a.':
-      [['The current in phase b', 'Ib']],
+      [['I b', 'Ib']],
     'The current in phase c, I c, goes in next to a squared.':
-      [['The current in phase c', 'Ic']],
+      [['I c', 'Ic']],
     'Multiplying by a adds 120 degrees, so 20 becomes 140. Multiplying by a squared adds 240, so 120 becomes 360, which is the same as 0.':
       [['20 becomes 140', '1∠14'], ['120 becomes 360', '1∠36']],
     'In rectangular form: 1, plus minus 0.766 plus j 0.643, plus 1.':
@@ -64,11 +64,11 @@ export default {
     'Divide by 3: the positive sequence current I a 1 is 0.464 amperes at 27.5 degrees.':
       [['the positive sequence current I a 1', 'Ia1'], ['0.464', '0.464∠27.']],
     'For the negative sequence current I a 2, the a terms swap. The current in phase b, I b, gets a squared, and the current in phase c, I c, gets a.':
-      [['The current in phase b, I b, gets a squared', 'Ib'], ['the current in phase c, I c, gets a', 'Ic']],
+      [['I b', 'Ib'], ['I c', 'Ic']],
     'The current in phase b, I b, goes in next to a squared.':
-      [['The current in phase b', 'Ib']],
+      [['I b', 'Ib']],
     'The current in phase c, I c, goes in next to a.':
-      [['The current in phase c', 'Ic']],
+      [['I c', 'Ic']],
     '20 plus 240 is 260 degrees, and 120 plus 120 is 240 degrees.':
       [['260 degrees', '1∠26'], ['240 degrees', '1∠24']],
     '1 at 260 degrees is minus 0.174 minus j 0.985. 1 at 240 degrees is minus 0.5 minus j 0.866.':
@@ -78,7 +78,7 @@ export default {
     'Divide by 3: the negative sequence current I a 2 is 0.626 amperes at minus 80 degrees.':
       [['the negative sequence current I a 2', 'Ia2'], ['0.626', '0.626∠']],
     'Check: add the three sequence currents of phase a, I a 0, I a 1 and I a 2. The real parts give 1 and the imaginary parts cancel. We are back at the current in phase a, I a, 1 at 0 degrees.':
-      [['I a 1', ['Ia0', 'Ia1', 'Ia2']], ['back at the current in phase a', 'Ia']],
+      [['I a 1', ['Ia0', 'Ia1', 'Ia2']], ['I a, 1', 'Ia']],
     'Here is that check as a picture: the three sequence currents of phase a, I a 0, I a 1 and I a 2, tip to tail. Their sum is the current in phase a, I a. Press Rotate and they spin together.':
       [['the three sequence currents of phase a', ['0.626∠4', '0.464∠27.', '0.626∠']], ['Their sum is the current in phase a', '1∠']],
     'MATLAB does the whole split in one matrix product. Run it: the magnitudes and angles match our hand calculation, and the transformation matrix T s times the result gives the phase currents I a, I b and I c back.':
@@ -90,7 +90,7 @@ export default {
     'Right: only the positive sequence carries power here, the positive sequence voltage V a 1 times the conjugate of the positive sequence current I a 1. The active power P is 3 times 2300 times cos 30 degrees, which is about 5976 watts.':
       [['V a 1', ['Va1', 'Ia1']], ['5976 watts', '5976'], ['3 times 2300', '@write'], ['is about', '@done']],
     'To sum up: the zero sequence voltage V a 0 is the average, and the positive and negative sequence voltages V a 1 and V a 2 are averages after turning phases b and c by a and a squared.':
-      [['the zero sequence voltage V a 0', 'Va0'], ['the positive and negative sequence voltages', ['Va1', 'Va2']], ['sum up', ['@done:1', '@write:2']], ['by a and a squared', '@done']],
+      [['the zero sequence voltage V a 0', 'Va0'], ['the positive and negative sequence voltages', 'Va2'], ['V a 1', 'Va1'], ['sum up', ['@done:1', '@write:2']], ['by a and a squared', '@done']],
   },
   'ee-symmetrical/sequence-impedances': {
     'Now we know how to split currents into sequences. Next question: what impedance does each sequence see? Those are the sequence impedances Z 1, Z 2 and Z 0. A line, a machine and a transformer each answer differently.':
@@ -102,11 +102,11 @@ export default {
     'One fact we will need: since 1 plus a plus a squared is zero, a plus a squared is minus 1.':
       [['zero a plus', '@write'], ['minus 1', '@done']],
     'K V L along phase a: the voltage drop delta V a is its own current I a times the self impedance Z, plus the currents of b and c, I b and I c, times the mutual impedance M.':
-      [['its own current I a times the self impedance Z', ['Ia', 'Z']], ['the currents of b and c, I b and I c, times the mutual impedance M', ['Ib', 'Ic', 'M']], ['phase a', ['@done:1', '@write:2']], ['plus the currents', '@done']],
+      [['its own current I a times the self impedance Z', 'Ia'], ['Z', 'Z'], ['I b', 'Ib'], ['I c', 'Ic'], ['M', 'M'], ['phase a', ['@done:1', '@write:2']], ['plus the currents', '@done']],
     'For positive sequence, the current in phase b, I b, is a squared times the current in phase a, I a. The current in phase c, I c, is a times the current in phase a, I a. Substitute them.':
-      [['the current in phase b, I b, is a squared', 'Ib'], ['The current in phase c, I c, is a times', 'Ic']],
+      [['I b', 'Ib'], ['I c', 'Ic']],
     'Every term ends in the current in phase a, I a. Take the current I a out as a common factor.':
-      [['ends in the current in phase a', 'Ia']],
+      [['I a', 'Ia']],
     'Both mutual terms contain the mutual impedance M. Take the mutual impedance M out too.':
       [['Take the mutual impedance M out', 'M']],
     'a squared plus a is minus 1.':
@@ -114,17 +114,17 @@ export default {
     'Plus the mutual impedance M, times minus 1, is minus the mutual impedance M.':
       [['minus the mutual impedance', 'M']],
     'Divide both sides by the current in phase a, I a. The impedance that positive sequence current sees, the positive sequence impedance Z 1, is the self impedance Z minus the mutual impedance M. Negative sequence gives the same, so the negative sequence impedance Z 2 equals the positive sequence impedance Z 1.':
-      [['the self impedance Z minus the mutual impedance M', ['Z', 'M']], ['equals the positive sequence impedance', 'Z1']],
+      [['the self impedance Z minus the mutual impedance M', 'Z'], ['M', 'M'], ['Z 1', 'Z1']],
     'Zero sequence: all three currents are equal, the same zero sequence current I 0.':
-      [['the same zero sequence current', 'I0']],
+      [['I 0', 'I0']],
     'Take out the zero sequence current I 0.':
       [['the zero sequence current', 'I0']],
     'One mutual impedance M plus another is 2 times the mutual impedance, 2 M.':
       [['2 times', '2']],
     'Divide by the zero sequence current I 0: the zero sequence impedance Z 0 is the self impedance Z plus 2 times the mutual impedance M. The neighbours no longer cancel, they push the same way. That is why the zero sequence impedance Z 0 is so much bigger.':
-      [['the zero sequence impedance Z 0', 'Z0'], ['the self impedance Z plus 2 times the mutual impedance M', ['Z', '2', 'M']]],
+      [['the zero sequence impedance Z 0', 'Z0'], ['the self impedance Z plus 2 times the mutual impedance M', 'Z'], ['2', '2'], ['M', 'M']],
     'With numbers: the self impedance Z is j 1.2 ohms and the mutual impedance M is j 0.4 ohms.':
-      [['the self impedance Z is j 1.2', '1.2'], ['the mutual impedance M is j 0.4', '0.4'], ['the self impedance Z is', ['@done:1', '@write:2']], ['and the mutual impedance M is', ['@done:2', '@write:3']]],
+      [['1.2', '1.2'], ['0.4', '0.4'], ['the self impedance Z is', ['@done:1', '@write:2']], ['and the mutual impedance M is', ['@done:2', '@write:3']]],
     'j 1.2 takes the place of the self impedance Z.':
       [['j 1.2', '1.2']],
     'j 0.4 takes the place of the mutual impedance M.':
@@ -140,7 +140,7 @@ export default {
     'The zero sequence impedance Z 0 is 2.5 times the positive sequence impedance Z 1, right in the typical range of 2 to 3.5.':
       [['The zero sequence impedance', 'Z0'], ['2.5', '2.5'], ['the positive sequence impedance', 'Z1']],
     'Check: the zero sequence impedance Z 0 plus 2 times the positive sequence impedance Z 1, divided by 3, must give back the self impedance Z. It gives j 1.2 ohms.':
-      [['the zero sequence impedance Z 0 plus 2 times the positive sequence impedance Z 1', ['Z0', 'Z1']], ['j 1.2 ohms', '1.2']],
+      [['the zero sequence impedance Z 0 plus 2 times the positive sequence impedance Z 1', 'Z0'], ['Z 1', 'Z1'], ['j 1.2 ohms', '1.2']],
     'Now the synchronous machine. Only the positive network has a source, the internal voltage E a. Negative has just the negative sequence impedance Z 2. Zero has the zero sequence impedance of the winding, Z 0 g, plus 3 times the neutral impedance Z n.':
       [['the positive network', 'fig:positive'], ['a source', 'fig:Ea'], ['just the negative sequence impedance', 'fig:Z₂'], ['the zero sequence impedance of the winding', 'fig:Z₀g'], ['3 times the neutral impedance', 'fig:3Zₙ'], ['Now the synchronous machine', '@draw']],
     'Why 3 times the neutral impedance Z n? K V L from the terminal through the winding impedance Z 0 g and the neutral impedance Z n to ground.':
@@ -148,9 +148,9 @@ export default {
     'The neutral carries all three zero sequence currents I a 0: the neutral current I n is 3 times the zero sequence current I a 0.':
       [['the neutral current I n is 3 times the zero sequence current I a 0', 'In']],
     'Take out minus the zero sequence current I a 0.':
-      [['minus the zero sequence current', 'Ia0']],
+      [['I a 0', 'Ia0']],
     'The bracket is the zero sequence impedance Z 0: the winding impedance Z 0 g plus 3 times the neutral impedance Z n.':
-      [['the zero sequence impedance', 'Z0'], ['the winding impedance Z 0 g plus 3 times the neutral impedance Z n', ['Z0g', 'Zn']]],
+      [['the zero sequence impedance', 'Z0'], ['the winding impedance Z 0 g plus 3 times the neutral impedance Z n', 'Z0g'], ['Z n', 'Zn']],
     'With the winding impedance Z 0 g equal to j 0.05 and the neutral impedance Z n equal to j 0.04 per unit.':
       [['the winding impedance', 'Z0g'], ['the neutral impedance', 'Zn'], ['and the neutral impedance', ['@done:1', '@write:2']], ['per unit', ['@done:2', '@write:3']]],
     'j 0.05 for the winding impedance Z 0 g.':
@@ -164,7 +164,7 @@ export default {
     'Transformers are simpler: the same leakage impedance Z leakage in all three sequences, so the sequence impedances Z 1, Z 2 and Z 0 are all equal. Only the zero sequence path depends on the winding connection. That is the next lesson.':
       [['the same leakage impedance', 'Zleakage'], ['are simpler', ['@done:1', '@write:2']], ['leakage impedance', '@done:2'], ['Only the zero sequence', '@write:3'], ['That is the next', '@done']],
     'Right: the neutral carries 3 times the zero sequence current I a 0, so the single phase zero network needs 3 times the neutral impedance Z n to give the same drop.':
-      [['3 times the zero sequence current', 'Ia0'], ['3 times the neutral impedance', 'Zn']],
+      [['I a 0', 'Ia0'], ['Z n', 'Zn']],
     'Right: the zero sequence current I a 0 is one third of the sum, 0.3 amperes at 30 degrees.':
       [['0.3 amperes', '0.3∠3'], ['Right', '@write'], ['0.3 amperes', '@done']],
     'To sum up the sequence impedances Z 1, Z 2 and Z 0.':
@@ -180,7 +180,7 @@ export default {
     'Yg to delta: the grounded side sees the zero sequence impedance Z 0 down to the reference, and the delta side is open. Delta to delta, or any ungrounded star: open.':
       [['Yg to delta', 'fig:Yg–Δ'], ['Delta to delta', 'fig:Δ–Δ'], ['any ungrounded star', 'fig:Y–Yg'], ['Yg to delta', '@write'], ['any ungrounded star', '@done']],
     'The recipe has three steps. Positive network with the sources E and the positive sequence impedances Z 1. Negative network: same shape with the negative sequence impedances Z 2, no sources. Zero network: machine branches with the zero sequence impedance Z 0 plus 3 times the neutral impedance Z n, and the transformers by the table.':
-      [['3 times the neutral impedance', 'Zn'], ['Positive network', '@write:2'], ['machine branches', '@done']],
+      [['Z n', 'Zn'], ['Positive network', '@write:2'], ['machine branches', '@done']],
     'Here is our example: a generator grounded through a neutral reactance X n, a delta to grounded star step up transformer, a line, a grounded star to delta step down transformer, and an ungrounded motor.':
       [['a generator', 'fig:G'], ['through a neutral reactance', 'fig:Xn'], ['step up transformer', 'fig:T1'], ['a line', 'fig:line'], ['step down transformer', 'fig:T2'], ['an ungrounded motor', 'fig:M'], ['Here is our example', '@draw']],
     'All values must be on one base, 50 megavolt amperes. Remember: the base impedance Z b is the base voltage U b squared, divided by the base power S b.':
@@ -192,13 +192,13 @@ export default {
     'The new base impedance Z b new leaves the right side and goes underneath the left.':
       [['The new base impedance', 'Zbnew']],
     'The new per unit reactance X new crosses to the left side.':
-      [['The new per unit reactance', 'Xnew']],
+      [['X new', 'Xnew']],
     'The old base voltage U old squared, divided by the old base power S old, replaces the old base impedance Z b old.':
-      [['The old base voltage U old squared, divided by the old base power S old', ['Uold', 'Sold']], ['the old base impedance', 'Zbold']],
+      [['The old base voltage U old squared, divided by the old base power S old', 'Uold'], ['S old', 'Sold'], ['the old base impedance', 'Zbold']],
     'The new base voltage U new squared, divided by the new base power S new, replaces the new base impedance Z b new.':
-      [['The new base voltage U new squared, divided by the new base power S new', ['Unew', 'Snew']], ['the new base impedance', 'Zbnew']],
+      [['The new base voltage U new squared, divided by the new base power S new', 'Unew'], ['S new', 'Snew'], ['the new base impedance', 'Zbnew']],
     'Dividing by a fraction means multiplying by its flip. So the new per unit reactance X new is the old per unit reactance X old, times the new base power S new divided by the old base power S old. Then times the ratio of the old base voltage U old to the new base voltage U new, squared.':
-      [['the new per unit reactance X new', 'Xnew'], ['the old per unit reactance', 'Xold'], ['the new base power S new divided by the old base power S old', ['Snew', 'Sold']], ['the old base voltage U old to the new base voltage U new', ['Uold', 'Unew']]],
+      [['X new', 'Xnew'], ['X old', 'Xold'], ['the new base power S new divided by the old base power S old', 'Snew'], ['S old', 'Sold'], ['the old base voltage U old to the new base voltage U new', 'Uold'], ['U new', 'Unew']],
     'The generator: its subtransient reactance X double dash is 0.2 on its own 25 megavolt amperes. Move it to 50 megavolt amperes.':
       [['0.2', '0.2'], ['25 megavolt amperes', '25'], ['50 megavolt amperes', '50'], ['0.2 on its own', ['@done:1', '@write:2']], ['Move it to', ['@done:2', '@write:3']]],
     '0.2 for the old per unit reactance X old.':
@@ -216,7 +216,7 @@ export default {
     'Now the rest of the system. The generator reactances X 2, X 0 and X n all double.':
       [['The generator reactances X 2, X 0 and X n all double', ['0.32', '0.10', '0.08']], ['Now the rest', '@write'], ['The generator reactances', ['@done:1', '@write:2']], ['all double', '@done']],
     'The zero sequence branch of the generator, X G 0, is its zero sequence reactance X 0 plus 3 times the neutral reactance X n: 0.10 plus 0.24, which is 0.34.':
-      [['its zero sequence reactance X 0 plus 3 times the neutral reactance X n', ['X0', 'Xn']], ['0.34', '0.34']],
+      [['its zero sequence reactance X 0 plus 3 times the neutral reactance X n', 'X0'], ['X n', 'Xn'], ['0.34', '0.34']],
     'Transformer 1 is already rated 50 megavolt amperes, so its reactance X T 1 stays 0.10.':
       [['X T 1', 'XT1'], ['0.10', '0.10']],
     'Transformer 2 is rated 25 megavolt amperes, so its reactance X T 2 doubles from 0.08 to 0.16.':
@@ -234,25 +234,25 @@ export default {
     'Right: the grounded side sees the zero sequence impedance Z 0 to the reference, and the delta side is open.':
       [['the zero sequence impedance', 'Z0']],
     'To sum up: one base for everything, 3 times the neutral impedance Z n in the zero network, and the transformer connections decide where zero sequence current I a 0 can flow.':
-      [['3 times the neutral impedance', 'Zn'], ['sum up', ['@done:1', '@write:2']], ['3 times the neutral impedance', '@done']],
+      [['Z n', 'Zn'], ['sum up', ['@done:1', '@write:2']], ['3 times the neutral impedance', '@done']],
   },
   'ee-symmetrical/lg-fault': {
     'Seventy percent of faults are a single line touching ground. This lesson turns everything so far into one formula for that fault current I a.':
-      [['one formula for that fault current', 'Ia'], ['This lesson turns', '@write:2'], ['for that fault current', '@done']],
+      [['I a', 'Ia'], ['This lesson turns', '@write:2'], ['for that fault current', '@done']],
     'Seen from the fault point F, each sequence network is a Thevenin equivalent. Only the positive network has a source, the pre fault voltage E.':
       [['the pre fault voltage E', 'E'], ['each sequence network', '@write:2'], ['Only the positive', '@done']],
     'The fault conditions: the currents in phases b and c, I b and I c, are zero, and phase a sits on the fault impedance Z f.':
-      [['the currents in phases b and c, I b and I c, are zero', ['Ib', 'Ic']], ['the fault impedance', 'Zf'], ['and phase a', ['@done:1', '@write:2']], ['on the fault', '@done']],
+      [['I b', 'Ib'], ['I c', 'Ic'], ['the fault impedance', 'Zf'], ['and phase a', ['@done:1', '@write:2']], ['on the fault', '@done']],
     'Put the current in phase b, I b, equal to zero, and the current in phase c, I c, equal to zero, into the formula for the positive sequence current I a 1.':
-      [['the current in phase b, I b, equal to zero', 'Ib'], ['the current in phase c, I c, equal to zero', 'Ic'], ['the positive sequence current', 'Ia1']],
+      [['I b', 'Ib'], ['I c', 'Ic'], ['the positive sequence current', 'Ia1']],
     'Zero times a is zero, so the positive sequence current I a 1 is one third of the current in phase a, I a.':
       [['the positive sequence current', 'Ia1'], ['of the current in phase a', 'Ia']],
     'The negative and zero sequence currents, I a 2 and I a 0, give exactly the same. All three sequence currents, I a 1, I a 2 and I a 0, are equal, so the three networks must be in series.':
-      [['The negative and zero sequence currents', ['Ia2', 'Ia0']]],
+      [['The negative and zero sequence currents', 'Ia0'], ['I a 2', 'Ia2']],
     'Now the voltage. Phase a voltage V a is the sum of its three sequence voltages, V a 1, V a 2 and V a 0, and it equals the fault impedance Z f times the current in phase a, I a.':
-      [['Phase a voltage', 'Va'], ['V a 2', ['Va1', 'Va2', 'Va0']], ['the fault impedance Z f times the current in phase a', ['Zf', 'Ia']]],
+      [['Phase a voltage', 'Va'], ['V a 2', ['Va1', 'Va2', 'Va0']], ['the fault impedance Z f times the current in phase a', 'Zf'], ['I a', 'Ia']],
     'The current in phase a, I a, is 3 times the positive sequence current I a 1. Substitute it. This is where 3 times the fault impedance Z f comes from.':
-      [['The current in phase a, I a, is', 'Ia'], ['3 times the positive sequence current', 'Ia1'], ['3 times the fault impedance', 'Zf']],
+      [['I a', 'Ia'], ['I a 1', 'Ia1'], ['Z f', 'Zf']],
     'Replace each sequence voltage, V a 1, V a 2 and V a 0, by its Thevenin equivalent.':
       [['V a 2', ['Va1', 'Va2', 'Va0']]],
     'The pre fault voltage E minus the positive sequence impedance Z 1, times the positive sequence current I a 1, replaces the positive sequence voltage V a 1.':
@@ -262,11 +262,11 @@ export default {
     'Minus the zero sequence impedance Z 0, times the positive sequence current I a 1, replaces the zero sequence voltage V a 0.':
       [['the zero sequence voltage', 'Va0']],
     'Every term on the right ends in the positive sequence current I a 1, so take it out.':
-      [['ends in the positive sequence current', 'Ia1']],
+      [['I a 1', 'Ia1']],
     'The bracket leaves the right side and goes underneath the pre fault voltage E.':
-      [['underneath the pre fault voltage', 'E']],
+      [['E', 'E']],
     'Read it from right to left: the positive sequence current I a 1 is equal to the pre fault voltage E, divided by a sum. The sum is the positive, negative and zero sequence impedances Z 1, Z 2 and Z 0, plus 3 times the fault impedance Z f.':
-      [['the positive sequence current I a 1', 'Ia1'], ['the pre fault voltage', 'E'], ['Z 2', ['Z1', 'Z2', 'Z0']], ['3 times the fault impedance', 'Zf']],
+      [['the positive sequence current I a 1', 'Ia1'], ['the pre fault voltage', 'E'], ['Z 2', ['Z1', 'Z2', 'Z0']], ['Z f', 'Zf']],
     'And the fault current I a is three times that.':
       [['the fault current', 'Ia']],
     'Here is the picture: the three networks in series with 3 times the fault impedance Z f, and one current, the positive sequence current I a 1, through all of them.':
@@ -316,10 +316,10 @@ export default {
     'So the fault current I a is about 787 amperes.':
       [['787 amperes', '787']],
     'Check: the three sequence voltages V a 1, V a 2 and V a 0 add up to zero. A bolted fault holds the phase a voltage V a at zero volts.':
-      [['holds the phase a voltage V a', 'Va']],
+      [['V a at', 'Va']],
     'Right: the loop carries the positive sequence current I a 1, but the fault impedance Z f carries three times that, the full current I a.':
-      [['the loop carries the positive sequence current', 'Ia1'], ['the fault impedance', 'Zf']],
+      [['I a 1', 'Ia1'], ['the fault impedance', 'Zf']],
     'To sum up: three Thevenin impedances Z 1, Z 2 and Z 0 in series with 3 times the fault impedance Z f, and the fault current I a is three times the sequence current I a 1.':
-      [['Z 2', ['Z1', 'Z2', 'Z0']], ['3 times the fault impedance', 'Zf'], ['the fault current', 'Ia'], ['the sequence current', ['Ia1', 'Ia2', 'Ia0']], ['sum up', '@done:1'], ['and the fault current', '@done']],
+      [['Z 2', ['Z1', 'Z2', 'Z0']], ['Z f', 'Zf'], ['the fault current', 'Ia'], ['the sequence current', ['Ia1', 'Ia2', 'Ia0']], ['sum up', '@done:1'], ['and the fault current', '@done']],
   },
 };

@@ -8,15 +8,15 @@ export default {
     'The course writes this with the operator a, which is 1 at an angle of 120 degrees. The voltage of phase b, V b, is a squared times the voltage of phase a, V a, and the voltage of phase c, V c, is a times V a. The three sum to zero.':
       [['voltage of phase b', 'Vb'], ['a squared', 'a'], ['voltage of phase c', 'Vc'], ['sum to zero', '0'], ['voltage of phase b', '@write:2'], ['sum to zero', '@done:2']],
     'The voltage between two lines is the difference of two phase voltages. The line-to-line voltage from a to b, V a b, is equal to the voltage of phase a, V a, minus the voltage of phase b, V b. The claim: it is root 3 times bigger and 30 degrees ahead.':
-      [['line-to-line voltage from a to b', 'Vab'], ['equal to the voltage of phase a', 'Va'], ['minus the voltage of phase b', 'Vb'], ['phase voltages', '@write:2'], ['minus the voltage of phase b', '@done:2'], ['The claim', '@write:3'], ['30 degrees ahead', '@done:3']],
+      [['V a b', 'Vab'], ['V a', 'Va'], ['V b', 'Vb'], ['phase voltages', '@write:2'], ['minus the voltage of phase b', '@done:2'], ['The claim', '@write:3'], ['30 degrees ahead', '@done:3']],
     'One tool: 1 at minus 120 degrees is minus 0.5 minus j 0.866 in rectangular form.':
       [['minus 0.5 minus j 0.866', ['0.5', 'j 0.866']], ['1 at minus', '@write'], ['is minus 0.5', '@done']],
     'Start from the line-to-line voltage V a b: the voltage of phase a, V a, minus the voltage of phase b, V b. Insert the two phase voltages.':
       [['line-to-line voltage', 'Vab'], ['Start', '@done:1'], ['line-to-line voltage', '@write:2'], ['phase voltages', '@done:2']],
     'The magnitude V at 0 degrees replaces the voltage of phase a, V a.':
-      [['replaces the voltage of phase a', 'Va']],
+      [['V a', 'Va']],
     'The magnitude V at minus 120 degrees replaces the voltage of phase b, V b.':
-      [['replaces the voltage of phase b', 'Vb']],
+      [['V b', 'Vb']],
     'The magnitude V at minus 120 degrees becomes minus 0.5 V minus j 0.866 V, in brackets.':
       [['minus 0.5 V minus j 0.866', ['0.5', 'j 0.866']]],
     'The magnitude V plus 0.5 V is 1.5 V. So the line-to-line voltage V a b is 1.5 V plus j 0.866 V.':
@@ -48,19 +48,19 @@ export default {
   },
   'ee-three-phase/three-phase-power': {
     'A single-phase load takes power in pulses, twice per cycle. A large motor fed like that would shake. Three-phase removes the pulsation completely, and gives one formula for the power P.':
-      [['one formula for the power', 'P'], ['would shake', '@write:2'], ['removes', '@done:2'], ['the power', '@done:3']],
+      [['P', 'P'], ['would shake', '@write:2'], ['removes', '@done:2'], ['the power', '@done:3']],
     'Here is the power of each phase, p a, p b and p c, each pulsing at twice the frequency, and in the fourth colour their total. The total is a flat line.':
       [['p b', ['pa', 'pb', 'pc']]],
     'Make the angle phi bigger: each phase pulses more, but the total stays flat. It only gets lower, three times cos phi.':
       [['angle phi', 'φ']],
     'Each phase gives the phase voltage U P, times the phase current I P, times cos phi. The total power P is three times that. In line quantities it becomes root 3 times the line voltage U, times the line current I, times cos phi, for star and for delta.':
-      [['phase voltage U P times the phase current I P', ['UP', 'IP']], ['the line voltage U times the line current I', 'U I'], ['Each phase', '@done:1'], ['gives', '@write:2'], ['three times', '@done:2']],
+      [['phase voltage U P times the phase current I P', 'UP'], ['I P', 'IP'], ['the line voltage U times the line current I', 'U I'], ['Each phase', '@done:1'], ['gives', '@write:2'], ['three times', '@done:2']],
     'Let us derive it for star. In star the phase voltage U P is the line voltage U over root 3, and the phase current I P is the line current I.':
       [['the phase voltage', 'UP'], ['the phase current', 'IP'], ['for star', '@done:1'], ['In star', '@write:2'], ['line current', '@done:2']],
     'The line voltage U over root 3 takes the place of the phase voltage U P.':
-      [['The line voltage U over root 3', 'U'], ['place of the phase voltage', 'UP']],
+      [['The line voltage U over root 3', 'U'], ['U P', 'UP']],
     'The line current I takes the place of the phase current I P.':
-      [['The line current I takes', 'I'], ['place of the phase current', 'IP']],
+      [['The line current I takes', 'I'], ['I P', 'IP']],
     'So the power P is root 3 times the line voltage U, times the line current I, times cos phi. In delta, each phase sees the line voltage U and carries the line current I over root 3, and the product is the same.':
       [['So the power P is', 'P']],
     'Now use it backwards: a 400 volt motor takes 30 kilowatts at a power factor cos phi of 0.866. What line current I?':
@@ -70,7 +70,7 @@ export default {
     '400 volts replaces the line voltage U.':
       [['400 volts', '400'], ['replaces the line voltage U', 'U']],
     'And 0.866 replaces the power factor, cos phi.':
-      [['0.866', '0.866'], ['replaces the power factor', 'φ']],
+      [['0.866', '0.866'], ['phi', 'φ']],
     'Root 3 times 0.866 is 1.5, and 1.5 times 400 is 600.':
       [['is 600', '600']],
     'Divide both sides by 600, to leave the line current I alone.':
@@ -140,7 +140,7 @@ export default {
     'Next problem: nameplates give per-unit values on the device\'s own rating. We need them on the system base. That is the change of base.':
       [['That is the change', '@done:2']],
     'The old base voltage U old squared, over the old base power S old, replaces the old base impedance Z base old: now we have the real ohms, Z ohm.':
-      [['old base voltage U old squared', 'Uold'], ['over the old base power', 'Sold'], ['replaces the old base impedance', 'Zbaseold'], ['real ohms', 'ZΩ']],
+      [['old base voltage U old squared', 'Uold'], ['S old', 'Sold'], ['replaces the old base impedance', 'Zbaseold'], ['real ohms', 'ZΩ']],
     'The new per-unit value Z pu new is those ohms, Z ohm, over the new base impedance Z base new.':
       [['new per-unit value', 'Zpunew'], ['those ohms', 'ZΩ'], ['new base impedance', 'Zbasenew']],
     'The ohms Z ohm go on top: the old per-unit value Z pu old, times the old base voltage U old squared, over the old base power S old.':
@@ -192,7 +192,7 @@ export default {
     'Here is the one-line diagram: two generators on bus 1, a step-up transformer, a 66 kilovolt line, a step-down transformer, and an induction motor at the P C C.':
       [['two generators', ['fig:G150MVA11kV15%', 'fig:G225MVA11kV15%']], ['step-up transformer', 'fig:T1100MVA'], ['step-down transformer', 'fig:T250MVA'], ['induction motor', 'fig:M'], ['P C C', 'fig:PCC'], ['Here is', '@draw']],
     'Each element has a simple per-unit model. Generators and transformers are reactances: j times their per-unit reactance x. The line is its reactance X in ohms, over the zone base impedance Z base, and the motor is a constant impedance: a resistance R plus j times a reactance X.':
-      [['j times their per-unit reactance x', 'j x'], ['zone base', 'Zbase'], ['resistance R plus j times a reactance X', ['R', 'X']], ['Generators and', '@write:2'], ['resistance R plus j times a reactance X', '@done:2']],
+      [['j times their per-unit reactance x', 'j x'], ['zone base', 'Zbase'], ['resistance R plus j times a reactance X', 'R'], ['X', 'X'], ['Generators and', '@write:2'], ['resistance R plus j times a reactance X', '@done:2']],
     'For the motor, we get the magnitude of the impedance Z from its rating, the reactance X from its percent reactance x, and the resistance R from the impedance triangle: resistance R along the bottom, reactance X up the side, and the magnitude of Z as the long side.':
       [['resistance R along the bottom', 'fig:R'], ['reactance X up the side', 'fig:X'], ['the magnitude of Z as', 'fig:|Z|'], ['the impedance triangle', '@draw']],
     'Pythagoras gives the triangle formula. Square both sides of it first.':
@@ -208,7 +208,7 @@ export default {
     'Its reactance X is 20 percent of that: 0.8 ohms.':
       [['Its reactance', 'X'], ['0.8 ohms', '0.8']],
     '4 ohms replaces the magnitude of the impedance Z.':
-      [['4 ohms', '4'], ['the magnitude of the impedance Z', 'Z']],
+      [['4 ohms', '4'], ['Z', 'Z']],
     '0.8 ohms replaces the reactance X.':
       [['0.8 ohms', '0.8'], ['replaces the reactance X', 'X']],
     '16 minus 0.64 is 15.36, and its square root is 3.919 ohms.':
@@ -246,7 +246,7 @@ export default {
     'Check with product over sum: the same 0.676 at 78.44 degrees.':
       [['product over sum', ['Zsrc', 'ZM']]],
     'One more model from lecture 2: how loads react to voltage. The power P is equal to the reference power P 0, times the voltage V over the reference voltage V 0, to the power N. The exponent N is 2 for a constant impedance, 1 for a constant current, and 0 for a constant power.':
-      [['The power P is equal', 'P'], ['the reference power', 'P0'], ['the voltage V over the reference voltage V 0', ['V', 'V0']], ['how loads', '@write'], ['The power P is equal', '@write:2'], ['to the power', '@done:2'], ['N is 2', '@write:3'], ['constant power', '@done:3']],
+      [['The power P is equal', 'P'], ['the reference power', 'P0'], ['the voltage V over the reference voltage V 0', 'V'], ['V 0', 'V0'], ['how loads', '@write'], ['The power P is equal', '@write:2'], ['to the power', '@done:2'], ['N is 2', '@write:3'], ['constant power', '@done:3']],
     'A 10 megawatt constant-impedance load, with the exponent N equal to 2, at a voltage V of 0.95 per unit.':
       [['unit', '@done:1']],
     '10 megawatts replaces the reference power P 0.':
@@ -264,6 +264,6 @@ export default {
     'Right: the exponent N is 1, so 4 times 1.05, 4.2 megawatts.':
       [['the exponent N is 1', 'N']],
     'To sum up: every element in per unit on the right zone base impedance Z base, motors as a resistance R M plus j times a reactance X, series adds, parallel adds as admittances.':
-      [['right zone base', 'Zbase'], ['a resistance R M plus j times a reactance X', ['RM', 'X']], ['as admittances', 'YTh'], ['To sum up', '@done:1'], ['every element', '@write:2'], ['motors as', '@done:2']],
+      [['right zone base', 'Zbase'], ['a resistance R M plus j times a reactance X', 'RM'], ['X', 'X'], ['as admittances', 'YTh'], ['To sum up', '@done:1'], ['every element', '@write:2'], ['motors as', '@done:2']],
   },
 };
