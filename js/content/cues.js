@@ -21,5 +21,21 @@ import ee_thevenin from './cues/ee-thevenin.js';
 import ee_three_phase from './cues/ee-three-phase.js';
 import ee_transfer from './cues/ee-transfer.js';
 import ee_transformer from './cues/ee-transformer.js';
+import pe_foundations_a from './cues/pe-foundations-a.js';
+import pe_foundations_b from './cues/pe-foundations-b.js';
+import pe_l1 from './cues/pe-l1.js';
+import pe_l2_components from './cues/pe-l2-components.js';
+import pe_l2_kirchhoff from './cues/pe-l2-kirchhoff.js';
+import pe_l2_transients from './cues/pe-l2-transients.js';
+import pe_l3 from './cues/pe-l3.js';
+import pe_l4 from './cues/pe-l4.js';
+import pe_l5 from './cues/pe-l5.js';
+import pe_l6 from './cues/pe-l6.js';
+import pe_l7 from './cues/pe-l7.js';
+import pe_l8 from './cues/pe-l8.js';
+import pe_system from './cues/pe-system.js';
+import pe_exam from './cues/pe-exam.js';
+import pe_practice from './cues/pe-practice.js';
 
-export default Object.assign({}, ee_foundations_a, ee_foundations_b, ee_ac_power, ee_control, ee_distribution, ee_intro, ee_nodal, ee_phasors, ee_symmetrical, ee_sync_machine, ee_thevenin, ee_three_phase, ee_transfer, ee_transformer);
+export default Object.assign({}, ee_foundations_a, ee_foundations_b, ee_ac_power, ee_control, ee_distribution, ee_intro, ee_nodal, ee_phasors, ee_symmetrical, ee_sync_machine, ee_thevenin, ee_three_phase, ee_transfer, ee_transformer,
+  pe_foundations_a, pe_foundations_b, pe_l1, pe_l2_components, pe_l2_kirchhoff, pe_l2_transients, pe_l3, pe_l4, pe_l5, pe_l6, pe_l7, pe_l8, pe_system, pe_exam, pe_practice);

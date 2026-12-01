@@ -44,6 +44,12 @@ import pe04 from './pe/04-kirchhoff.js';
 import pe05 from './pe/05-semiconductors.js';
 import pe06 from './pe/06-converters.js';
 import pe07 from './pe/07-practice.js';
+import pe08 from './pe/08-ac-dc.js';
+import pe09 from './pe/09-dc-ac.js';
+import pe10 from './pe/10-fourier.js';
+import pe11 from './pe/11-modulation.js';
+import pe12 from './pe/12-system.js';
+import peF from './pe/00-foundations.js';
 
 export const COURSES = [
   {
@@ -63,9 +69,9 @@ export const COURSES = [
   {
     id: 'pe',
     title: 'Power Electronics',
-    subtitle: 'PE1 Mini Exam 1: lectures 1–4',
-    description: 'Preparation for Mini Exam 1 of Power Electronics 1: conversion types, circuit laws and components, RC/RL transients, KCL/KVL with bridge circuits, power semiconductors, and buck and boost converters. Every derivation is shown step by step with the moving terms traced, then applied with real numbers.',
-    tutorScope: 'introductory power electronics (lectures 1–4 of PE1): conversion types, components, RC/RL transients, KCL/KVL incl. bridge circuits, power semiconductors (diode, BJT, SCR, MOSFET, IGBT, SiC/GaN), buck and boost DC-DC converters with volt-second and amp-second balance',
+    subtitle: 'EE.PEE.210 Power Electronics 1: lectures 1–8',
+    description: 'Power Electronics 1 following lectures 1–8 and exercises 1–6: conversion schemes, circuit laws and components, RC/RL transients, KCL/KVL, power semiconductors, DC-DC buck and boost converters, AC-DC rectifiers, DC-AC inverters, Fourier analysis and harmonics, PWM and control, and a converter system design. Every lesson is a hand-drawn lecture; every derivation is shown step by step and then applied with real numbers.',
+    tutorScope: 'the course EE.PEE.210 Power Electronics 1 (Tampere University, lectures 1–8): conversion types, components, Ampère and Faraday, RC/RL charging and discharging, KCL/KVL incl. diode and bridge circuits, power semiconductors (PN, Schottky, PIN diodes, BJT, SCR, MOSFET, IGBT, SiC/GaN), buck and boost DC-DC converters with volt-second and amp-second balance, single- and three-phase diode and thyristor rectifiers (conduction states, capacitor filter and ripple, average voltage and power, firing angle), half- and full-bridge and three-phase two- and three-level inverters, Fourier series, harmonic spectra and THD, the Fourier transform and DFT, PWM, sinusoidal PWM and modulation index, bipolar and unipolar switching, space-vector PWM, open and closed loop P/PI/PID control, and sizing a battery/PV backup power system',
   },
 ];
 
@@ -81,16 +87,18 @@ export const PARTS = [
   { course: 'ee', id: 'ee-grid', title: 'The power system', desc: 'Lectures 2–3 · Exercises 2–3: three-phase systems, per-unit values, transformers, nodal analysis, synchronous machines.', hw: '' },
   { course: 'ee', id: 'ee-faults', title: 'Unbalance, distribution & faults', desc: 'Lectures 4–5 · Exercises 4–5: symmetrical components, sequence networks, voltage drop, radial load flow and fault currents.', hw: '' },
   { course: 'ee', id: 'ee-dynamics', title: 'Dynamics & control', desc: 'Lecture 6 · Exercise 6: transfer functions, step responses, second-order systems, feedback and PID control.', hw: '' },
-  { course: 'pe', id: 'pe-prep', title: 'Exam prep', desc: 'Exam format, negative marking, the formula sheet and the math toolkit.', hw: '' },
-  { course: 'pe', id: 'pe-basics', title: 'Lectures 1–2', desc: 'Fundamentals, circuit laws and components, RC/RL transients, KCL/KVL and bridges.', hw: '' },
-  { course: 'pe', id: 'pe-devices', title: 'Lectures 3–4', desc: 'Power semiconductors and DC-DC converters.', hw: '' },
-  { course: 'pe', id: 'pe-practice', title: 'Practice', desc: 'Mini Exam 1 practice: problems, blanks, drawing, theory and quiz.', hw: '' },
+  { course: 'pe', id: 'pe-start', title: 'Before you start', desc: 'Chapter 0: rearranging formulas and units, exponentials and time constants, slopes and areas (averages of waveforms), sine waves and RMS, sums of sines.', hw: '' },
+  { course: 'pe', id: 'pe-basics', title: 'Fundamentals & circuits', desc: 'Lectures 1–2 · Exercise 1: conversion schemes, circuit laws and components, KCL/KVL with diodes and bridges, RC and RL transients.', hw: '' },
+  { course: 'pe', id: 'pe-devices', title: 'Semiconductors & DC-DC', desc: 'Lectures 3–4 · Exercises 2–3: power semiconductor devices, buck and boost converters.', hw: '' },
+  { course: 'pe', id: 'pe-ac', title: 'Rectifiers & inverters', desc: 'Lectures 5–6 · Exercises 4–5: AC-DC diode and thyristor rectifiers, DC-AC two-level, three-level and multilevel inverters.', hw: '' },
+  { course: 'pe', id: 'pe-control', title: 'Harmonics, modulation & control', desc: 'Lectures 7–8 · Exercises 5–6: Fourier series and THD, PWM and SPWM, control loops, and a backup power system design.', hw: '' },
+  { course: 'pe', id: 'pe-prep', title: 'Exam prep & practice', desc: 'Mini exam format, negative marking, the formula sheet, and practice problems, blanks, drawing and quiz.', hw: '' },
 ];
 
 const calculus = [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22].map((m) => ({ ...m, course: 'calculus' }));
 const ee = [ee00, ee01, ee02, ee03, ee04, ee05, ee06, ee07, ee08, ee09, ee10, ee11, ee12].map((m) => ({ ...m, course: 'ee' }));
 
-const pe = [pe00, pe01, pe02, pe03, pe04, pe05, pe06, pe07].map((m) => ({ ...m, course: 'pe' }));
+const pe = [peF, pe01, pe02, pe04, pe03, pe05, pe06, pe08, pe09, pe10, pe11, pe12, pe00, pe07].map((m) => ({ ...m, course: 'pe' }));
 
 export const MODULES = [...calculus, ...ee, ...pe];
 
