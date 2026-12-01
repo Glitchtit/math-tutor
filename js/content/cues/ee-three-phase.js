@@ -5,7 +5,7 @@ export default {
       [['how the voltage', '@write:2'], ['one phase', '@done:2']],
     'A generator has three identical coils, 120 degrees apart. Each produces a sinusoid of the same size; the three are shifted by 120 degrees.':
       [['the three are shifted', ['Va', 'Vb', 'Vc']], ['three identical coils', '@write:2'], ['Each produces', '@done:2']],
-    'The course writes this with the operator a, which is 1 at an angle of 120 degrees. The voltage of phase b is a squared times the voltage of phase a, and the voltage of phase c is a times it. The three sum to zero.':
+    'The course writes this with the operator a, which is 1 at an angle of 120 degrees. The voltage of phase b is a squared times the voltage of phase a, and the voltage of phase c is a times the voltage of phase a. The three sum to zero.':
       [['voltage of phase b', 'Vb'], ['a squared', 'a'], ['voltage of phase c', 'Vc'], ['sum to zero', '0'], ['voltage of phase b', '@write:2'], ['sum to zero', '@done:2']],
     'The voltage between two lines is the difference of two phase voltages. The line-to-line voltage from a to b is equal to the voltage of phase a, minus the voltage of phase b. The claim: it is root 3 times bigger and 30 degrees ahead.':
       [['line-to-line voltage from a to b', 'Vab'], ['equal to the voltage of phase a', 'Va'], ['minus the voltage of phase b', 'Vb'], ['phase voltages', '@write:2'], ['minus the voltage of phase b', '@done:2'], ['The claim', '@write:3'], ['30 degrees ahead', '@done:3']],
