@@ -10,6 +10,7 @@ test('ttsId matches node sha256 of voice + newline + text', async () => {
 test('a lone v before a full stop is spelled out (TTS reads "v." as versus), and the id follows the speech', async () => {
   assert.equal(spoken('arrives as plus v. Then V. And d v.'), 'arrives as plus vee. Then vee. And d vee.');
   assert.equal(spoken('v_C stays, 5 V/m, dv. and over. stay'), 'v_C stays, 5 V/m, dv. and over. stay');
+  assert.equal(spoken('slides right by c. Now c, C. and etc. stay'), 'slides right by cee. Now c, C. and etc. stay');
   assert.equal(await ttsId('x', 'plus v.'), await ttsId('x', 'plus vee.'));
 });
 
