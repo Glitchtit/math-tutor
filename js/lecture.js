@@ -114,12 +114,21 @@ export function mountLecture(container, lesson, ctx) {
       if (OPEN_ENDED.has(block.type)) el.appendChild(h('div', { class: 'row lec-continue' }, h('button', { class: 'btn btn-small', type: 'button', onclick: (e) => { e.currentTarget.disabled = true; el.dispatchEvent(new CustomEvent('block:done', { bubbles: true })); } }, 'Continue the lecture ▶')));
     }
     if (beat.write) { const parts = writeOnBoard(beat, i, silent); if (!silent) ink.push(...parts); }
+    fitWide(items[i]);
     writers[i] = ink.length ? prepareWrite(ink, { words: true }) : null;
     if (!silent && items[i]) focusBeat(i); // after a wipe the item exists only now: mark it current here
     if (beat.step !== undefined && lastSteps) { if (narrate) { await new Promise((r) => requestAnimationFrame(r)); focusBeat(i); } await advance(lastSteps, beat.step, silent, narrate?.onMove, narrate?.beforeStep); }
     else if (narrate) await narrate.beforeStep();
     if (beat.set && lastWidget) await setSliders(lastWidget, beat.set, silent);
     else if (!silent && block?.type === 'widget') await autoAnimate(items[i]);
+  }
+
+  // a formula wider than the board is scaled down to fit (no scrollbar); before writing, which measures the glyphs
+  function fitWide(item) {
+    for (const d of item?.querySelectorAll('.katex-display') || []) {
+      const k = d.firstElementChild, over = d.scrollWidth / d.clientWidth;
+      if (k && over > 1) k.style.fontSize = `${parseFloat(getComputedStyle(k).fontSize) / over * 0.97}px`;
+    }
   }
 
   // a new section: the old board is wiped away (it stays reachable under "Earlier boards")
