@@ -9,39 +9,39 @@ export default {
       [['micro is', 'μ'], ['milli', 'm'], ['kilo a thousand', 'k'], ['mega', 'M']],
     'Here is an example: a 2 kilo-ohm resistor and a 50 microfarad capacitor. First turn the prefixes into powers of ten.':
       [['a 50 microfarad', '@done:1'], ['First turn', '@done:2'], ['the prefixes', '@write:3'], ['powers of ten', '@done:3']],
-    'The k becomes 10 to the 3, a thousand.':
-      [['The k', 'k']],
-    'And the mu becomes 10 to the minus 6, a millionth.':
-      [['the mu', 'μ']],
-    'Their time constant, tau, is R times C. Substitute both values.':
-      [['tau', 'τ'], ['R times C', ['R', 'C']]],
-    '2 times 10 to the 3 takes the place of R.':
+    'The kilo becomes 10 to the 3, a thousand.':
+      [['The kilo', 'k']],
+    'And the micro becomes 10 to the minus 6, a millionth.':
+      [['the micro', 'μ']],
+    'Their time constant tau is the resistance R times the capacitance C. Substitute both values.':
+      [['tau', 'τ'], ['resistance R times the capacitance C', ['R', 'C']]],
+    '2 times 10 to the 3 takes the place of the resistance.':
       [['2 times', '2']],
-    'And 50 times 10 to the minus 6 takes the place of C.':
+    'And 50 times 10 to the minus 6 takes the place of the capacitance.':
       [['50 times', '50']],
     'The 50 slides over next to the 2.':
       [['The 50', '50'], ['the 2', '2']],
     'The plain numbers: 2 times 50 is 100.':
       [['2 times 50', ['2', '50']], ['is 100', '100']],
-    '10 to the minus 3 is a thousandth, and 100 thousandths is 0.1. Ohms times farads gives seconds, so tau is 0.1 seconds.':
-      [['100 thousandths', '100'], ['is 0.1', '0.1'], ['so tau', 'τ']],
+    '10 to the minus 3 is a thousandth, and 100 thousandths is 0.1. Ohms times farads gives seconds, so the time constant is 0.1 seconds.':
+      [['100 thousandths', '100'], ['is 0.1', '0.1'], ['so the time constant', 'τ']],
     'Your turn. A 3 kilo-ohm resistor and a 20 microfarad capacitor. Same recipe: prefixes first, one step at a time.':
       [['3 kilo-ohm', '3'], ['20 microfarad', '20']],
     'Well done: 60 thousandths of a second. Now the most important skill of this lesson, rearranging a formula. The one rule: do the same operation to both sides. Start with power equals voltage times current, and get the current alone.':
       [['rearranging a formula', '@write'], ['The one rule', '@done:1'], ['Start with power', '@write:2'], ['times current', '@done:2'], ['get the current alone', 'I']],
-    'The current is multiplied by V, so divide both sides by V.':
-      [['The current', 'I'], ['multiplied by V', 'V']],
-    'On the right, V over V is 1, and 1 times I is just I.':
-      [['V over V', 'V'], ['just I', 'I']],
-    'Read it from right to left: the current is power over voltage.':
-      [['the current', 'I'], ['power over voltage', ['P', 'V']]],
-    'I crosses to the left side. So I equals P over V.':
-      [['I crosses', 'I']],
+    'The current is multiplied by the voltage, so divide both sides by the voltage.':
+      [['The current', 'I'], ['multiplied by the voltage', 'V']],
+    'On the right, the voltage divided by the voltage is 1, and 1 times the current is just the current.':
+      [['the voltage divided by the voltage', 'V'], ['just the current', 'I']],
+    'Read it from right to left: the current is equal to the power divided by the voltage.':
+      [['the current', 'I'], ['the power divided by the voltage', ['P', 'V']]],
+    'The current crosses to the left side. So the current is equal to the power divided by the voltage.':
+      [['The current crosses', 'I']],
     'Now the heater: 1150 watts at 230 volts.':
       [['Now the heater', '@write'], ['230 volts', '@done']],
-    '1150 drops into the place of P.':
+    '1150 drops into the place of the power.':
       [['1150 drops', '1150']],
-    'And 230 drops into the place of V.':
+    'And 230 drops into the place of the voltage.':
       [['230 drops', '230']],
     '1150 divided by 230 is 5. A watt per volt is an ampere, so the heater draws 5 amps.':
       [['1150 divided by 230', ['1150', '230']], ['is 5', '5']],
@@ -49,29 +49,29 @@ export default {
       [['230 volts times 5 amps', ['230', '5']], ['is 1150 watts', '1150'], ['the rated power', '✓']],
     'Your turn. Energy equals power times time: rearrange it for the time, then put in a 2 kilowatt heater that used 1.5 kilowatt hours.':
       [['Energy equals', 'E'], ['for the time', 't'], ['a 2 kilowatt', '2'], ['1.5 kilowatt', '1.5']],
-    'Right: 45 minutes. Now the harder one: power equals V squared over R. We want R, but it sits under the fraction bar.':
-      [['the harder one', '@done:1'], ['power equals', '@write:2'], ['We want R', '@done:2'], ['under the fraction bar', 'R']],
-    'R divides V squared, and dividing is undone by multiplying. So multiply both sides by R.':
-      [['R divides', 'R']],
-    'On the right, divided by R and then multiplied by R is 1. Only V squared is left.':
-      [['Only V squared', 'V']],
-    'Now R is multiplied by P. Divide both sides by P.':
-      [['Now R', 'R'], ['Divide both sides by P', 'P']],
-    'P over P is 1. So R equals V squared over P.':
-      [['P over P', 'P'], ['So R equals', 'R']],
-    'For the voltage, go back to P R equals V squared, and read it from right to left.':
+    'Right: 45 minutes. Now the harder one: the power is equal to the voltage squared, divided by the resistance. We want the resistance, but it sits under the fraction bar.':
+      [['the harder one', '@done:1'], ['the power is equal', '@write:2'], ['We want the resistance', '@done:2'], ['under the fraction bar', 'R']],
+    'The resistance divides the voltage squared, and dividing is undone by multiplying. So multiply both sides by the resistance.':
+      [['The resistance divides', 'R']],
+    'On the right, divided by the resistance and then multiplied by the resistance is 1. Only the voltage squared is left.':
+      [['Only the voltage squared', 'V']],
+    'Now the resistance is multiplied by the power. Divide both sides by the power.':
+      [['Now the resistance', 'R'], ['Divide both sides by the power', 'P']],
+    'The power divided by the power is 1. So the resistance is equal to the voltage squared, divided by the power.':
+      [['The power divided by the power', 'P'], ['So the resistance is equal', 'R']],
+    'For the voltage, go back to this: the power times the resistance is equal to the voltage squared. Read it from right to left.':
       [['For the voltage', 'V']],
-    'V squared crosses to the left side.':
-      [['V squared crosses', 'V']],
-    'V is squared, and a square is undone by a square root. Take the square root of both sides.':
-      [['V is squared', 'V']],
-    'The square root of V squared is V. We keep the positive root, because a voltage size is positive. So V equals the square root of P R.':
-      [['square root of V squared', 'V'], ['root of P R', ['P', 'R']]],
-    'Now the heater again: 230 volts, 1150 watts. Put them into R equals V squared over P.':
-      [['1150 watts', '@done:1'], ['Put them into', '@done:2'], ['over P', '@done:3']],
-    '230 takes the place of V.':
+    'The voltage squared crosses to the left side.':
+      [['voltage squared crosses', 'V']],
+    'The voltage is squared, and a square is undone by a square root. Take the square root of both sides.':
+      [['The voltage is squared', 'V']],
+    'The square root of the voltage squared is the voltage. We keep the positive root, because a voltage size is positive. So the voltage is equal to the square root of the power times the resistance.':
+      [['square root of the voltage squared', 'V'], ['root of the power times the resistance', ['P', 'R']]],
+    'Now the heater again: 230 volts, 1150 watts. Put them into the formula: the resistance is equal to the voltage squared, divided by the power.':
+      [['1150 watts', '@done:1'], ['Put them into', '@done:2'], ['divided by the power', '@done:3']],
+    '230 takes the place of the voltage.':
       [['230 takes', '230']],
-    'And 1150 takes the place of P.':
+    'And 1150 takes the place of the power.':
       [['1150 takes', '1150']],
     'Square first: 230 squared is 52900.':
       [['230 squared', '230'], ['is 52900', '52 900']],
@@ -79,10 +79,10 @@ export default {
       [['52900 divided by 1150', ['52 900', '1150']], ['is 46', '46'], ['46 ohms', 'Ω']],
     'Check with the other formula: the square root of 1150 times 46 is the square root of 52900, which is 230 volts. Both agree.':
       [['root of 1150 times 46', ['1150', '46']], ['which is 230 volts', '230'], ['Both agree', '✓']],
-    'Your turn: power equals I squared R, solved for the current. Two operations, one at a time.':
-      [['power equals I squared R', 'P'], ['for the current', 'I']],
-    'Exactly: divide by R, then take the square root, and the current is 2 amps. One last habit: check the units. Put them into R equals V squared over P, use a watt equals a volt times an ampere, and you get ohms.':
-      [['check the units', '@write'], ['Put them', '@done:1'], ['R equals', '@write:2'], ['you get ohms', '@done:2'], ['a watt equals', 'W'], ['ohms', 'Ω']],
+    'Your turn: the power is equal to the current squared, times the resistance. Solve it for the current: two operations, one at a time.':
+      [['the power is equal', 'P'], ['for the current', 'I']],
+    'Exactly: divide by the resistance, then take the square root, and the current is 2 amps. One last habit: check the units. Put them into the formula for the resistance: the voltage squared, divided by the power. Use a watt equals a volt times an ampere, and you get ohms.':
+      [['check the units', '@write'], ['Put them', '@done:1'], ['formula for the resistance', '@write:2'], ['you get ohms', '@done:2'], ['a watt equals', 'W'], ['ohms', 'Ω']],
     'Right: that formula gives amperes, so it is the current, not the voltage. To sum up: prefixes to powers of ten, one operation on both sides per line, and a units check at the end.':
       [['To sum up', '@done:2'], ['prefixes to powers', '@write:3'], ['at the end', '@done:3']],
   },
@@ -149,17 +149,17 @@ export default {
       [['cosine of 126.87', '126.8 7'], ['is minus 3', '− 3'], ['the sine is 4', '4'], ['That is our arrow', '✓']],
     'Your turn: an arrow to x equals minus 8, y equals 6. Length, calculator angle, then the correction.':
       [['x equals minus 8', '− 8'], ['y equals 6', '6']],
-    'Right: 143.13 degrees. Now let an arrow of length V m turn steadily, and its shadow is an AC voltage, V m times the cosine of omega t plus theta. V m is the peak. Watch the phase angle theta grow: the wave slides to the left, earlier in time.':
-      [['length V m', 'Vm'], ['of omega', 'ω'], ['V m is the peak', 'Vm'], ['phase angle theta', 'θ']],
+    'Right: 143.13 degrees. Now let an arrow as long as the peak voltage V m turn steadily, and its shadow is an AC voltage. It is the peak voltage times the cosine of the angular frequency omega times the time, plus the phase angle. The peak voltage is the top of the wave. Watch the phase angle theta grow: the wave slides to the left, earlier in time.':
+      [['peak voltage V m', 'Vm'], ['angular frequency omega', 'ω'], ['The peak voltage is the top', 'Vm'], ['phase angle theta', 'θ']],
     'The mains is 230 volts r m s. The r m s value is the peak divided by root 2, so the peak is root 2 times 230.':
       [['The r m s value', '@done:1'], ['divided by', '@done:2'], ['so the peak', '@write:3'], ['times 230', '@done:3']],
-    '230 takes the place of V r m s.':
+    '230 takes the place of the r m s voltage.':
       [['230 takes', '230']],
     'That is 325 volts: the mains swings between plus and minus 325 volts.':
       [['325 volts', '325.3']],
-    'The angle turns 2 pi radians every cycle, and there are 50 cycles per second, so omega is 2 pi times 50.':
-      [['so omega', 'ω']],
-    '50 hertz takes the place of f.':
+    'The angle turns 2 pi radians every cycle, and there are 50 cycles per second, so the angular frequency omega is 2 pi times 50.':
+      [['so the angular frequency omega', 'ω']],
+    '50 hertz takes the place of the frequency.':
       [['50 hertz', '50']],
     '2 pi times 50 is 100 pi, about 314 radians per second.':
       [['about 314', '314.16']],
@@ -173,7 +173,7 @@ export default {
       [['115 volts', '115'], ['400 hertz', '400']],
     'Right: the period is only 2.5 milliseconds. Last idea: leading and lagging. Here a voltage and a current at the same frequency. As the current falls behind in phase, its peaks come later: the current lags the voltage. The wave that peaks first leads.':
       [['a voltage and', 'v'], ['a current at', 'i'], ['falls behind in phase', 'θi']],
-    'Right: the voltage angle minus the current angle is minus 35 degrees, so the current leads. To sum up: convert angles with pi over 180, find length and angle with Pythagoras and the arc tangent, add 180 degrees when x is negative, and omega is 2 pi f.':
+    'Right: the voltage angle minus the current angle is minus 35 degrees, so the current leads. To sum up: convert angles with pi over 180, find length and angle with Pythagoras and the arc tangent, add 180 degrees when x is negative, and the angular frequency omega is 2 pi times the frequency.':
       [['To sum up', '@write:2'], ['add 180 degrees', '@done:2'], ['Pythagoras', 'r'], ['the arc tangent', 'θ'], ['omega is', 'ω']],
   },
   'ee-foundations/complex-numbers': {
@@ -239,9 +239,9 @@ export default {
       [['Phi 2', 'φ2']],
     'With numbers: 2 amps at minus 30 degrees through 50 ohms at 53.13 degrees. 2 times 50 is 100, and minus 30 plus 53.13 is 23.13 degrees.':
       [['through 50 ohms', '@done:1'], ['2 times 50', '@done:2'], ['is 23.13', '@done:3']],
-    'The other way: 230 volts at 0 degrees over the same impedance. 230 over 50 is 4.6 amps, at 0 minus 53.13 degrees. And Z times I gives back 230 volts.':
-      [['is 4.6 amps', '4.6∠'], ['Z times I', ['Z', 'I']], ['gives back 230', '✓']],
-    'Complex power is V times the conjugate of I. The conjugate flips the sign of the angle. Multiply: 1058 volt amperes at 53.13 degrees, which is 634.8 plus j 846.4.':
+    'The other way: 230 volts at 0 degrees over the same impedance. 230 over 50 is 4.6 amps, at 0 minus 53.13 degrees. And the impedance times the current gives back 230 volts.':
+      [['is 4.6 amps', '4.6∠'], ['the impedance times the current', ['Z', 'I']], ['gives back 230', '✓']],
+    'Complex power is the voltage times the conjugate of the current. The conjugate flips the sign of the angle. Multiply: 1058 volt amperes at 53.13 degrees, which is 634.8 plus j 846.4.':
       [['Complex power', 'S'], ['1058 volt amperes', '1058'], ['634.8 plus j 846.4', ['634.8', 'j 846.4']]],
     'Multiplying by j is special. j is 1 at 90 degrees, so it keeps the length and adds 90 degrees: the arrow z turns a quarter turn anticlockwise, to j z.':
       [['the arrow z', '5∠53.'], ['to j z', '5∠143.']],
@@ -261,9 +261,9 @@ export default {
       [['plus y squared', 'y']],
     'Now the problem from the start: 40 plus j 30 in parallel with minus j 50, product over sum. The bottom is 40 plus j of 30 minus 50, so 40 minus j 20.':
       [['Now the problem', '@write'], ['in parallel with', '@done:1'], ['product over sum', '@done:2'], ['so 40 minus', '@done:3']],
-    '40 plus j 30 goes in for Z 1, on top and underneath.':
+    '40 plus j 30 goes in for impedance 1, on top and underneath.':
       [['40 plus j 30', ['40', 'j 30']]],
-    'Minus j 50 goes in for Z 2, on top and underneath.':
+    'Minus j 50 goes in for impedance 2, on top and underneath.':
       [['Minus j 50', '− j 50']],
     'The top: multiply minus j 50 into the bracket. j 30 times minus j 50 is minus 1500 j squared, and that is plus 1500.':
       [['that is plus 1500', '1500']],
